@@ -1,0 +1,253 @@
+city,region,winter,days,pct_days_enough,pct_days_any,median_stations
+Delhi,Northern plain,2015-16,121,100,100,6
+Delhi,Northern plain,2016-17,120,100,100,4
+Delhi,Northern plain,2017-18,120,100,100,17
+Delhi,Northern plain,2018-19,120,100,100,37
+Delhi,Northern plain,2019-20,121,100,100,36
+Delhi,Northern plain,2020-21,120,32,36,6
+Delhi,Northern plain,2021-22,120,57,57,24
+Delhi,Northern plain,2022-23,120,0,0,0
+Delhi,Northern plain,2023-24,121,0,0,0
+Delhi,Northern plain,2024-25,120,8,8,27
+Delhi,Northern plain,2025-26,120,85,85,29
+Delhi,Northern plain,2026-27,43,95,95,34
+Amritsar,Northern plain,2015-16,121,0,0,0
+Amritsar,Northern plain,2016-17,120,0,2,1
+Amritsar,Northern plain,2017-18,120,0,92,1
+Amritsar,Northern plain,2018-19,120,0,100,1
+Amritsar,Northern plain,2019-20,121,0,98,1
+Amritsar,Northern plain,2020-21,120,0,14,1
+Amritsar,Northern plain,2021-22,120,0,50,1
+Amritsar,Northern plain,2022-23,120,0,0,0
+Amritsar,Northern plain,2023-24,121,0,0,0
+Amritsar,Northern plain,2024-25,120,0,8,1
+Amritsar,Northern plain,2025-26,120,0,84,1
+Amritsar,Northern plain,2026-27,43,0,86,1
+Chandigarh,Northern plain,2015-16,121,0,0,0
+Chandigarh,Northern plain,2016-17,120,0,0,0
+Chandigarh,Northern plain,2017-18,120,0,0,0
+Chandigarh,Northern plain,2018-19,120,0,0,0
+Chandigarh,Northern plain,2019-20,121,0,100,1
+Chandigarh,Northern plain,2020-21,120,0,0,0
+Chandigarh,Northern plain,2021-22,120,0,29,1
+Chandigarh,Northern plain,2022-23,120,0,0,0
+Chandigarh,Northern plain,2023-24,121,0,0,0
+Chandigarh,Northern plain,2024-25,120,8,8,2
+Chandigarh,Northern plain,2025-26,120,79,85,3
+Chandigarh,Northern plain,2026-27,43,88,95,3
+Agra,Northern plain,2015-16,121,0,0,0
+Agra,Northern plain,2016-17,120,0,0,0
+Agra,Northern plain,2017-18,120,0,0,0
+Agra,Northern plain,2018-19,120,0,0,0
+Agra,Northern plain,2019-20,121,0,0,0
+Agra,Northern plain,2020-21,120,0,9,1
+Agra,Northern plain,2021-22,120,34,52,4
+Agra,Northern plain,2022-23,120,0,0,0
+Agra,Northern plain,2023-24,121,0,0,0
+Agra,Northern plain,2024-25,120,8,8,6
+Agra,Northern plain,2025-26,120,85,85,6
+Agra,Northern plain,2026-27,43,95,95,6
+Kanpur,Northern plain,2015-16,121,0,0,0
+Kanpur,Northern plain,2016-17,120,0,0,0
+Kanpur,Northern plain,2017-18,120,0,0,0
+Kanpur,Northern plain,2018-19,120,0,0,0
+Kanpur,Northern plain,2019-20,121,0,0,0
+Kanpur,Northern plain,2020-21,120,0,19,1
+Kanpur,Northern plain,2021-22,120,39,52,4
+Kanpur,Northern plain,2022-23,120,0,0,0
+Kanpur,Northern plain,2023-24,121,0,0,0
+Kanpur,Northern plain,2024-25,120,8,8,3
+Kanpur,Northern plain,2025-26,120,85,85,3
+Kanpur,Northern plain,2026-27,43,93,95,3
+Lucknow,Northern plain,2015-16,121,98,100,2
+Lucknow,Northern plain,2016-17,120,94,100,2
+Lucknow,Northern plain,2017-18,120,100,100,4
+Lucknow,Northern plain,2018-19,120,100,100,4
+Lucknow,Northern plain,2019-20,121,100,100,4
+Lucknow,Northern plain,2020-21,120,7,23,1
+Lucknow,Northern plain,2021-22,120,54,56,6
+Lucknow,Northern plain,2022-23,120,0,0,0
+Lucknow,Northern plain,2023-24,121,0,0,0
+Lucknow,Northern plain,2024-25,120,8,8,6
+Lucknow,Northern plain,2025-26,120,85,85,6
+Lucknow,Northern plain,2026-27,43,95,95,6
+Varanasi,Northern plain,2015-16,121,0,0,0
+Varanasi,Northern plain,2016-17,120,0,0,0
+Varanasi,Northern plain,2017-18,120,0,0,0
+Varanasi,Northern plain,2018-19,120,0,0,0
+Varanasi,Northern plain,2019-20,121,0,0,0
+Varanasi,Northern plain,2020-21,120,0,17,1
+Varanasi,Northern plain,2021-22,120,37,56,4
+Varanasi,Northern plain,2022-23,120,0,0,0
+Varanasi,Northern plain,2023-24,121,0,0,0
+Varanasi,Northern plain,2024-25,120,8,8,4
+Varanasi,Northern plain,2025-26,120,85,85,4
+Varanasi,Northern plain,2026-27,43,93,95,4
+Patna,Northern plain,2015-16,121,0,98,1
+Patna,Northern plain,2016-17,120,0,87,1
+Patna,Northern plain,2017-18,120,0,99,1
+Patna,Northern plain,2018-19,120,0,100,1
+Patna,Northern plain,2019-20,121,56,100,4
+Patna,Northern plain,2020-21,120,13,22,4
+Patna,Northern plain,2021-22,120,42,48,5
+Patna,Northern plain,2022-23,120,0,0,0
+Patna,Northern plain,2023-24,121,0,0,0
+Patna,Northern plain,2024-25,120,8,8,6
+Patna,Northern plain,2025-26,120,86,86,6
+Patna,Northern plain,2026-27,43,95,95,6
+Kolkata,Eastern,2015-16,121,0,0,0
+Kolkata,Eastern,2016-17,120,0,0,0
+Kolkata,Eastern,2017-18,120,0,0,0
+Kolkata,Eastern,2018-19,120,96,100,2
+Kolkata,Eastern,2019-20,121,100,100,7
+Kolkata,Eastern,2020-21,120,19,23,4
+Kolkata,Eastern,2021-22,120,54,57,8
+Kolkata,Eastern,2022-23,120,0,0,0
+Kolkata,Eastern,2023-24,121,0,0,0
+Kolkata,Eastern,2024-25,120,8,8,12
+Kolkata,Eastern,2025-26,120,85,85,12
+Kolkata,Eastern,2026-27,43,93,93,12
+Guwahati,Eastern,2015-16,121,0,0,0
+Guwahati,Eastern,2016-17,120,0,0,0
+Guwahati,Eastern,2017-18,120,0,0,0
+Guwahati,Eastern,2018-19,120,0,11,1
+Guwahati,Eastern,2019-20,121,0,99,1
+Guwahati,Eastern,2020-21,120,4,20,1
+Guwahati,Eastern,2021-22,120,33,41,2
+Guwahati,Eastern,2022-23,120,0,0,0
+Guwahati,Eastern,2023-24,121,0,0,0
+Guwahati,Eastern,2024-25,120,8,8,3
+Guwahati,Eastern,2025-26,120,85,85,4
+Guwahati,Eastern,2026-27,43,93,95,4
+Jaipur,Western / central,2015-16,121,0,0,0
+Jaipur,Western / central,2016-17,120,0,0,0
+Jaipur,Western / central,2017-18,120,99,100,3
+Jaipur,Western / central,2018-19,120,100,100,3
+Jaipur,Western / central,2019-20,121,100,100,3
+Jaipur,Western / central,2020-21,120,10,18,2
+Jaipur,Western / central,2021-22,120,48,54,3
+Jaipur,Western / central,2022-23,120,0,0,0
+Jaipur,Western / central,2023-24,121,0,0,0
+Jaipur,Western / central,2024-25,120,8,8,6
+Jaipur,Western / central,2025-26,120,85,85,6
+Jaipur,Western / central,2026-27,43,93,93,6
+Ahmedabad,Western / central,2015-16,121,0,6,1
+Ahmedabad,Western / central,2016-17,120,0,3,1
+Ahmedabad,Western / central,2017-18,120,0,98,1
+Ahmedabad,Western / central,2018-19,120,0,100,1
+Ahmedabad,Western / central,2019-20,121,0,100,1
+Ahmedabad,Western / central,2020-21,120,0,8,1
+Ahmedabad,Western / central,2021-22,120,40,51,7
+Ahmedabad,Western / central,2022-23,120,0,0,0
+Ahmedabad,Western / central,2023-24,121,0,0,0
+Ahmedabad,Western / central,2024-25,120,8,8,8
+Ahmedabad,Western / central,2025-26,120,85,85,8
+Ahmedabad,Western / central,2026-27,43,95,95,8
+Bhopal,Western / central,2015-16,121,0,0,0
+Bhopal,Western / central,2016-17,120,0,0,0
+Bhopal,Western / central,2017-18,120,0,0,0
+Bhopal,Western / central,2018-19,120,0,0,0
+Bhopal,Western / central,2019-20,121,0,100,1
+Bhopal,Western / central,2020-21,120,0,13,1
+Bhopal,Western / central,2021-22,120,0,40,1
+Bhopal,Western / central,2022-23,120,0,0,0
+Bhopal,Western / central,2023-24,121,0,0,0
+Bhopal,Western / central,2024-25,120,8,8,3
+Bhopal,Western / central,2025-26,120,81,85,3
+Bhopal,Western / central,2026-27,43,93,95,3
+Nagpur,Western / central,2015-16,121,0,0,0
+Nagpur,Western / central,2016-17,120,0,0,0
+Nagpur,Western / central,2017-18,120,0,0,0
+Nagpur,Western / central,2018-19,120,0,0,0
+Nagpur,Western / central,2019-20,121,0,0,0
+Nagpur,Western / central,2020-21,120,0,12,1
+Nagpur,Western / central,2021-22,120,0,32,1
+Nagpur,Western / central,2022-23,120,0,0,0
+Nagpur,Western / central,2023-24,121,0,0,0
+Nagpur,Western / central,2024-25,120,8,8,4
+Nagpur,Western / central,2025-26,120,85,85,4
+Nagpur,Western / central,2026-27,43,93,95,4
+Mumbai,Coast / south,2015-16,121,0,0,0
+Mumbai,Coast / south,2016-17,120,0,0,0
+Mumbai,Coast / south,2017-18,120,0,0,0
+Mumbai,Coast / south,2018-19,120,0,98,1
+Mumbai,Coast / south,2019-20,121,100,100,10
+Mumbai,Coast / south,2020-21,120,21,25,7
+Mumbai,Coast / south,2021-22,120,42,42,14
+Mumbai,Coast / south,2022-23,120,0,0,0
+Mumbai,Coast / south,2023-24,121,0,0,0
+Mumbai,Coast / south,2024-25,120,8,8,20
+Mumbai,Coast / south,2025-26,120,85,85,21
+Mumbai,Coast / south,2026-27,43,95,95,22
+Pune,Coast / south,2015-16,121,0,0,0
+Pune,Coast / south,2016-17,120,0,0,0
+Pune,Coast / south,2017-18,120,0,0,0
+Pune,Coast / south,2018-19,120,0,0,0
+Pune,Coast / south,2019-20,121,0,0,0
+Pune,Coast / south,2020-21,120,14,24,2
+Pune,Coast / south,2021-22,120,41,42,3
+Pune,Coast / south,2022-23,120,0,0,0
+Pune,Coast / south,2023-24,121,0,0,0
+Pune,Coast / south,2024-25,120,8,8,10
+Pune,Coast / south,2025-26,120,85,85,7
+Pune,Coast / south,2026-27,43,93,93,10
+Hyderabad,Coast / south,2015-16,121,92,99,2
+Hyderabad,Coast / south,2016-17,120,12,100,1
+Hyderabad,Coast / south,2017-18,120,100,100,6
+Hyderabad,Coast / south,2018-19,120,100,100,6
+Hyderabad,Coast / south,2019-20,121,100,100,6
+Hyderabad,Coast / south,2020-21,120,15,28,2
+Hyderabad,Coast / south,2021-22,120,56,56,4
+Hyderabad,Coast / south,2022-23,120,0,0,0
+Hyderabad,Coast / south,2023-24,121,0,0,0
+Hyderabad,Coast / south,2024-25,120,8,8,9
+Hyderabad,Coast / south,2025-26,120,85,85,9
+Hyderabad,Coast / south,2026-27,43,95,95,9
+Visakhapatnam,Coast / south,2015-16,121,0,0,0
+Visakhapatnam,Coast / south,2016-17,120,0,100,1
+Visakhapatnam,Coast / south,2017-18,120,0,98,1
+Visakhapatnam,Coast / south,2018-19,120,0,88,1
+Visakhapatnam,Coast / south,2019-20,121,0,100,1
+Visakhapatnam,Coast / south,2020-21,120,0,16,1
+Visakhapatnam,Coast / south,2021-22,120,0,47,1
+Visakhapatnam,Coast / south,2022-23,120,0,0,0
+Visakhapatnam,Coast / south,2023-24,121,0,0,0
+Visakhapatnam,Coast / south,2024-25,120,0,6,1
+Visakhapatnam,Coast / south,2025-26,120,0,77,1
+Visakhapatnam,Coast / south,2026-27,43,0,81,1
+Bengaluru,Coast / south,2015-16,121,93,99,2
+Bengaluru,Coast / south,2016-17,120,82,99,2
+Bengaluru,Coast / south,2017-18,120,65,98,2
+Bengaluru,Coast / south,2018-19,120,100,100,7
+Bengaluru,Coast / south,2019-20,121,100,100,8
+Bengaluru,Coast / south,2020-21,120,22,23,3
+Bengaluru,Coast / south,2021-22,120,53,56,6
+Bengaluru,Coast / south,2022-23,120,0,0,0
+Bengaluru,Coast / south,2023-24,121,0,0,0
+Bengaluru,Coast / south,2024-25,120,8,8,8
+Bengaluru,Coast / south,2025-26,120,85,85,10
+Bengaluru,Coast / south,2026-27,43,93,95,7
+Chennai,Coast / south,2015-16,121,94,98,3
+Chennai,Coast / south,2016-17,120,2,86,1
+Chennai,Coast / south,2017-18,120,100,100,3
+Chennai,Coast / south,2018-19,120,100,100,3
+Chennai,Coast / south,2019-20,121,100,100,4
+Chennai,Coast / south,2020-21,120,19,28,2
+Chennai,Coast / south,2021-22,120,52,54,5
+Chennai,Coast / south,2022-23,120,0,0,0
+Chennai,Coast / south,2023-24,121,0,0,0
+Chennai,Coast / south,2024-25,120,8,8,5
+Chennai,Coast / south,2025-26,120,85,85,6
+Chennai,Coast / south,2026-27,43,95,95,7
+Thiruvananthapuram,Coast / south,2015-16,121,0,0,0
+Thiruvananthapuram,Coast / south,2016-17,120,0,0,0
+Thiruvananthapuram,Coast / south,2017-18,120,0,96,1
+Thiruvananthapuram,Coast / south,2018-19,120,0,99,1
+Thiruvananthapuram,Coast / south,2019-20,121,14,100,1
+Thiruvananthapuram,Coast / south,2020-21,120,8,22,1
+Thiruvananthapuram,Coast / south,2021-22,120,34,53,2
+Thiruvananthapuram,Coast / south,2022-23,120,0,0,0
+Thiruvananthapuram,Coast / south,2023-24,121,0,0,0
+Thiruvananthapuram,Coast / south,2024-25,120,8,8,2
+Thiruvananthapuram,Coast / south,2025-26,120,66,85,2
+Thiruvananthapuram,Coast / south,2026-27,43,74,95,2
