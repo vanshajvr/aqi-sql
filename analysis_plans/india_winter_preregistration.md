@@ -184,3 +184,53 @@ verdict.
 
 Any change after this file is committed goes in a dated amendment below, saying
 what had been seen by then.
+
+### Amendment 1: results, and post hoc checks
+
+Made **2026-12-15, after running sections 1–4 as written.** The rules, the
+verdict and the 2026–27 confirmation are unchanged.
+
+**Result of section 1:** Reach 0.35 (95% interval 0.31–0.40), Divide 1.04
+(0.89–1.20), on 102 common days. Verdict: **no clear plain–rest divide**. It
+holds in every sensitivity run and at both alternative thresholds. Section 2's
+weather share isn't computed, because the raw gap (0.99) is under 1.25. Section
+3: not shown. Full table: `results/india_winter_test.csv`.
+
+**Details the plan left open**, settled in code:
+
+- The 15-day averages in section 3 use the 7 days either side of the winter.
+- In the bootstrap, which days count (2 stations, common days, weather buckets)
+  is settled on the real data, not again in each replicate.
+- For winter 2019–20, panels are set within each city's own window. Patna's
+  extra stations opened in December 2019, so the full-winter panel left it with
+  one station and no result. This was fixed after section 1's point estimates
+  had been computed, but before any result was displayed.
+
+**Why more checks were made.** The result contradicts the 2019–20 supporting
+evidence, where Lucknow was at 0.82 of Delhi and Patna 0.75. Either the plain's
+air improved very fast, or its monitors now read low. These checks
+(`india_posthoc.py`) are **post hoc** and don't change the verdict:
+
+- **Same stations, winter 2021–22 to 2025–26:** the median change was −45% at 21
+  plain stations, all of which fell, against −13% at 23 Delhi stations and −1%
+  at 35 in the rest.
+- **The CAMS model**, which isn't built from these monitors' readings here, puts
+  the plain cities at a median 0.93 of Delhi and 2.2 times the rest. It's coarse
+  and has its own errors: it reads Delhi far too low, and it wouldn't see a
+  recent cut in local emissions. But it's a different answer, not a small
+  disagreement.
+- **Others have found the same gap.** A November 2026 preprint
+  ([Vaidya, EarthArXiv](https://doi.org/10.31223/x5sz53); abstract read, not
+  peer reviewed as far as we know) reports station PM2.5 in Uttar Pradesh down
+  47% between 2016–19 and 2023–24, against 19% in satellite estimates at the
+  same places. It calls the cause unresolved.
+
+**How the result should be worded:** "Official monitors show no plain–rest divide
+in winter 2025–26, but in the plain cities they disagree sharply with
+independent estimates, so this can't be read as the plain's air being as clean
+as the rest of India's." The checks don't show why the readings are low.
+Possible reasons include real local improvement, where monitors stand, and how
+they're run or calibrated.
+
+**The 2026–27 confirmation** uses the same monitors, so a repeat of the verdict
+would confirm what the monitors say, not settle whether they're right.

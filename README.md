@@ -59,6 +59,15 @@ crop fires fell **about 90%**, Delhi's air in the smoke window didn't improve
 relative to its weather. Fire counts make the problem look more solved than
 the air does.
 
+**Beyond Delhi, the monitors themselves are the question.** I compared 19 cities
+over winter 2025–26, with the rules
+[written down first](analysis_plans/india_winter_preregistration.md). Official
+monitors put six northern-plain cities at about **35% of Delhi's PM2.5**, no
+worse than the rest of India. But the same plain stations read **45% lower than
+in winter 2021–22** (Delhi's: 13% lower), and an independent model puts those
+cities at about 93% of Delhi. So the result is reported as what the monitors
+say, not as proof that the plain's air is clean.
+
 **And I checked how sure to be.** The headline numbers have 95% intervals
 (block bootstrap over weeks, or over stations re-running the actual SQL).
 They're in
@@ -75,7 +84,7 @@ What this means for policy, and what I'm less sure about, is in
  Kaggle CPCB data ───┐
  OpenAQ (2020-26) ───┤
  CPCB (2020-26) ─────┤
- Open-Meteo weather ─┼─► fetch_data.py ──► SQLite ──► 28 SQL queries ──┬─► build_dashboard.py ──► dashboard.html
+ Open-Meteo weather ─┼─► fetch_data.py ──► SQLite ──► 32 SQL queries ──┬─► build_dashboard.py ──► dashboard.html
  NASA FIRMS fires ───┘    (clean + load)        │                      └─► FastAPI ──► /api/* (map, raw query results)
                                                 └─► build_download.py ──► cleaned-data zip (/download/)
 
@@ -157,6 +166,10 @@ Real sensor data is messy. Here's what the project found and how it handles it:
 | 26 | Does the alert rule work in the gap years? | 24's rules on CPCB data for Nov 2022 – Jan 2025, days without a weather forecast excluded |
 | 27 | Did crop burning move out of the satellite's view? | Day vs night detections per season, pre-registered verdict computed in SQL |
 | 28 | Each station's PM2.5, year by year (the map's time slider) | Station-year means with a coverage rule; part years and the incomplete current year flagged |
+| 29 | Is winter smog Delhi's problem, or the whole northern plain's? | 19 cities on common days only, steady-station panels, pre-registered |
+| 30 | How much of the plain's extra pollution is the weather? | Same-weather buckets across cities, geometric means |
+| 31 | Are Delhi's bad days bad elsewhere too? | 15-day calendar-window anomalies, correlation written out in SQL |
+| 32 | Does the stubble-season excess show up across the plain? | Query 13's baseline, city by city |
 
 ## The dashboard
 
@@ -199,6 +212,10 @@ python3 prepare_cpcb.py       # CPCB 2020-21 + 2022-26 daily files -> data/seed/
 python3 validate_backfill.py  # the pre-registered tests -> results/
 python3 record_live.py        # save the last 7 days of hourly readings + today's alert call -> data/live/ (needs OPENAQ_API_KEY; ~4 min)
 python3 export_bi.py          # tidy CSVs for Tableau / Power BI, see exports/README.md
+python3 india_coverage.py     # which Indian cities have enough data (needs OPENAQ_API_KEY and the full Kaggle files in data/raw/kaggle_india/; ~15 min)
+python3 fetch_india.py        # 19 cities' PM2.5 and weather -> data/seed/india_*.csv (already committed)
+python3 india_winter.py       # the pre-registered India test -> results/
+python3 india_posthoc.py      # its post hoc checks -> results/
 python3 uncertainty.py        # 95% intervals -> results/ (~15 min, fixed seed)
 pytest tests/                 # the test suite
 ```
@@ -214,7 +231,7 @@ and run `geocode_stations.py` to rebuild the coordinates.
 ```
 aqi-sql/
 ├── FINDINGS.md           the write-up
-├── queries/              28 SQL files, one question each
+├── queries/              32 SQL files, one question each
 ├── analysis_plans/       pre-registered tests, committed before the results
 ├── fetch_data.py         load + clean (sensor-fault rules live here)
 ├── fetch_weather.py      Open-Meteo weather download (incremental)
@@ -230,6 +247,10 @@ aqi-sql/
 ├── build_dashboard.py    renders dashboard.html from the queries
 ├── build_download.py     the public cleaned-data zip (CSVs + README)
 ├── export_bi.py          CSVs for Tableau / Power BI
+├── india_coverage.py     which Indian cities and winters have enough data
+├── fetch_india.py        PM2.5 and weather for 19 cities, cleaned by the plan's rules
+├── india_winter.py       the pre-registered India test, with intervals
+├── india_posthoc.py      checks made after seeing its result
 ├── uncertainty.py        bootstrap / Wilson intervals → results/
 ├── results/              confidence intervals, backfill validation (pass and fail)
 ├── dashboard/            chart builders (Plotly), KPIs, table

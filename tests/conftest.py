@@ -26,6 +26,10 @@ CREATE TABLE readings (
     pm25 REAL, pm10 REAL, no2 REAL, so2 REAL, co REAL, o3 REAL,
     aqi REAL, aqi_bucket TEXT
 );
+CREATE TABLE india_cities (city TEXT, city_group TEXT, latitude REAL, longitude REAL);
+CREATE TABLE india_panel (city TEXT, source TEXT, site_id TEXT);
+CREATE TABLE india_city_days (city TEXT, source TEXT, date TEXT, pm25 REAL, n_stations INTEGER);
+CREATE TABLE india_weather (city TEXT, date TEXT, mixing_height_mean_m REAL, wind_speed_kmh REAL, rain_mm REAL);
 CREATE TABLE readings_openaq (
     station_id TEXT NOT NULL, date TEXT NOT NULL,
     pm25 REAL, pm10 REAL, no2 REAL, so2 REAL, co REAL, o3 REAL

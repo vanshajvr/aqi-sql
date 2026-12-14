@@ -1,0 +1,90 @@
+city_group,city,station,run_by,pm25_2021_22,pm25_2025_26,pct_change
+Plain,Agra,"Sanjay Palace, Agra - UPPCB",UPPCB,136.5,109.1,-20.1
+Plain,Agra,"Manoharpur, Agra - UPPCB",UPPCB,137.9,60.7,-56.0
+Plain,Agra,"Sector-3B Avas Vikas Colony, Agra - UPPCB",UPPCB,176.6,54.1,-69.4
+Plain,Agra,"Shastripuram, Agra - UPPCB",UPPCB,137.3,46.1,-66.4
+Rest,Ahmedabad,"Maninagar, Ahmedabad - GPCB",GPCB,83.9,61.6,-26.6
+Rest,Ahmedabad,"Rakhial, Ahmedabad - IITM",IITM,78.0,65.4,-16.2
+Rest,Ahmedabad,"Gyaspur, Ahmedabad - IITM",IITM,95.3,72.5,-23.9
+Rest,Ahmedabad,"SVPI Airport Hansol, Ahmedabad - IITM",IITM,68.1,48.9,-28.2
+Rest,Ahmedabad,"SAC ISRO Satellite, Ahmedabad - IITM",IITM,53.7,51.2,-4.5
+Rest,Ahmedabad,"SAC ISRO Bopal, Ahmedabad - IITM",IITM,67.9,79.4,17.0
+Rest,Bengaluru,"BWSSB Kadabesanahalli, Bengaluru - CPCB",CPCB,30.4,54.6,79.7
+Rest,Bengaluru,"Jayanagar 5th Block, Bengaluru - KSPCB",KSPCB,43.0,47.1,9.7
+Rest,Bengaluru,"Hombegowda Nagar, Bengaluru - KSPCB",KSPCB,26.7,30.4,13.7
+Rest,Bhopal,"T T Nagar, Bhopal - MPPCB",MPPCB,96.5,71.5,-25.9
+Rest,Chennai,"Manali, Chennai - CPCB",CPCB,22.0,55.7,153.0
+Rest,Chennai,"Velachery Res. Area, Chennai - CPCB",CPCB,30.6,35.4,15.6
+Rest,Chennai,"Royapuram, Chennai - TNPCB",TNPCB,31.2,37.4,19.7
+Rest,Chennai,"Arumbakkam, Chennai - TNPCB",TNPCB,39.7,64.8,63.2
+Delhi,Delhi,"R K Puram, Delhi - DPCC",DPCC,194.6,202.0,3.8
+Delhi,Delhi,"Punjabi Bagh, Delhi - DPCC",DPCC,240.2,199.6,-16.9
+Delhi,Delhi,"North Campus, DU, Delhi - IMD",IMD,205.6,174.7,-15.0
+Delhi,Delhi,"NSIT Dwarka, Delhi - CPCB",CPCB,184.7,130.8,-29.2
+Delhi,Delhi,"Shadipur, Delhi - CPCB",CPCB,148.4,138.1,-6.9
+Delhi,Delhi,"Major Dhyan Chand National Stadium, Delhi - DPCC",DPCC,209.1,152.1,-27.3
+Delhi,Delhi,"Dwarka-Sector 8, Delhi - DPCC",DPCC,215.9,186.1,-13.8
+Delhi,Delhi,"Alipur, Delhi - DPCC",DPCC,221.5,177.8,-19.7
+Delhi,Delhi,"Dr. Karni Singh Shooting Range, Delhi - DPCC",DPCC,202.5,181.2,-10.5
+Delhi,Delhi,"Jawaharlal Nehru Stadium, Delhi - DPCC",DPCC,210.0,177.0,-15.7
+Delhi,Delhi,"Patparganj, Delhi - DPCC",DPCC,218.7,192.8,-11.9
+Delhi,Delhi,"Jahangirpuri, Delhi - DPCC",DPCC,293.5,229.1,-21.9
+Delhi,Delhi,"Okhla Phase-2, Delhi - DPCC",DPCC,224.3,185.5,-17.3
+Delhi,Delhi,"Nehru Nagar, Delhi - DPCC",DPCC,248.2,220.9,-11.0
+Delhi,Delhi,"Bawana, Delhi - DPCC",DPCC,245.6,216.6,-11.8
+Delhi,Delhi,"Sonia Vihar, Delhi - DPCC",DPCC,224.9,195.3,-13.2
+Delhi,Delhi,"Wazirpur, Delhi - DPCC",DPCC,250.4,227.2,-9.3
+Delhi,Delhi,"Ashok Vihar, Delhi - DPCC",DPCC,233.2,208.7,-10.5
+Delhi,Delhi,"Sri Aurobindo Marg, Delhi - DPCC",DPCC,183.4,141.1,-23.1
+Delhi,Delhi,"Narela, Delhi - DPCC",DPCC,250.0,199.0,-20.4
+Delhi,Delhi,"Mundka, Delhi - DPCC",DPCC,250.1,222.2,-11.1
+Delhi,Delhi,"Rohini, Delhi - DPCC",DPCC,255.0,226.9,-11.0
+Delhi,Delhi,"Chandni Chowk, Delhi - IITM",IITM,148.5,186.9,25.8
+East,Guwahati,"Railway Colony, Guwahati - APCB",APCB,79.3,78.4,-1.1
+East,Guwahati,"Pan Bazaar, Guwahati - APCB",APCB,69.3,50.0,-27.8
+Rest,Hyderabad,"Zoo Park, Hyderabad - TSPCB",TSPCB,64.0,61.4,-4.1
+Rest,Hyderabad,"Bollaram Industrial Area, Hyderabad - TSPCB",TSPCB,51.9,56.6,9.0
+Rest,Hyderabad,"Central University, Hyderabad - TSPCB",TSPCB,38.8,44.6,15.0
+Rest,Hyderabad,"Sanathnagar, Hyderabad - TSPCB",TSPCB,60.6,50.0,-17.5
+Rest,Jaipur,"Shastri Nagar, Jaipur - RSPCB",RSPCB,98.4,81.2,-17.5
+Rest,Jaipur,"Police Commissionerate, Jaipur - RSPCB",RSPCB,18.8,62.0,229.2
+Rest,Jaipur,"Adarsh Nagar, Jaipur - RSPCB",RSPCB,94.3,78.0,-17.4
+Plain,Kanpur,"Nehru Nagar, Kanpur - UPPCB",UPPCB,130.9,72.0,-45.0
+Plain,Kanpur,"NSI Kalyanpur, Kanpur - UPPCB",UPPCB,110.0,57.4,-47.8
+East,Kolkata,"Padmapukur, Howrah - WBPCB",WBPCB,71.2,99.8,40.2
+East,Kolkata,"Belur Math, Howrah - WBPCB",WBPCB,75.9,112.3,47.8
+East,Kolkata,"Jadavpur, Kolkata - WBPCB",WBPCB,80.8,108.6,34.5
+East,Kolkata,"Victoria, Kolkata - WBPCB",WBPCB,72.7,105.4,45.0
+East,Kolkata,"Ghusuri, Howrah - WBPCB",WBPCB,154.7,116.7,-24.6
+East,Kolkata,"Bidhannagar, Kolkata - WBPCB",WBPCB,72.8,71.1,-2.3
+East,Kolkata,"Rabindra Sarobar, Kolkata - WBPCB",WBPCB,62.6,61.4,-1.8
+East,Kolkata,"Ballygunge, Kolkata - WBPCB",WBPCB,84.1,86.0,2.2
+Plain,Lucknow,"Talkatora District Industries Center, Lucknow - CPCB",CPCB,148.7,97.9,-34.1
+Plain,Lucknow,"Central School, Lucknow - CPCB",CPCB,100.8,86.6,-14.0
+Plain,Lucknow,"Lalbagh, Lucknow - CPCB",CPCB,116.0,86.8,-25.2
+Plain,Lucknow,"Gomti Nagar, Lucknow - UPPCB",UPPCB,114.1,70.6,-38.1
+Plain,Lucknow,"B R Ambedkar University, Lucknow - UPPCB",UPPCB,91.2,58.6,-35.8
+Plain,Lucknow,"Kukrail Picnic Spot-1, Lucknow - UPPCB",UPPCB,112.9,39.3,-65.2
+Rest,Mumbai,"Colaba, Mumbai - MPCB",MPCB,74.0,102.1,37.8
+Rest,Mumbai,"Kurla, Mumbai - MPCB",MPCB,108.9,60.0,-44.9
+Rest,Mumbai,"Chhatrapati Shivaji Intl. Airport (T2), Mumbai - MPCB",MPCB,54.6,104.0,90.3
+Rest,Mumbai,"Powai, Mumbai - MPCB",MPCB,85.5,55.2,-35.4
+Rest,Mumbai,"Siddharth Nagar-Worli, Mumbai - IITM",IITM,72.6,65.5,-9.8
+Rest,Mumbai,"Sion, Mumbai - MPCB",MPCB,95.7,49.2,-48.6
+Rest,Mumbai,"Vile Parle West, Mumbai - MPCB",MPCB,134.0,57.3,-57.3
+Rest,Mumbai,"Bandra Kurla Complex, Mumbai - IITM",IITM,71.6,70.7,-1.4
+Rest,Mumbai,"Deonar, Mumbai - IITM",IITM,70.0,61.4,-12.2
+Rest,Mumbai,"Borivali East, Mumbai - IITM",IITM,47.0,51.4,9.5
+Rest,Mumbai,"Chakala-Andheri East, Mumbai - IITM",IITM,65.0,64.6,-0.7
+Plain,Patna,"DRM Office Danapur, Patna - BSPCB",BSPCB,124.8,72.7,-41.8
+Plain,Patna,"Rajbansi Nagar, Patna - BSPCB",BSPCB,155.5,59.4,-61.8
+Plain,Patna,"Govt. High School Shikarpur, Patna - BSPCB",BSPCB,74.9,52.4,-30.0
+Plain,Patna,"Muradpur, Patna - BSPCB",BSPCB,94.4,73.3,-22.3
+Plain,Patna,"Samanpura, Patna - BSPCB",BSPCB,163.8,82.1,-49.9
+Rest,Pune,"Revenue Colony-Shivajinagar, Pune - IITM",IITM,70.2,83.2,18.5
+Rest,Thiruvananthapuram,"Plammoodu, Thiruvananthapuram - Kerala PCB",Kerala PCB,23.6,24.8,5.4
+Rest,Thiruvananthapuram,"Kariavattom, Thiruvananthapuram - Kerala PCB",Kerala PCB,26.2,56.4,115.4
+Plain,Varanasi,"Ardhali Bazar, Varanasi - UPPCB",UPPCB,86.3,47.8,-44.6
+Plain,Varanasi,"IESD Banaras Hindu University, Varanasi - UPPCB",UPPCB,81.1,42.9,-47.0
+Plain,Varanasi,"Bhelupur, Varanasi - UPPCB",UPPCB,97.9,56.2,-42.6
+Plain,Varanasi,"Maldahiya, Varanasi - UPPCB",UPPCB,113.3,51.6,-54.4

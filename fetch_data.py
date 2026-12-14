@@ -135,6 +135,54 @@ WHERE o.date >= '2020-07-01'
 O3_MONTHLY_MEDIAN_CEILING = 150.0
 
 
+# The India winter comparison (fetch_india.py; plan in
+# analysis_plans/india_winter_preregistration.md). Separate tables: nothing in
+# the Delhi analysis reads them.
+#   india_panel      each city's steady stations: PM2.5 on >= 75% of the winter
+#                    days the city has any. One panel per source: OpenAQ's from
+#                    winter 2025-26, Kaggle's from winter 2019-20.
+#   india_city_days  the mean of the panel, on days with >= 2 of them reporting
+INDIA_FILES = {"india_cities": "india_cities.csv", "india_stations": "india_stations.csv",
+               "india_pm25": "india_pm25_daily.csv", "india_weather": "india_weather_daily.csv"}
+INDIA_TABLES_SQL = """
+CREATE TABLE india_panel AS
+WITH winter AS (
+    SELECT s.city, p.source, p.site_id, p.date
+    FROM india_pm25 p
+    JOIN india_stations s USING (site_id)
+    WHERE (p.source = 'OpenAQ' AND p.date BETWEEN '2025-11-01' AND '2026-02-28')
+       OR (p.source = 'Kaggle' AND p.date BETWEEN '2019-11-01' AND '2020-02-29')
+),
+city_span AS (
+    SELECT city, source, COUNT(DISTINCT date) AS n_days FROM winter GROUP BY city, source
+)
+SELECT w.city, w.source, w.site_id
+FROM winter w
+JOIN city_span c USING (city, source)
+GROUP BY w.city, w.source, w.site_id
+HAVING COUNT(*) >= 0.75 * MAX(c.n_days);
+
+CREATE TABLE india_city_days AS
+SELECT pa.city, p.source, p.date, AVG(p.pm25) AS pm25, COUNT(*) AS n_stations
+FROM india_pm25 p
+JOIN india_panel pa USING (site_id, source)
+GROUP BY pa.city, p.source, p.date
+HAVING COUNT(*) >= 2;
+"""
+
+
+def load_india(conn, folders=None):
+    """Loads the India tables if their files are there (data/raw/, then data/seed/)."""
+    folders = folders or (RAW_DIR, Path(__file__).parent / "data" / "seed")
+    paths = {t: next((d / f for d in folders if (d / f).exists()), None) for t, f in INDIA_FILES.items()}
+    if None in paths.values():
+        print("WARNING: India files not found - run fetch_india.py. India queries will fail.")
+        return
+    for table, path in paths.items():
+        pd.read_csv(path).to_sql(table, conn, if_exists="replace", index=False)
+    conn.executescript(INDIA_TABLES_SQL)
+
+
 def drop_implausible_o3(readings):
     if "o3" not in readings.columns:
         return readings
@@ -346,6 +394,7 @@ def main():
             "CREATE INDEX idx_readings_station_date ON readings(station_id, date)"
         )
         conn.execute(READINGS_ALL_VIEW)
+        load_india(conn)
         conn.commit()
 
         n_stations=conn.execute("SELECT COUNT(*) FROM stations").fetchone()[0]

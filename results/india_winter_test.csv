@@ -1,0 +1,24 @@
+section,measure,value,ci_low,ci_high,note
+1 primary,Reach (plain median / Delhi),0.351,0.307,0.404,
+1 primary,Divide (plain median / rest median),1.035,0.893,1.199,
+1 primary,VERDICT,No clear plain-rest divide,,,102 common days
+1 threshold check,Verdict with 0.60 in place of 0.70,No clear plain-rest divide,,,
+1 threshold check,Verdict with 0.80 in place of 0.70,No clear plain-rest divide,,,
+1 sensitivity,Kolkata counted as plain: Reach,0.365,0.314,0.419,Divide 1.08; No clear plain-rest divide
+1 sensitivity,Delhi from CPCB: Reach,0.369,0.323,0.427,Divide 1.03; No clear plain-rest divide
+1 sensitivity,Means instead of medians: Reach,0.349,0.309,0.395,Divide 1.06; No clear plain-rest divide
+1 sensitivity,Without Chandigarh: Reach,0.337,0.293,0.398,Divide 0.99; No clear plain-rest divide
+1 sensitivity,Without Lucknow: Reach,0.337,0.298,0.4,Divide 0.99; No clear plain-rest divide
+1 sensitivity,Without Patna: Reach,0.337,0.296,0.41,Divide 0.99; No clear plain-rest divide
+1 sensitivity,Without Agra: Reach,0.365,0.306,0.414,Divide 1.08; No clear plain-rest divide
+1 sensitivity,Without Kanpur: Reach,0.365,0.304,0.419,Divide 1.08; No clear plain-rest divide
+1 sensitivity,Without Varanasi: Reach,0.365,0.314,0.419,Divide 1.08; No clear plain-rest divide
+2 weather,Raw gap (plain / rest),0.991,0.872,1.127,92% of the plain's dry days in buckets that count
+2 weather,Same-weather gap,0.923,0.802,1.052,
+2 weather,Weather's share,Not computed,,,the plan's conditions aren't met
+3 together,"Median correlation with Delhi, plain",0.252,0.03,0.409,
+3 together,"Median correlation with Delhi, rest",0.154,0.039,0.262,
+3 together,Plain minus rest,0.098,-0.124,0.272,
+3 together,VERDICT,Not shown,,,
+5 winter 2019-20,Lucknow / Delhi,0.822,,,"121 days from 2019-11-01; supporting evidence, no verdict"
+5 winter 2019-20,Patna / Delhi,0.752,,,"60 days from 2020-01-01; supporting evidence, no verdict"

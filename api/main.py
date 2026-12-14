@@ -52,6 +52,10 @@ QUERY_FILES = {
     "alert-rules-gap": "26_alert_rules_gap.sql",
     "fires-daynight": "27_fires_daynight.sql",
     "station-years": "28_station_years.sql",
+    "india-winter": "29_india_winter.sql",
+    "india-same-weather": "30_india_same_weather.sql",
+    "india-moves-together": "31_india_moves_together.sql",
+    "india-stubble-weeks": "32_india_stubble_weeks.sql",
 }
 
 # Read the .sql files once at startup, not on every request.
