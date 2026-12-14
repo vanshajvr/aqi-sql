@@ -27,6 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btn.dataset.mode === "live" && window.initLiveData) {
       requestAnimationFrame(() => window.initLiveData());
     }
+    if (btn.dataset.mode === "india" && window.initIndiaMap) {
+      requestAnimationFrame(() => window.initIndiaMap());
+    }
   }
 
   buttons.forEach((btn, i) => {

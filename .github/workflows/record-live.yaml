@@ -4,6 +4,11 @@ name: Record live data
 # for tomorrow and the forecast behind it) with record_live.py, and commits it
 # to the `live-data` branch. That branch holds only data/live/; main, its
 # history and Render's deploys are untouched. See data/live/README.md there.
+#
+# Then builds the India Map's data with build_map_data.py and pushes it to the
+# `map-data` branch. That branch is one commit, overwritten every time: it's a
+# picture of now, not a record. Same job because both use the OpenAQ key, which
+# has one rate limit. The record is pushed first, so a map failure can't lose it.
 
 on:
   schedule:
@@ -21,7 +26,7 @@ concurrency: record-live
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -57,3 +62,27 @@ jobs:
             git commit -q -m "Live data for $(TZ=Asia/Kolkata date +"%F %H:%M") IST"
             git push origin live-data
           fi
+
+      - name: Build the India map data
+        if: ${{ !cancelled() }}       # even if recording failed
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+        run: |
+          mkdir -p map
+          if git fetch --depth 1 origin map-data; then    # reuse the model grids while fresh
+            git show FETCH_HEAD:model.json > map/model.json || rm -f map/model.json
+          fi
+          python3 build_map_data.py --out map
+
+      - name: Push it, replacing the last one
+        if: ${{ !cancelled() && hashFiles('map/india_map.json') != '' }}
+        working-directory: map
+        run: |
+          git init -q -b map-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add india_map.json model.json
+          git commit -q -m "India map data, $(TZ=Asia/Kolkata date +"%F %H:%M") IST"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" map-data
+        env:
+          GH_TOKEN: ${{ github.token }}

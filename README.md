@@ -90,6 +90,8 @@ What this means for policy, and what I'm less sure about, is in
 
  Live: OpenAQ (hourly) + Open-Meteo forecast ──► FastAPI (in memory) ──► Latest Readings + "bad air tomorrow?" alert
                                             └──► record_live.py (scheduled GitHub Action) ──► live-data branch
+
+ Map:  OpenAQ monitors + CAMS model + wind ──► build_map_data.py (same Action) ──► map-data branch ──► India Map tab
 ```
 
 - **The SQL does the thinking.** Every aggregation, ranking, comparison and
@@ -185,6 +187,7 @@ up.
 - **Stations:** a map with six views (PM2.5 2018–19 and 2025–26, change, NO2 hotspots, persistence, and **year by year**: a time slider with a play button that steps through 2015–2026, so you can watch the network grow and each winter's levels change), station detail, and side-by-side comparison
 - **Data & Methods:** the full station table (PM2.5 rank, then and now), data coverage, and a **download of the cleaned data**: every station-day 2015–2026 with six pollutants, city-wide days with weather, the station list and coverage, as CSVs in a zip with a README of columns, sources and their terms, and known gaps
 - **Latest Readings** (the page opens here): built for the public, answer first. Delhi's **24-hour average** PM2.5 (the basis of CPCB's AQI) as one number and category, how many times India's and WHO's limits that is, how long the worst station has been above the Severe line ("14 hours in a row"), a **"bad air tomorrow?" alert** (the analysis's alert rule run on today's data and Open-Meteo's forecast, with its track record shown), what it means for health and what to do, and recent headlines from Google News. **"See the data behind it"** opens the rest: the latest and worst hour, an hour-by-hour line, every station's hours in a row above Severe and Very Poor, six pollutant tiles, a station map, and the most and least polluted stations. Data via OpenAQ, since CPCB's own live feed has been unreachable since October 2026. The site keeps live data only in memory, so a GitHub Action (`record_live.py`, every few hours) saves the hourly readings, the alert's call and the forecast behind it to the [`live-data` branch](https://github.com/vanshajvr/aqi-sql/tree/live-data/data/live), for later analysis
+- **India Map:** PM2.5 over India in 3-hour steps, two days back and two ahead, with a play button and moving wind. The background is a model's estimate (CAMS) and the dots are the official monitors, on one colour scale, so places where the two disagree stand out. A second layer shows "the lid", the mixing height. Click a monitor to see its readings against the model; a side panel compares the two for 19 cities. The data is rebuilt by the same GitHub Action and read straight from the [`map-data` branch](https://github.com/vanshajvr/aqi-sql/tree/map-data), so the server does no extra work
 - **Light and dark themes**, with a toggle in the header (follows the system setting until you choose)
 - **Install it as an app**: on Android, Windows, Mac and ChromeOS the header shows an *Install app* button (Chrome or Edge); on iPhone and iPad it explains Safari's *Add to Home Screen*. It opens full-screen with its own icon, and shows the last readings it saw when offline (`static/manifest.webmanifest`, `static/sw.js`)
 
@@ -211,6 +214,7 @@ python3 prepare_openaq.py     # units + stitching -> data/seed/openaq_daily.csv 
 python3 prepare_cpcb.py       # CPCB 2020-21 + 2022-26 daily files -> data/seed/cpcb_daily.csv (already committed)
 python3 validate_backfill.py  # the pre-registered tests -> results/
 python3 record_live.py        # save the last 7 days of hourly readings + today's alert call -> data/live/ (needs OPENAQ_API_KEY; ~4 min)
+python3 build_map_data.py     # the India Map's data -> data/map/ (needs OPENAQ_API_KEY; ~12 min). The page reads the map-data branch, not this copy
 python3 export_bi.py          # tidy CSVs for Tableau / Power BI, see exports/README.md
 python3 india_coverage.py     # which Indian cities have enough data (needs OPENAQ_API_KEY and the full Kaggle files in data/raw/kaggle_india/; ~15 min)
 python3 fetch_india.py        # 19 cities' PM2.5 and weather -> data/seed/india_*.csv (already committed)
@@ -241,6 +245,7 @@ aqi-sql/
 ├── prepare_cpcb.py       CPCB 2020-26 daily data: station mapping + value checks
 ├── validate_backfill.py  runs the pre-registered backfill tests
 ├── record_live.py        permanent log of live readings and alert calls (run by .github/workflows/record-live.yaml)
+├── build_map_data.py     the India Map's data: model grid, wind, monitors (same workflow)
 ├── geocode_stations.py   station coordinates (only needed when starting from the full Kaggle download)
 ├── capture_live_fixture.py  test fixture from CPCB's old live API (optional)
 ├── aqi.py                CPCB AQI from concentrations
@@ -254,12 +259,12 @@ aqi-sql/
 ├── uncertainty.py        bootstrap / Wilson intervals → results/
 ├── results/              confidence intervals, backfill validation (pass and fail)
 ├── dashboard/            chart builders (Plotly), KPIs, table
-├── templates/, static/   page skeleton, CSS, JS (tabs, MapLibre maps, the Latest Readings board)
+├── templates/, static/   page skeleton, CSS, JS (tabs, MapLibre maps, the India Map, the Latest Readings board)
 ├── api/                  FastAPI service + Dockerfile (latest.py: live readings; tomorrow.py: the alert; news.py: headlines)
 ├── data/seed/            committed Delhi data, OpenAQ and CPCB backfills, weather, fires (Docker build input)
 ├── tests/                query, API, cleaning and live-parsing tests
 ├── exports/README.md     BI data dictionary
-└── .github/workflows/    CI (tests + Docker build) and the live-data recorder
+└── .github/workflows/    CI (tests + Docker build) and the scheduled live-data and India Map job
 ```
 
 ## Known limitations
@@ -308,22 +313,18 @@ aqi-sql/
 
 ### Beyond Delhi: pollution across India
 
-- **Is Delhi's problem Delhi's, or the whole north Indian plain's?** The
-  station data says PM2.5 is regional within Delhi. Cities across the plain
-  (Lucknow, Kanpur, Patna) against coastal and southern cities (Mumbai,
-  Chennai, Bengaluru) would test whether the winter lid covers the whole
-  region.
+- **Confirm or overturn the India result next winter.** The plain-versus-rest
+  test found no clear divide, and its plan names winter 2026–27 as the
+  confirmation: one re-run after February 2027.
+- **Why did the plain's monitors drop 45% when Delhi's didn't?** The India Map
+  shows the gap between monitors and model live; satellite haze readings
+  (e.g. MODIS aerosol depth) would be an independent third witness.
 - **Did the National Clean Air Programme work?** NCAP set pollution targets
   for about 130 cities in 2019. Comparing those cities with the rest, after
   allowing for weather, is the same difference-in-differences method as the
   lockdown test, applied to a national policy.
 - **How far does the Punjab smoke travel?** The fire-and-wind test, run city
   by city downwind.
-
-The Kaggle source already covers about 26 cities for 2015–2020; later years
-would come from OpenAQ and CPCB. A few million station-days is also where a
-cloud warehouse such as BigQuery would earn its place. The first step would be
-a coverage check, with the analysis written down before it runs.
 
 ### Smaller ideas
 
@@ -341,4 +342,7 @@ Air-quality data: Central Pollution Control Board (CPCB), via
 [OpenAQ](https://openaq.org/) and CPCB's data portal.
 Weather: ERA5 reanalysis and forecasts via [Open-Meteo](https://open-meteo.com/). Headlines: Google News. Fires:
 NASA FIRMS VIIRS active-fire data. Map tiles:
-© OpenStreetMap contributors.
+© OpenStreetMap contributors. India Map: CAMS global forecasts (Copernicus
+Atmosphere Monitoring Service) and weather via Open-Meteo (CC BY 4.0), monitors
+via OpenAQ; state boundaries from the
+[DataMeet](https://github.com/datameet/maps) India community (CC BY 4.0), simplified.

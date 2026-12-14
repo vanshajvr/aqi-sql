@@ -1,0 +1,100 @@
+"""The India Map feed: the parts that don't touch the network."""
+import json
+from datetime import datetime, timedelta, timezone
+
+import pytest
+import requests
+
+import build_map_data as m
+
+NOW = datetime(2026, 12, 15, 8, 40, tzinfo=timezone.utc)          # 14:10 IST
+SQUARE = {"features": [{"geometry": {"type": "Polygon", "coordinates": [[[70, 10], [73, 10], [73, 13], [70, 13], [70, 10]]]}}]}
+
+
+def test_steps_are_three_hourly_ist_and_reach_both_ways():
+    at = m.steps(NOW)
+    assert [t.hour % 3 for t in at] == [0] * 33
+    assert at[16].isoformat() == "2026-12-15T12:00:00+05:30"
+    assert at[-1] - at[0] == timedelta(hours=96)
+
+
+def test_grid_covers_the_shape_plus_one_ring_only():
+    nx, _, cells = m.grid_cells(SQUARE, 1.0)
+    lons = {m.LON[0] + c % nx for c in cells}
+    assert {70, 71, 72, 73} <= lons and min(lons) >= 68 and max(lons) <= 75
+
+
+def test_every_state_has_a_shape_and_grid_points():
+    geo = json.loads(m.STATES.read_text())
+    assert len(geo["features"]) == 36
+    assert all(f["geometry"] and f["geometry"]["coordinates"] for f in geo["features"])
+    nx, _, cells = m.grid_cells(geo, m.PM_GRID)
+    assert len(cells) < 2000                                        # each point is an API call
+    grid = {"size": m.PM_GRID, "nx": nx, "cells": cells}
+    for lat, lon in m.CITIES.values():
+        assert m.value_at(grid, [7] * len(cells), lat, lon) == pytest.approx(7)
+
+
+def test_step_mean_uses_the_three_hours_up_to_the_step():
+    at = [m.steps(NOW)[16]]
+    times = [f"2026-12-15T{h:02d}:00" for h in range(9, 14)]
+    assert m.step_means(times, [100, 1, 2, 3, 100], at) == [2]
+    assert m.step_means(times, [100, None, 2, 4, 100], at) == [3]
+    assert m.step_means([], [], at) == [None]
+
+
+def test_wind_blows_away_from_where_it_comes_from():
+    u, v = m.wind_parts([10, 10, None], [270, 0, 90])               # westerly, northerly, missing
+    assert u[0] == pytest.approx(10) and v[0] == pytest.approx(0, abs=1e-9)
+    assert v[1] == pytest.approx(-10) and (u[2], v[2]) == (None, None)
+
+
+def test_station_steps_drop_bad_values_and_leave_the_future_empty():
+    at = m.steps(NOW)
+    noon = at[16]
+    hours = [(noon, 50), (noon - timedelta(hours=1), 70), (noon - timedelta(hours=2), -5), (noon - timedelta(hours=3), 900)]
+    v = m.station_steps(hours, at, NOW)
+    assert v[16] == 60 and v[15] == 900 and v[17:] == [None] * 16
+
+
+@pytest.mark.parametrize("name, city", [
+    ("Lalbagh, Lucknow - CPCB", "Lucknow"), ("Sector 8, Dwarka, Delhi - DPCC", "Delhi"), ("US Embassy", None)])
+def test_city_of(name, city):
+    assert m.city_of(name) == city
+
+
+def test_value_at_blends_and_ignores_missing_corners():
+    grid = {"size": 1.0, "nx": 30, "cells": [0, 1, 30, 31]}
+    assert m.value_at(grid, [0, 10, 0, 10], 7.0, 68.25) == pytest.approx(2.5)
+    assert m.value_at(grid, [None, 10, None, 10], 7.0, 68.25) == pytest.approx(10)
+    assert m.value_at(grid, [1, 1, 1, 1], 30.0, 90.0) is None
+
+
+def test_city_table_is_the_median_station_over_the_last_day(monkeypatch):
+    monkeypatch.setattr(m, "CITIES", {"X": (7.0, 68.5)})
+    at = m.steps(NOW)
+    grid = {"size": 1.0, "nx": 30, "cells": [0, 1, 30, 31]}
+    pm = [[20] * 4] * len(at)
+    past = lambda v: [v if t <= NOW else None for t in at]           # noqa: E731
+    sparse = [None] * len(at)
+    sparse[16] = 999
+    rows = [{"name": f"S{i}, X - CPCB", "v": v} for i, v in enumerate([past(30), past(40), past(80), sparse])]
+    assert m.city_table(rows, grid, pm, at, NOW) == [
+        {"city": "X", "lat": 7.0, "lon": 68.5, "stations": 3, "monitors": 40, "model": 20}]
+
+
+def test_grids_are_reused_then_refreshed_and_kept_if_the_refresh_fails(tmp_path, monkeypatch):
+    cache = tmp_path / "model.json"
+    old = {"fetched": (NOW - timedelta(hours=4)).isoformat(), "times": [(NOW + timedelta(hours=40)).isoformat()]}
+    cache.write_text(json.dumps(old))
+    monkeypatch.setattr(m, "fetch_model", lambda now: "new")
+    assert m.model_for(NOW, cache) == old
+    later = NOW + timedelta(hours=10)
+    assert m.model_for(later, cache) == "new"
+
+    def down(now):
+        raise requests.ConnectionError
+    monkeypatch.setattr(m, "fetch_model", down)
+    assert m.model_for(later, cache) == old
+    with pytest.raises(requests.ConnectionError):                    # too old to show today
+        m.model_for(NOW + timedelta(hours=41), cache)

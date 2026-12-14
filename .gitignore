@@ -11,3 +11,4 @@ venv/
 exports/*.csv
 exports/*.xlsx
 data/live/
+data/map/

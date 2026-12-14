@@ -68,6 +68,7 @@
     <div class="mode-switch" role="tablist" aria-label="Latest readings or analysis">
       <button class="mode-btn active" id="modebtn-live" role="tab" aria-selected="true" aria-controls="mode-live" data-mode="live">Latest Readings</button>
       <button class="mode-btn" id="modebtn-historical" role="tab" aria-selected="false" aria-controls="mode-historical" data-mode="historical">Analysis</button>
+      <button class="mode-btn" id="modebtn-india" role="tab" aria-selected="false" aria-controls="mode-india" data-mode="india">India Map</button>
     </div>
 
     <div id="mode-historical" class="mode-content" role="tabpanel" aria-labelledby="modebtn-historical">
@@ -374,6 +375,39 @@
     </div>
     </div>
 
+    <div id="mode-india" class="mode-content" role="tabpanel" aria-labelledby="modebtn-india">
+      <div class="card im-card">
+        <h2>India's air, hour by hour</h2>
+        <p class="hint">Two days back and two days ahead. The <strong>background is a model's estimate</strong>; the <strong>dots are official monitors</strong>, on the same colour scale. Where a dot doesn't match what's around it, the two disagree.</p>
+        <p class="map-status" id="india-status" role="status" hidden></p>
+        <div id="india-body" hidden>
+          <div class="im-controls">
+            <div class="im-group" role="group" aria-label="Background">
+              <button data-india-layer="pm" aria-pressed="true">PM2.5</button>
+              <button data-india-layer="lid" aria-pressed="false">The lid</button>
+            </div>
+            <div class="im-group"><button id="india-wind-btn" aria-pressed="true">Wind</button></div>
+            <div id="india-legend"></div>
+          </div>
+          <div class="gl-wrap im-wrap">
+            <div>
+              <div class="im-map-box">
+                <div id="india-map" class="gl-map im-map" role="region" aria-label="Map of PM2.5 across India"></div>
+                <canvas id="india-wind" aria-hidden="true"></canvas>
+              </div>
+              <div class="im-time">
+                <button id="india-play" aria-pressed="false">&#9654; Play</button>
+                <div class="im-track"><input type="range" id="india-slider" min="0" max="32" step="1" aria-label="Time"><span id="india-nowmark">now</span></div>
+                <div class="im-when"><strong id="india-when"></strong><span id="india-kind"></span></div>
+              </div>
+            </div>
+            <aside id="india-panel" class="gl-detail im-panel"></aside>
+          </div>
+          <p class="im-note im-foot"><span id="india-updated"></span> The model (CAMS, via Open-Meteo) is coarse: it blurs whole cities together and reads Delhi too low. Colours between monitors are estimates, not measurements, and the mountains are the least certain. &ldquo;The lid&rdquo; is the mixing height: the lower it is, the less air there is to dilute pollution. Why monitors and model disagree on the northern plain is an open question, covered in the <a href="https://github.com/vanshajvr/aqi-sql#readme">project write-up</a>. Monitors: CPCB via OpenAQ. Boundaries: <a href="https://github.com/datameet/maps">DataMeet</a> (CC BY 4.0), simplified.</p>
+        </div>
+      </div>
+    </div>
+
     <div id="mode-live" class="mode-content active" role="tabpanel" aria-labelledby="modebtn-live">
       <p class="live-intro">Delhi's air over the last 24 hours, from 37 government monitoring stations.</p>
       <p class="map-status" id="live-status">Loading the latest readings…</p>
@@ -455,5 +489,6 @@
   <script defer src="static/gl_base.js"></script>
   <script defer src="static/live.js"></script>
   <script defer src="static/station_map.js"></script>
+  <script defer src="static/india_map.js"></script>
 </body>
 </html>

@@ -652,3 +652,75 @@ header > .header-actions {
 .tomorrow-checks .unmet .tick { background: rgba(63,185,80,0.15); color: var(--positive); }
 .tomorrow-smoke { font-size: 14px; color: var(--warning); margin: 10px 0 0; }
 .live-tomorrow .goto-tab { margin-top: 8px; }
+
+/* ---------- India Map tab (static/india_map.js) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.im-card h2 { margin: 0 0 6px; font-size: 22px; color: var(--text-strong); font-family: 'Space Grotesk', 'Inter', sans-serif; }
+.im-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 14px 0 12px; }
+.im-group { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
+.im-group button, #india-play {
+  font: inherit; font-size: 13px; font-weight: 500; padding: 8px 14px; min-height: 38px; cursor: pointer;
+  background: var(--surface); color: var(--text-muted); border: 0;
+}
+.im-group button + button { border-left: 1px solid var(--border-strong); }
+.im-group button:hover, #india-play:hover { color: var(--text-strong); }
+.im-group button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent); }
+.im-group button:focus-visible, #india-play:focus-visible, .im-table button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#india-legend { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-left: auto; }
+.im-legend { width: 300px; max-width: 100%; font-size: 12px; color: var(--text-muted); padding-right: 12px; }
+.im-legend-title { margin-bottom: 5px; }
+.im-bar { height: 10px; border-radius: 3px; border: 1px solid var(--border-strong); }
+.im-ticks { position: relative; height: 16px; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.im-ticks span { position: absolute; transform: translateX(-50%); }
+.im-ticks span:first-child { transform: none; }
+.im-wrap { grid-template-columns: minmax(0, 1fr) 340px; }
+.im-map-box { position: relative; }
+.im-map { height: 660px; }
+#india-wind { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: 10px; }
+.im-city { font-size: 11.5px; font-weight: 600; color: var(--text-strong); pointer-events: none;
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 5px var(--bg); }
+.im-time { display: grid; grid-template-columns: auto minmax(0, 1fr) 190px; gap: 16px; align-items: center; margin-top: 12px; }
+#india-play { border: 1px solid var(--border-strong); border-radius: 8px; width: 92px; color: var(--text); }
+.im-track { position: relative; padding-bottom: 14px; }
+.im-track input { width: 100%; margin: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+#india-nowmark { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 11px; color: var(--text-muted); pointer-events: none; }
+#india-nowmark::before { content: ""; position: absolute; left: 50%; bottom: 15px; height: 8px; border-left: 2px solid var(--text-muted); }
+.im-when strong { display: block; color: var(--text-strong); font-size: 15px; }
+.im-when span { font-size: 12.5px; color: var(--text-muted); }
+.im-panel { max-height: 660px; overflow-y: auto; }
+.im-panel h3 { margin: 0 0 6px; font-size: 15px; color: var(--text-strong); }
+.im-note { font-size: 12.5px; line-height: 1.55; color: var(--text-muted); margin: 6px 0; }
+.im-foot { margin-top: 16px; max-width: 95ch; }
+.im-key { display: flex; gap: 16px; font-size: 12px; color: var(--text-muted); margin: 8px 0; }
+.im-dot, .im-ring { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box; }
+.im-dot { background: var(--accent); }
+.im-ring { border-color: var(--text-muted); background: var(--bg); }
+.im-key i, .im-read i { margin-right: 6px; vertical-align: -1px; }
+.im-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.im-table th, .im-table td { padding: 0; height: 25px; text-align: left; font-weight: 400; border: 0; background: none; }
+.im-table button { font: inherit; color: var(--text); background: none; border: 0; padding: 3px 4px 3px 0; cursor: pointer; max-width: 136px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.im-table button:hover { color: var(--accent); }
+.im-table th[scope="row"] { width: 136px; }
+.im-plot div { position: relative; height: 12px; margin: 0 8px; }
+.im-plot i { position: absolute; top: 1px; transform: translateX(-50%); }
+.im-plot b { position: absolute; top: 5px; height: 2px; background: var(--border-hover); }
+.im-table .im-num { width: 30px; text-align: right; font-family: 'JetBrains Mono', monospace; color: var(--text-strong); }
+.im-table .im-soft { color: var(--text-muted); }
+.im-read { display: flex; gap: 24px; margin: 10px 0 4px; font-size: 12px; color: var(--text-muted); }
+.im-read strong { display: block; margin-top: 3px; font-size: 16px; color: var(--text-strong); }
+.im-back { margin: 0 0 12px; width: auto; padding: 6px 12px; }
+#india-chart { width: 100%; display: block; margin-top: 8px; touch-action: pan-y; cursor: crosshair; }
+#india-chart text { font-size: 9.5px; fill: var(--text-muted); }
+.im-grid { stroke: var(--border); stroke-width: 1; }
+.im-future { fill: var(--surface-2); opacity: 0.6; }
+.im-model, .im-monitor { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.im-model { stroke: var(--text-muted); }
+.im-monitor { stroke: var(--accent); }
+.im-now { stroke: var(--text-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+@media (max-width: 1100px) { .im-wrap { grid-template-columns: minmax(0, 1fr); } .im-panel { max-height: none; } #india-legend { margin-left: 0; } }
+@media (max-width: 700px) {
+  .im-map { height: 400px; }
+  .im-time { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+  .im-track { grid-column: 1 / -1; grid-row: 2; }
+}
