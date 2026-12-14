@@ -5,7 +5,7 @@ Keeps what the Live tab sees, so it can be analysed later. The site itself
 holds live data only in memory (api/latest.py, api/tomorrow.py), so without
 this every reading, forecast and alert call is gone after 30 minutes.
 
-Run once a day by .github/workflows/record-live.yaml, which commits the output
+Run every few hours by .github/workflows/record-live.yaml, which commits the output
 to the repository's `live-data` branch (not main, so it never triggers a
 deploy). Three things are recorded under data/live/:
 
@@ -15,14 +15,20 @@ deploy). Three things are recorded under data/live/:
                          lags real time by a few days and fills hours in late;
                          a newer value for the same station-hour replaces the
                          older one.
-  alert_log.csv          one row per run day: the alert rule's call for
-                         tomorrow exactly as the site would make it, with the
-                         inputs it used (24-hour PM2.5, forecast mixing height,
-                         rain, wind). Scoring it needs the next day's actual
+  alert_log.csv          one row per predicted day: the alert rule's call,
+                         exactly as the site would make it, with the inputs it
+                         used (24-hour PM2.5, forecast mixing height, rain,
+                         wind). Of the day's several runs, the last one before
+                         the predicted day began is kept (call_rank). Scoring it needs the next day's actual
                          PM2.5, which arrives later in hourly/: that's the
                          real-forecast test the rule has never had.
-  forecasts/YYYY-MM-DD.json  that day's full Open-Meteo forecast, so the rule
+  forecasts/<run time>.json  each run's full Open-Meteo forecast, so the rule
                          can be re-run later with other thresholds.
+
+GitHub starts scheduled jobs anywhere from 2 to 17 hours late, so no single
+daily slot reliably lands in the evening; several runs a day do. OpenAQ's
+occasional server errors are retried, and a sensor that keeps failing is
+skipped: the next run's 7-day re-fetch fills it in.
 
 Needs OPENAQ_API_KEY (environment or .env). About 220 OpenAQ requests, so a
 run takes ~4 minutes at the shared 55-a-minute limit.
@@ -32,11 +38,14 @@ import argparse
 import csv
 import json
 import os
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import requests
 
 from api.latest import _get, load_sensor_map, summarise_day
 from api.tomorrow import daily_weather, evaluate, fetch_forecast
@@ -44,6 +53,11 @@ from api.tomorrow import daily_weather, evaluate, fetch_forecast
 ROOT = Path(__file__).parent
 IST = ZoneInfo("Asia/Kolkata")
 LOOKBACK_DAYS = 7
+ATTEMPTS = 3                 # per request
+RETRY_WAIT_SECONDS = 20      # then twice that
+FETCH_BUDGET_SECONDS = 600   # stop asking after this, so an OpenAQ outage can't outlast the job
+MIN_STATIONS = 5             # a city-wide value needs this many stations, as in the analysis
+RESTORED_CALLS = ROOT / "data" / "live_restored_calls.csv"   # advance calls an earlier version overwrote
 POLLUTANTS = ["pm25", "pm10", "no2", "so2", "co", "o3"]
 HOURLY_FIELDS = ["station_id", "hour_start"] + POLLUTANTS
 ALERT_FIELDS = ["run_date", "recorded_at_utc", "readings_end", "readings_lag_hours", "n_stations",
@@ -52,7 +66,7 @@ ALERT_FIELDS = ["run_date", "recorded_at_utc", "readings_end", "readings_lag_hou
 
 README = """# Live data log
 
-Recorded once a day by record_live.py (main branch) via
+Recorded every few hours by record_live.py (main branch) via
 .github/workflows/record-live.yaml. Readings are OpenAQ's relay of CPCB's
 stations; the forecast is Open-Meteo's (CC BY 4.0, "Weather data by
 Open-Meteo.com").
@@ -68,17 +82,20 @@ rules as fetch_data.py (drop PM above 999, faulty-sensor months) before use.
 
 ## alert_log.csv
 
-One row per day the recorder ran: the "bad air tomorrow" rule's call, as the
-site makes it.
+One row per predicted day: the "bad air tomorrow" rule's call, as the site
+makes it. The recorder runs several times a day and keeps the last complete
+call made before for_date began. If there is none, it keeps the earliest one
+made after for_date began (negative forecast_lead_hours). Until mid-December
+2026 it ran once a day, so some days have no call.
 
 | Column | Meaning |
 |---|---|
-| run_date | IST date the recorder ran (GitHub can start it hours late, even after midnight) |
-| recorded_at_utc | When it ran |
+| run_date | IST date the recorder ran |
+| recorded_at_utc | When it ran; names the matching file in forecasts/ |
 | readings_end | End of the newest hour of PM2.5 the call used |
 | readings_lag_hours | How old that hour was at run time (OpenAQ lags) |
 | n_stations, pm25_24h_mean, pm25_24h_median | The 24 hours of PM2.5 to readings_end; the rule uses the mean (> 90) |
-| for_date | The day being predicted: the day after the day the readings cover. One row per for_date |
+| for_date | The day being predicted: the day after the day the readings cover |
 | forecast_lead_hours | Hours from fetching the forecast to the start of for_date. Negative means the forecast was fetched after for_date began, so it's easier than a real evening-before call; leave those out when scoring |
 | mixing_height_m, rain_mm, wind_dir_deg, wind_speed_kmh | Open-Meteo's forecast for for_date (rule: mixing height < 550, rain < 1) |
 | alert | 1 = bad air (PM2.5 > 120) predicted for for_date, 0 = not, empty = inputs missing |
@@ -88,10 +105,11 @@ site makes it.
 To score a call, compare it with for_date's city-wide 24-hour PM2.5 from
 hourly/ (or from CPCB's daily file, once published) against 120.
 
-## forecasts/YYYY-MM-DD.json
+## forecasts/YYYY-MM-DDTHHMMZ.json
 
-The full Open-Meteo forecast fetched that day, so the rule can be re-run with
-other thresholds.
+The full Open-Meteo forecast fetched by each run (UTC time, as
+recorded_at_utc), so the rule can be re-run with other thresholds. Files named
+by date alone are from the once-a-day period, named by run_date.
 """
 
 
@@ -187,18 +205,14 @@ def alert_row(run_date, recorded_at, day, forecast):
     return row
 
 
-def rescore(row, forecast):
+def call_rank(row):
     """
-    Rebuilds a logged call from its own inputs and that run's saved forecast.
-    Used once on rows logged before target_date() existed, which predicted
-    run_date + 1 (often two days after their readings).
+    Which of several calls for the same day to keep (highest wins): a complete
+    call over one with missing inputs, then one made before the day began over
+    one made during it, then the one made closest to the day's start.
     """
-    recorded_at = datetime.strptime(row["recorded_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-    day = None
-    if row["readings_end"]:
-        day = {"end": row["readings_end"], "n_stations": int(row["n_stations"]),
-               "pm25_24h_mean": float(row["pm25_24h_mean"]), "pm25_24h_median": float(row["pm25_24h_median"])}
-    return alert_row(datetime.strptime(row["run_date"], "%Y-%m-%d").date(), recorded_at, day, forecast)
+    lead = float(row["forecast_lead_hours"])
+    return (row["alert"] != "", lead > 0, -abs(lead))
 
 
 # ---------- files ----------
@@ -231,39 +245,73 @@ def save_hourly(out_dir, rows):
         print(f"  {path}: {len(merged):,} station-hours")
 
 
-def save_alert(out_dir, row):
-    """Adds today's call. A later call for the same predicted day replaces it.
-    Rows from before forecast_lead_hours existed are re-scored from their saved forecast."""
+def read_calls(path):
+    if not path.exists():
+        return []
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def save_alert(out_dir, row, restored=RESTORED_CALLS):
+    """Adds a call, keeping the best one per predicted day (call_rank)."""
     path = out_dir / "alert_log.csv"
-    rows = []
-    if path.exists():
-        with open(path, newline="") as f:
-            rows = list(csv.DictReader(f))
-    fixed = []
-    for r in rows:
-        fpath = out_dir / "forecasts" / f"{r['run_date']}.json"
-        if not r.get("forecast_lead_hours") and fpath.exists():
-            r = rescore(r, json.loads(fpath.read_text()))
-        fixed.append(r)
-    by_target = {r["for_date"]: r for r in sorted(fixed, key=lambda r: r["recorded_at_utc"])}
-    by_target[row["for_date"]] = row
+    best = {}
+    for r in read_calls(path) + read_calls(restored) + [row]:
+        held = best.get(r["for_date"])
+        if held is None or call_rank(r) >= call_rank(held):
+            best[r["for_date"]] = r
     with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=ALERT_FIELDS, extrasaction="ignore")
+        w = csv.DictWriter(f, fieldnames=ALERT_FIELDS)
         w.writeheader()
-        w.writerows(sorted(by_target.values(), key=lambda r: r["for_date"]))
+        w.writerows(best[d] for d in sorted(best))
 
 
 # ---------- network ----------
 
+def with_retries(fetch, deadline=float("inf"), sleep=time.sleep):
+    """
+    fetch(), retried on server errors, rate limits and dropped connections.
+    Any other HTTP error (a bad key, a wrong address) is raised at once:
+    retrying can't fix it.
+    """
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return fetch()
+        except requests.RequestException as err:
+            code = err.response.status_code if err.response is not None else None
+            wait = RETRY_WAIT_SECONDS * attempt
+            if code is not None and code != 429 and code < 500:
+                raise
+            if attempt == ATTEMPTS or time.monotonic() + wait > deadline:
+                raise
+            sleep(wait)
+
+
 def fetch_hours(sensor_map, key, now):
+    """[(sensor_id, results)], without the sensors OpenAQ kept failing on."""
     params = {"datetime_from": (now - timedelta(days=LOOKBACK_DAYS)).isoformat(),
               "datetime_to": now.isoformat(), "limit": 1000}
+    deadline = time.monotonic() + FETCH_BUDGET_SECONDS
 
     def one(sensor_id):
-        return sensor_id, _get(f"/sensors/{sensor_id}/hours", key, params)
+        if time.monotonic() > deadline:
+            return sensor_id, None
+        try:
+            return sensor_id, with_retries(lambda: _get(f"/sensors/{sensor_id}/hours", key, params), deadline)
+        except requests.RequestException as err:
+            code = err.response.status_code if err.response is not None else None
+            if code in (401, 403):
+                raise
+            return sensor_id, None
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        return list(pool.map(one, sorted(sensor_map)))
+        responses = list(pool.map(one, sorted(sensor_map)))
+    failed = [sid for sid, results in responses if results is None]
+    if len(failed) == len(responses):
+        raise SystemExit("OpenAQ failed for every sensor")
+    if failed:
+        print(f"::warning::OpenAQ failed for {len(failed)} of {len(responses)} sensors, skipped: {failed[:10]}")
+    return [(sid, results) for sid, results in responses if results is not None]
 
 
 def main():
@@ -277,6 +325,15 @@ def main():
 
     now = datetime.now(timezone.utc).replace(microsecond=0)
     run_date = now.astimezone(IST).date()
+    # the forecast first, so forecast_lead_hours is when it was really fetched
+    try:
+        forecast = with_retries(fetch_forecast)
+        fpath = args.out / "forecasts" / f"{now:%Y-%m-%dT%H%MZ}.json"
+        fpath.parent.mkdir(parents=True, exist_ok=True)
+        fpath.write_text(json.dumps(forecast, separators=(",", ":")))
+    except Exception as err:                       # keep the readings even if the forecast fails
+        print(f"::warning::forecast failed: {type(err).__name__}: {err}")
+        forecast = None
     sensor_map = load_sensor_map()
     print(f"Fetching {LOOKBACK_DAYS} days of hourly readings for {len(sensor_map)} sensors...")
     rows = to_rows(sensor_map, fetch_hours(sensor_map, key, now))
@@ -285,18 +342,12 @@ def main():
     series = pm25_series(rows)
     ends = [t for pts in series.values() for t, _ in pts]
     day = summarise_day(series, max(ends)) if ends else None
-    try:
-        forecast = fetch_forecast()
-        fpath = args.out / "forecasts" / f"{run_date.isoformat()}.json"
-        fpath.parent.mkdir(parents=True, exist_ok=True)
-        fpath.write_text(json.dumps(forecast, separators=(",", ":")))
-    except Exception as err:                       # keep the readings even if the forecast fails
-        print(f"  forecast failed: {type(err).__name__}: {err}")
-        forecast = None
+    if day and day["n_stations"] < MIN_STATIONS:
+        day = None
     row = alert_row(run_date, now, day, forecast)
     save_alert(args.out, row)
     (args.out / "README.md").write_text(README)
-    print(f"  alert for {row['for_date']}: alert={row['alert'] or '-'}, PM2.5 {row['pm25_24h_mean'] or '-'} "
+    print(f"  alert for {row['for_date']}: alert={row['alert']}, PM2.5 {row['pm25_24h_mean'] or '-'} "
           f"(readings to {row['readings_end'] or '-'}, {row['readings_lag_hours'] or '-'} h old) {row['note']}")
 
 

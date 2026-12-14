@@ -1,15 +1,16 @@
 name: Record live data
 
-# Once a day, saves what the Live tab sees (hourly readings, the alert's call
+# Every few hours, saves what the Live tab sees (hourly readings, the alert's call
 # for tomorrow and the forecast behind it) with record_live.py, and commits it
 # to the `live-data` branch. That branch holds only data/live/; main, its
 # history and Render's deploys are untouched. See data/live/README.md there.
 
 on:
   schedule:
-    # 15:00 IST. GitHub starts scheduled jobs late (5-7 hours in the first
-    # week), so this lands in the evening, as the call for tomorrow should.
-    - cron: "30 9 * * *"
+    # Every 4 hours. GitHub starts scheduled jobs 2-17 hours late, so one daily
+    # slot can't be relied on to land in the evening; the recorder keeps the
+    # last call made before midnight IST.
+    - cron: "17 */4 * * *"
   workflow_dispatch:        # "Run workflow" button, for a first run or a missed day
 
 permissions:
@@ -53,6 +54,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing new"
           else
-            git commit -q -m "Live data for $(TZ=Asia/Kolkata date +%F)"
+            git commit -q -m "Live data for $(TZ=Asia/Kolkata date +"%F %H:%M") IST"
             git push origin live-data
           fi

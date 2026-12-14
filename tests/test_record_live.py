@@ -1,10 +1,13 @@
 """Tests for the live-data recorder (record_live.py): no network."""
 import csv
-import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
-from record_live import (ALERT_FIELDS, alert_row, merge_month, pm25_series, read_month, rescore, save_alert,
-                         target_date, to_rows, write_month)
+import pytest
+import requests
+
+import record_live
+from record_live import (ALERT_FIELDS, alert_row, merge_month, pm25_series, read_month, save_alert,
+                         target_date, to_rows, with_retries, write_month)
 
 SENSORS = {11: ("S1", 1, "pm25"), 12: ("S1", 1, "co"), 21: ("S2", 2, "pm25"), 22: ("S2", 3, "pm25")}
 
@@ -80,33 +83,95 @@ def test_alert_row_with_missing_inputs_still_logs():
     assert row["alert"] == "" and row["note"] == "no 24-hour PM2.5; no forecast"
 
 
-def test_a_second_call_for_the_same_day_replaces_the_first(tmp_path):
-    save_alert(tmp_path, alert_row(date(2026, 11, 9), EVENING, dict(DAY, end="2026-11-09T18:00:00+05:30"),
-                                   forecast("2026-11-10", 900, 0.0)))
-    save_alert(tmp_path, alert_row(date(2026, 11, 10), EVENING, DAY, forecast("2026-11-11", 900, 0.0)))
-    save_alert(tmp_path, alert_row(date(2026, 11, 10), EVENING, DAY, forecast("2026-11-11", 300, 0.0)))
-    with open(tmp_path / "alert_log.csv") as f:
-        rows = list(csv.DictReader(f))
-    assert [r["for_date"] for r in rows] == ["2026-11-10", "2026-11-11"] and rows[1]["alert"] == "1"
+NO_FILE = record_live.ROOT / "no-such-file.csv"
 
 
-def test_old_rows_are_rescored_from_their_saved_forecast(tmp_path):
-    # logged before the fix: ran at 02:00 IST on the 11th, readings for the 10th, but predicted the 12th
-    old = alert_row(date(2026, 11, 11), datetime(2026, 11, 10, 20, 30, tzinfo=timezone.utc),
-                    dict(DAY, end="2026-11-11T00:00:00+05:30"), None)
-    old.update(for_date="2026-11-12", forecast_lead_hours="")
-    with open(tmp_path / "alert_log.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=[k for k in ALERT_FIELDS if k != "forecast_lead_hours"],
-                           extrasaction="ignore")
-        w.writeheader()
-        w.writerow(old)
-    fc = forecast("2026-11-11", 300, 0.0)
-    (tmp_path / "forecasts").mkdir()
-    (tmp_path / "forecasts" / "2026-11-11.json").write_text(json.dumps(fc))
-    assert rescore(old, fc)["for_date"] == "2026-11-11"
-    save_alert(tmp_path, alert_row(date(2026, 11, 11), EVENING.replace(day=11),
-                                   dict(DAY, end="2026-11-11T18:00:00+05:30"), forecast("2026-11-12", 900, 0.0)))
-    with open(tmp_path / "alert_log.csv") as f:
-        rows = list(csv.DictReader(f))
-    assert [(r["for_date"], r["alert"], r["forecast_lead_hours"]) for r in rows] == \
-        [("2026-11-11", "1", "-2.0"), ("2026-11-12", "0", "3.5")]
+def call(when, end, height=300):
+    """A call for 11 Nov 2026 made at `when` (UTC), from readings ending at `end` (IST)."""
+    fc = forecast("2026-11-11", height, 0.0) if height else None
+    return alert_row(date(2026, 11, 10), when, dict(DAY, end=end), fc)
+
+
+def saved(folder):
+    with open(folder / "alert_log.csv") as f:
+        return list(csv.DictReader(f))
+
+
+EARLY = call(EVENING - timedelta(hours=10), "2026-11-10T09:00:00+05:30")
+LATE = call(EVENING, "2026-11-10T18:00:00+05:30", height=900)
+SAME_DAY = call(EVENING + timedelta(hours=6), "2026-11-11T00:00:00+05:30")
+SAME_DAY_LATER = call(EVENING + timedelta(hours=9), "2026-11-11T00:00:00+05:30")
+INCOMPLETE = call(EVENING + timedelta(hours=1), "2026-11-10T19:00:00+05:30", height=None)
+
+
+@pytest.mark.parametrize("calls, kept", [
+    ([EARLY, LATE], LATE),                    # the last call before the day began
+    ([LATE, SAME_DAY], LATE),                 # a same-day call never replaces an advance one
+    ([EARLY, SAME_DAY, LATE], LATE),          # whatever order they arrive in
+    ([SAME_DAY, SAME_DAY_LATER], SAME_DAY),   # no advance call: the earliest of the day
+    ([LATE, INCOMPLETE], LATE),               # nor does one with missing inputs
+    ([INCOMPLETE, SAME_DAY], SAME_DAY),
+])
+def test_the_best_call_for_a_day_is_kept(tmp_path, calls, kept):
+    for c in calls:
+        assert c["for_date"] == "2026-11-11"
+        save_alert(tmp_path, c, restored=NO_FILE)
+    rows = saved(tmp_path)
+    assert len(rows) == 1 and rows[0]["recorded_at_utc"] == kept["recorded_at_utc"]
+
+
+def test_restored_advance_calls_replace_the_same_day_ones(tmp_path):
+    """The two December calls an earlier version overwrote come back, and stay."""
+    when = datetime(2026, 12, 11, 2, 46, tzinfo=timezone.utc)
+    same_day = alert_row(date(2026, 12, 11), when, dict(DAY, end="2026-12-11T00:00:00+05:30"),
+                         forecast("2026-12-11", 300, 0.0))
+    for _ in range(2):
+        save_alert(tmp_path, same_day)
+    rows = {r["for_date"]: r for r in saved(tmp_path)}
+    assert rows["2026-12-11"]["recorded_at_utc"] == "2026-12-10T00:14:25Z"
+    assert rows["2026-12-14"]["recorded_at_utc"] == "2026-12-13T01:22:21Z"
+
+
+def http_error(code):
+    resp = requests.Response()
+    resp.status_code = code
+    return requests.HTTPError(response=resp)
+
+
+def failing(errors, result="ok"):
+    left = list(errors)
+
+    def fetch():
+        if left:
+            raise left.pop(0)
+        return result
+    return fetch
+
+
+def test_retries_server_errors_but_not_bad_requests():
+    waits = []
+    assert with_retries(failing([http_error(500), requests.ConnectionError()]), sleep=waits.append) == "ok"
+    assert len(waits) == 2
+    with pytest.raises(requests.HTTPError):
+        with_retries(failing([http_error(401)]), sleep=waits.append)
+    assert len(waits) == 2                                     # no wait: raised at once
+    with pytest.raises(requests.HTTPError):
+        with_retries(failing([http_error(500)] * 3), sleep=waits.append)
+
+
+def test_a_failing_sensor_is_skipped_but_a_bad_key_or_total_outage_stops_the_run(monkeypatch):
+    monkeypatch.setattr(record_live, "RETRY_WAIT_SECONDS", 0)
+    bad = {"/sensors/12/hours": http_error(500)}
+
+    def get(path, key, params):
+        if path in bad:
+            raise bad[path]
+        return ["row"]
+    monkeypatch.setattr(record_live, "_get", get)
+    assert [sid for sid, _ in record_live.fetch_hours(SENSORS, "k", EVENING)] == [11, 21, 22]
+    bad.update({f"/sensors/{i}/hours": http_error(500) for i in SENSORS})
+    with pytest.raises(SystemExit):
+        record_live.fetch_hours(SENSORS, "k", EVENING)
+    bad["/sensors/11/hours"] = http_error(401)
+    with pytest.raises(requests.HTTPError):
+        record_live.fetch_hours(SENSORS, "k", EVENING)

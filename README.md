@@ -80,7 +80,7 @@ What this means for policy, and what I'm less sure about, is in
                                                 └─► build_download.py ──► cleaned-data zip (/download/)
 
  Live: OpenAQ (hourly) + Open-Meteo forecast ──► FastAPI (in memory) ──► Latest Readings + "bad air tomorrow?" alert
-                                            └──► record_live.py (daily GitHub Action) ──► live-data branch
+                                            └──► record_live.py (scheduled GitHub Action) ──► live-data branch
 ```
 
 - **The SQL does the thinking.** Every aggregation, ranking, comparison and
@@ -93,7 +93,7 @@ What this means for policy, and what I'm less sure about, is in
   so the database and charts are built once, at Docker build time. A small
   FastAPI service serves the page, the station map and every query as JSON,
   and fetches the live readings and forecast on demand, holding them only in
-  memory. A daily GitHub Action keeps a permanent copy (see the dashboard's
+  memory. A scheduled GitHub Action keeps a permanent copy (see the dashboard's
   Latest Readings below).
 
 ## The data, and what was wrong with it
@@ -171,7 +171,7 @@ up.
 - **Early Warning:** which alert rule to ship, as a cost vs value trade-off
 - **Stations:** a map with six views (PM2.5 2018–19 and 2025–26, change, NO2 hotspots, persistence, and **year by year**: a time slider with a play button that steps through 2015–2026, so you can watch the network grow and each winter's levels change), station detail, and side-by-side comparison
 - **Data & Methods:** the full station table (PM2.5 rank, then and now), data coverage, and a **download of the cleaned data**: every station-day 2015–2026 with six pollutants, city-wide days with weather, the station list and coverage, as CSVs in a zip with a README of columns, sources and their terms, and known gaps
-- **Latest Readings** (the page opens here): built for the public, answer first. Delhi's **24-hour average** PM2.5 (the basis of CPCB's AQI) as one number and category, how many times India's and WHO's limits that is, how long the worst station has been above the Severe line ("14 hours in a row"), a **"bad air tomorrow?" alert** (the analysis's alert rule run on today's data and Open-Meteo's forecast, with its track record shown), what it means for health and what to do, and recent headlines from Google News. **"See the data behind it"** opens the rest: the latest and worst hour, an hour-by-hour line, every station's hours in a row above Severe and Very Poor, six pollutant tiles, a station map, and the most and least polluted stations. Data via OpenAQ, since CPCB's own live feed has been unreachable since October 2026. The site keeps live data only in memory, so a daily GitHub Action (`record_live.py`) saves each day's hourly readings, the alert's call and the forecast behind it to the [`live-data` branch](https://github.com/vanshajvr/aqi-sql/tree/live-data/data/live), for later analysis
+- **Latest Readings** (the page opens here): built for the public, answer first. Delhi's **24-hour average** PM2.5 (the basis of CPCB's AQI) as one number and category, how many times India's and WHO's limits that is, how long the worst station has been above the Severe line ("14 hours in a row"), a **"bad air tomorrow?" alert** (the analysis's alert rule run on today's data and Open-Meteo's forecast, with its track record shown), what it means for health and what to do, and recent headlines from Google News. **"See the data behind it"** opens the rest: the latest and worst hour, an hour-by-hour line, every station's hours in a row above Severe and Very Poor, six pollutant tiles, a station map, and the most and least polluted stations. Data via OpenAQ, since CPCB's own live feed has been unreachable since October 2026. The site keeps live data only in memory, so a GitHub Action (`record_live.py`, every few hours) saves the hourly readings, the alert's call and the forecast behind it to the [`live-data` branch](https://github.com/vanshajvr/aqi-sql/tree/live-data/data/live), for later analysis
 - **Light and dark themes**, with a toggle in the header (follows the system setting until you choose)
 - **Install it as an app**: on Android, Windows, Mac and ChromeOS the header shows an *Install app* button (Chrome or Edge); on iPhone and iPad it explains Safari's *Add to Home Screen*. It opens full-screen with its own icon, and shows the last readings it saw when offline (`static/manifest.webmanifest`, `static/sw.js`)
 
@@ -223,7 +223,7 @@ aqi-sql/
 ├── prepare_openaq.py     OpenAQ unit rules + sensor stitching
 ├── prepare_cpcb.py       CPCB 2020-26 daily data: station mapping + value checks
 ├── validate_backfill.py  runs the pre-registered backfill tests
-├── record_live.py        daily log of live readings and alert calls (run by .github/workflows/record-live.yaml)
+├── record_live.py        permanent log of live readings and alert calls (run by .github/workflows/record-live.yaml)
 ├── geocode_stations.py   station coordinates (only needed when starting from the full Kaggle download)
 ├── capture_live_fixture.py  test fixture from CPCB's old live API (optional)
 ├── aqi.py                CPCB AQI from concentrations
@@ -238,7 +238,7 @@ aqi-sql/
 ├── data/seed/            committed Delhi data, OpenAQ and CPCB backfills, weather, fires (Docker build input)
 ├── tests/                query, API, cleaning and live-parsing tests
 ├── exports/README.md     BI data dictionary
-└── .github/workflows/    CI (tests + Docker build) and the daily live-data recorder
+└── .github/workflows/    CI (tests + Docker build) and the live-data recorder
 ```
 
 ## Known limitations
@@ -259,11 +259,13 @@ aqi-sql/
   needs one request per station, so on a cold start it can take up to a
   minute to appear (OpenAQ allows 60 requests a minute); the latest hour
   shows straight away.
-- **The live log is only as punctual as GitHub.** Scheduled Actions start
-  late (5–7 hours in the first week) and can skip a day: there's no call for
-  12 November 2026. Each row records how old its readings were and how far
-  ahead its forecast was. The first week's calls used same-day forecasts, so
-  they don't count towards the real-forecast score.
+- **The live log has gaps in its first weeks.** GitHub starts scheduled
+  Actions 2–17 hours late, so with one run a day (until mid-December 2026)
+  some days have no alert call, and about half the calls were made after the
+  day they predict had begun. The recorder now runs several times a day and
+  keeps the last call made before midnight. Each row says how old its readings
+  were and how far ahead its forecast was; only calls made in advance count
+  towards the real-forecast score.
 
 ## Future scope
 
@@ -274,7 +276,7 @@ aqi-sql/
   winter is a short download plus a re-run.
 - **Score the alert on real forecasts.** It was tested with the next day's
   actual weather, a perfect forecast. From November 2026 the `live-data`
-  branch logs every evening's call and the forecast it used, so after a
+  branch logs each day's call and the forecast it used, so after a
   winter its real hit rate and false-alarm rate can be measured.
 - **Fill 2024's missing mixing height** from a second reanalysis (e.g. NASA's
   MERRA-2), so 2023–24 can be weather-adjusted over the whole winter.
