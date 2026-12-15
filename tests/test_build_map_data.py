@@ -98,3 +98,12 @@ def test_grids_are_reused_then_refreshed_and_kept_if_the_refresh_fails(tmp_path,
     assert m.model_for(later, cache) == old
     with pytest.raises(requests.ConnectionError):                    # too old to show today
         m.model_for(NOW + timedelta(hours=41), cache)
+
+
+def test_a_slow_grid_fetch_gives_up_at_its_deadline(monkeypatch):
+    calls = []
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    monkeypatch.setattr(m.requests, "get", lambda *a, **k: calls.append(1))
+    with pytest.raises(requests.Timeout):
+        m.fetch_grid(m.CAMS, 0.5, list(range(250)), 60, ["pm2_5"], m.time.monotonic() - 1)
+    assert calls == []

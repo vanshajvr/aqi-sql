@@ -52,7 +52,8 @@ MODEL_HOURS = 11
 PM_GRID, WX_GRID = 0.5, 1.0                   # degrees
 LAT, LON = (6.5, 37.5), (68.0, 97.5)
 BATCH, BATCH_WAIT = 100, 11                   # Open-Meteo allows 600 points a minute
-FETCH_BUDGET_SECONDS = 900
+FETCH_BUDGET_SECONDS = 900                    # monitors
+GRID_BUDGET_SECONDS = 1800                    # both grids; the job stops at 60 min
 PM25_MAX = 999
 CITIES = {                                    # the India winter comparison's 19
     "Delhi": (28.63, 77.20), "Chandigarh": (30.74, 76.78), "Agra": (27.18, 78.01), "Kanpur": (26.45, 80.33),
@@ -173,9 +174,10 @@ def city_table(stations, grid, pm, at, now):
 
 # ---------- network ----------
 
-def fetch_grid(url, size, cells, nx, variables):
-    """[hourly dict per cell]"""
-    out = []
+def fetch_grid(url, size, cells, nx, variables, deadline):
+    """[hourly dict per cell]. Past the deadline it gives up (and the last
+    grids are kept), so a slow Open-Meteo can't run the job out of time."""
+    out, start = [], time.monotonic()
     for n in range(0, len(cells), BATCH):
         part = cells[n:n + BATCH]
         params = {"latitude": ",".join(str(LAT[0] + (c // nx) * size) for c in part),
@@ -186,9 +188,12 @@ def fetch_grid(url, size, cells, nx, variables):
             r = requests.get(url, params=params, timeout=60)
             r.raise_for_status()
             return r.json()
-        got = with_retries(ask)
+        if time.monotonic() > deadline:
+            raise requests.Timeout(f"grid fetch out of time after {len(out)} of {len(cells)} points")
+        got = with_retries(ask, deadline)
         out += [g["hourly"] for g in (got if isinstance(got, list) else [got])]
         time.sleep(BATCH_WAIT)
+    print(f"    {len(cells)} points in {time.monotonic() - start:.0f} s", flush=True)
     return out
 
 
@@ -196,6 +201,7 @@ def fetch_model(now):
     """Both grids at 3-hour steps, over a longer window than one map needs, so
     later runs can cut their own window from it."""
     shapes = json.loads(STATES.read_text())
+    deadline = time.monotonic() + GRID_BUDGET_SECONDS
     first = steps(now)[0]
     at = [first + timedelta(hours=h) for h in range(0, BACK + AHEAD + 24, STEP)]
 
@@ -203,12 +209,12 @@ def fetch_model(now):
         return [[None if r[k] is None else round(r[k]) for r in rows] for k in range(len(at))]
     nx, ny, cells = grid_cells(shapes, PM_GRID)
     print(f"  model grid: {len(cells)} points", flush=True)
-    raw = fetch_grid(CAMS, PM_GRID, cells, nx, ["pm2_5"])
+    raw = fetch_grid(CAMS, PM_GRID, cells, nx, ["pm2_5"], deadline)
     pm = {"size": PM_GRID, "nx": nx, "ny": ny, "cells": cells,
           "pm25": whole([step_means(h["time"], h["pm2_5"], at) for h in raw])}
     nx, ny, cells = grid_cells(shapes, WX_GRID)
     print(f"  weather grid: {len(cells)} points", flush=True)
-    raw = fetch_grid(FORECAST, WX_GRID, cells, nx, ["wind_speed_10m", "wind_direction_10m", "boundary_layer_height"])
+    raw = fetch_grid(FORECAST, WX_GRID, cells, nx, ["wind_speed_10m", "wind_direction_10m", "boundary_layer_height"], deadline)
     uv = [wind_parts(h["wind_speed_10m"], h["wind_direction_10m"]) for h in raw]
     wx = {"size": WX_GRID, "nx": nx, "ny": ny, "cells": cells,
           "u": whole([step_means(h["time"], u, at) for h, (u, _) in zip(raw, uv)]),
