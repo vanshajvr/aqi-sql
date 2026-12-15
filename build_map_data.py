@@ -22,15 +22,22 @@ Open-Meteo counts one call per grid point (about 1,700 a refresh, 10,000 a day
 allowed), and its models update once or twice a day, so the grids are fetched
 again only when the last copy is MODEL_HOURS old.
 
+With --log, it also saves each monitor's 3-hour readings next to the model's
+value at the same place to <log>/model_vs_monitors/ (a file per IST day, plus
+stations.csv). The map's own
+file is overwritten every run; this keeps the comparison for later analysis.
+
 Needs OPENAQ_API_KEY (environment or .env). ~8 min for the monitors, and ~4 min
 more when the grids are due.
-    python3 build_map_data.py [--out data/map]
+    python3 build_map_data.py [--out data/map] [--log data/live]
 """
 import argparse
+import csv
 import json
 import math
 import os
 import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -56,6 +63,8 @@ LIMIT_WAIT = 65                               # as runners share IPs. On a 429, 
 FETCH_BUDGET_SECONDS = 900                    # monitors
 GRID_BUDGET_SECONDS = 1800                    # both grids; the job stops at 60 min
 PM25_MAX = 999
+COMPARE_FIELDS = ["step_end", "location_id", "monitor_pm25", "model_pm25", "model_run"]
+STATION_FIELDS = ["location_id", "station", "city", "lat", "lon"]
 CITIES = {                                    # the India winter comparison's 19
     "Delhi": (28.63, 77.20), "Chandigarh": (30.74, 76.78), "Agra": (27.18, 78.01), "Kanpur": (26.45, 80.33),
     "Lucknow": (26.85, 80.95), "Varanasi": (25.32, 82.99), "Patna": (25.60, 85.13), "Jaipur": (26.91, 75.80),
@@ -173,6 +182,52 @@ def city_table(stations, grid, pm, at, now):
     return out
 
 
+def comparison_rows(stations, grid, pm25, at, model_run):
+    """One row per monitor per step it has a reading for: its 3-hour mean
+    against the model's at the same place. step_end is the window's IST end."""
+    run = datetime.fromisoformat(model_run).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    rows = []
+    for k, t in enumerate(at):
+        for s in stations:
+            if s["v"][k] is None:
+                continue
+            model = value_at(grid, pm25[k], s["lat"], s["lon"])
+            rows.append({"step_end": t.strftime("%Y-%m-%dT%H:%M"), "location_id": str(s["id"]), "monitor_pm25": s["v"][k],
+                         "model_pm25": "" if model is None else round(model, 1), "model_run": run})
+    return rows
+
+
+def _merge_csv(path, fields, key, new):
+    """Rows keyed by key(row); new ones replace old ones with the same key."""
+    old = {}
+    if path.exists():
+        with open(path, newline="") as f:
+            old = {key(r): r for r in csv.DictReader(f)}
+    old.update({key(r): r for r in new})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(old[k] for k in sorted(old))
+    return len(old)
+
+
+def save_comparison(folder, rows, stations):
+    """A file per IST day, merged by (step_end, location_id), so readings
+    OpenAQ fills in late are kept and a newer run's row replaces an older one.
+    Station details go once into stations.csv."""
+    folder = folder / "model_vs_monitors"
+    by_day = defaultdict(list)
+    for row in rows:
+        by_day[row["step_end"][:10]].append(row)
+    for day, new in sorted(by_day.items()):
+        n = _merge_csv(folder / f"{day}.csv", COMPARE_FIELDS, lambda r: (r["step_end"], r["location_id"]), new)
+        print(f"  {folder.name}/{day}.csv: {n:,} station-steps")
+    _merge_csv(folder / "stations.csv", STATION_FIELDS, lambda r: int(r["location_id"]),
+               [{"location_id": str(s["id"]), "station": s["name"], "city": city_of(s["name"]) or "",
+                 "lat": s["lat"], "lon": s["lon"]} for s in stations])
+
+
 # ---------- network ----------
 
 def fetch_grid(url, size, cells, nx, variables, deadline):
@@ -269,7 +324,7 @@ def fetch_stations(key, now, at):
         v = station_steps(hours, at, now)
         if all(x is None for x in v):
             return {}
-        return {"name": loc["name"], "lat": round(loc["coordinates"]["latitude"], 3),
+        return {"id": loc["id"], "name": loc["name"], "lat": round(loc["coordinates"]["latitude"], 3),
                 "lon": round(loc["coordinates"]["longitude"], 3), "v": v}
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(one, live))
@@ -284,6 +339,7 @@ def fetch_stations(key, now, at):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "map")
+    parser.add_argument("--log", type=Path, help="also save the monitor-vs-model rows here (e.g. data/live)")
     args = parser.parse_args()
     load_env()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -304,6 +360,8 @@ def main():
         "wx": {**{k: wx[k] for k in ("size", "nx", "ny", "cells")}, **{v: [wx[v][k] for k in pick] for v in ("u", "v", "lid")}},
         "stations": stations, "cities": city_table(stations, pm, pm25, at, now),
     }
+    if args.log:
+        save_comparison(args.log, comparison_rows(stations, pm, pm25, at, model["fetched"]), stations)
     path = args.out / "india_map.json"
     path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote {path} ({path.stat().st_size / 1e6:.2f} MB): {len(at)} steps, {len(stations)} monitors, {len(data['cities'])} cities")

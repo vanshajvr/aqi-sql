@@ -9,6 +9,8 @@ name: Record live data
 # `map-data` branch. That branch is one commit, overwritten every time: it's a
 # picture of now, not a record. Same job because both use the OpenAQ key, which
 # has one rate limit. The record is pushed first, so a map failure can't lose it.
+# The map step also saves each monitor's readings against the model's to
+# live-data (data/live/model_vs_monitors/), as the map branch keeps no history.
 
 on:
   schedule:
@@ -75,7 +77,7 @@ jobs:
           if git fetch --depth 1 origin map-data; then    # reuse the model grids while fresh
             git show FETCH_HEAD:model.json > map/model.json || rm -f map/model.json
           fi
-          python3 build_map_data.py --out map
+          python3 build_map_data.py --out map --log store/data/live
 
       - name: Push it, replacing the last one
         if: ${{ !cancelled() && hashFiles('map/india_map.json') != '' }}
@@ -89,3 +91,17 @@ jobs:
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" map-data
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Save the monitor-vs-model comparison to live-data
+        if: ${{ !cancelled() && hashFiles('store/data/live/model_vs_monitors/*.csv') != '' }}
+        working-directory: store
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/live/model_vs_monitors
+          if git diff --cached --quiet; then
+            echo "Nothing new"
+          else
+            git commit -q -m "Model vs monitors for $(TZ=Asia/Kolkata date +"%F %H:%M") IST"
+            git push origin live-data
+          fi

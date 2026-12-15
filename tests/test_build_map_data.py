@@ -125,3 +125,28 @@ def test_a_rate_limited_grid_request_waits_and_tries_again(monkeypatch):
     monkeypatch.setattr(m.time, "sleep", waits.append)
     assert len(m.fetch_grid(m.CAMS, 0.5, [0, 1], 60, ["pm2_5"], m.time.monotonic() + 60)) == 2
     assert waits == [m.LIMIT_WAIT, m.BATCH_WAIT]
+
+
+def test_comparison_rows_pair_each_reading_with_the_model_there():
+    at = m.steps(NOW)[:2]
+    grid = {"size": 1.0, "nx": 30, "cells": [0, 1, 30, 31]}
+    stations = [{"id": 7, "name": "A, X - CPCB", "lat": 7.0, "lon": 68.5, "v": [40, None]},
+                {"id": 8, "name": "Far", "lat": 30.0, "lon": 90.0, "v": [None, 55]}]
+    rows = m.comparison_rows(stations, grid, [[10, 20, 10, 20], [0, 0, 0, 0]], at, "2026-12-15T13:20:39+00:00")
+    assert rows == [
+        {"step_end": "2026-12-13T12:00", "location_id": "7", "monitor_pm25": 40, "model_pm25": 15.0, "model_run": "2026-12-15T13:20Z"},
+        {"step_end": "2026-12-13T15:00", "location_id": "8", "monitor_pm25": 55, "model_pm25": "", "model_run": "2026-12-15T13:20Z"}]
+
+
+def test_saved_comparison_merges_by_day_newer_rows_win_and_stations_are_listed_once(tmp_path):
+    import csv
+
+    def row(step, loc, v):
+        return {"step_end": step, "location_id": loc, "monitor_pm25": v, "model_pm25": 9, "model_run": "r"}
+    st = [{"id": 1, "name": "A, X - CPCB", "lat": 1, "lon": 2}, {"id": 2, "name": "B", "lat": 3, "lon": 4}]
+    m.save_comparison(tmp_path, [row("2026-12-31T21:00", "1", 50), row("2026-12-31T21:00", "2", 60)], st)
+    m.save_comparison(tmp_path, [row("2026-12-31T21:00", "1", 70), row("2027-01-01T00:00", "1", 80)], st[:1])
+    read = lambda name: list(csv.DictReader(open(tmp_path / "model_vs_monitors" / name)))   # noqa: E731
+    assert [(r["location_id"], r["monitor_pm25"]) for r in read("2026-12-31.csv")] == [("1", "70"), ("2", "60")]
+    assert [r["monitor_pm25"] for r in read("2027-01-01.csv")] == ["80"]
+    assert [(r["location_id"], r["city"]) for r in read("stations.csv")] == [("1", "X"), ("2", "")]
