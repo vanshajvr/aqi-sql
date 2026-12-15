@@ -39,6 +39,27 @@ made after for_date began (negative forecast_lead_hours). Until mid-December
 To score a call, compare it with for_date's city-wide 24-hour PM2.5 from
 hourly/ (or from CPCB's daily file, once published) against 120.
 
+## model_vs_monitors/YYYY-MM-DD.csv and stations.csv
+
+Written by build_map_data.py, from 15 December 2026: every Indian CPCB-network
+monitor on OpenAQ (about 430) against the CAMS model, in 3-hour steps, a file
+per IST day. Each run covers the last 48 hours, so late readings are added and
+revised ones replace earlier rows.
+
+| Column | Meaning |
+|---|---|
+| step_end | IST end of the 3-hour window |
+| location_id | OpenAQ location; name, city and position are in stations.csv |
+| monitor_pm25 | Mean of the monitor's hourly PM2.5 in the window (µg/m³, values outside 0-999 dropped), rounded |
+| model_pm25 | CAMS PM2.5 for the same window at the monitor's position, blended from the 0.5° grid |
+| model_run | When that model grid was downloaded (UTC); one download is reused for up to 11 hours |
+
+stations.csv: location_id, station, city (parsed from the name, "Lalbagh,
+Lucknow - CPCB" -> Lucknow; empty if it can't be), lat, lon.
+
+The model is coarse (about 45 km) and won't see a single street, so compare
+averages over many stations and days, not one reading.
+
 ## forecasts/YYYY-MM-DDTHHMMZ.json
 
 The full Open-Meteo forecast fetched by each run (UTC time, as
