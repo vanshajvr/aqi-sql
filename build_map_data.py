@@ -51,7 +51,8 @@ STEP, BACK, AHEAD = 3, 48, 48                 # hours
 MODEL_HOURS = 11
 PM_GRID, WX_GRID = 0.5, 1.0                   # degrees
 LAT, LON = (6.5, 37.5), (68.0, 97.5)
-BATCH, BATCH_WAIT = 100, 11                   # Open-Meteo allows 600 points a minute
+BATCH, BATCH_WAIT = 100, 20                   # Open-Meteo allows 600 points a minute; half that,
+LIMIT_WAIT = 65                               # as runners share IPs. On a 429, wait out the minute
 FETCH_BUDGET_SECONDS = 900                    # monitors
 GRID_BUDGET_SECONDS = 1800                    # both grids; the job stops at 60 min
 PM25_MAX = 999
@@ -186,6 +187,9 @@ def fetch_grid(url, size, cells, nx, variables, deadline):
 
         def ask():
             r = requests.get(url, params=params, timeout=60)
+            if r.status_code == 429:              # the minute's allowance is used up
+                time.sleep(LIMIT_WAIT)
+                r = requests.get(url, params=params, timeout=60)
             r.raise_for_status()
             return r.json()
         if time.monotonic() > deadline:
@@ -213,6 +217,7 @@ def fetch_model(now):
     pm = {"size": PM_GRID, "nx": nx, "ny": ny, "cells": cells,
           "pm25": whole([step_means(h["time"], h["pm2_5"], at) for h in raw])}
     nx, ny, cells = grid_cells(shapes, WX_GRID)
+    time.sleep(LIMIT_WAIT)                    # a fresh minute's allowance for the second grid
     print(f"  weather grid: {len(cells)} points", flush=True)
     raw = fetch_grid(FORECAST, WX_GRID, cells, nx, ["wind_speed_10m", "wind_direction_10m", "boundary_layer_height"], deadline)
     uv = [wind_parts(h["wind_speed_10m"], h["wind_direction_10m"]) for h in raw]
@@ -233,7 +238,8 @@ def model_for(now, cache):
         return fetch_model(now)
     except requests.RequestException as err:
         if old and datetime.fromisoformat(old["times"][-1]) > now:
-            print(f"::warning::grid refresh failed ({type(err).__name__}); keeping the last one")
+            code = err.response.status_code if err.response is not None else ""
+            print(f"::warning::grid refresh failed ({type(err).__name__} {code}); keeping the last one")
             return old
         raise
 

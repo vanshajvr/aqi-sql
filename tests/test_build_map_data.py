@@ -107,3 +107,21 @@ def test_a_slow_grid_fetch_gives_up_at_its_deadline(monkeypatch):
     with pytest.raises(requests.Timeout):
         m.fetch_grid(m.CAMS, 0.5, list(range(250)), 60, ["pm2_5"], m.time.monotonic() - 1)
     assert calls == []
+
+
+def test_a_rate_limited_grid_request_waits_and_tries_again(monkeypatch):
+    class Reply:
+        def __init__(self, code):
+            self.status_code = code
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise requests.HTTPError(response=self)
+
+        def json(self):
+            return [{"hourly": {"time": [], "pm2_5": []}}] * 2
+    replies, waits = [Reply(429), Reply(200)], []
+    monkeypatch.setattr(m.requests, "get", lambda *a, **k: replies.pop(0))
+    monkeypatch.setattr(m.time, "sleep", waits.append)
+    assert len(m.fetch_grid(m.CAMS, 0.5, [0, 1], 60, ["pm2_5"], m.time.monotonic() + 60)) == 2
+    assert waits == [m.LIMIT_WAIT, m.BATCH_WAIT]
