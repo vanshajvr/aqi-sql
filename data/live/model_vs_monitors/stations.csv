@@ -1,0 +1,433 @@
+location_id,station,city,lat,lon
+17,"R K Puram, Delhi - DPCC",Delhi,28.563,77.187
+50,"Punjabi Bagh, Delhi - DPCC",Delhi,28.674,77.131
+235,"Anand Vihar, New Delhi - DPCC",New Delhi,28.647,77.316
+407,"Zoo Park, Hyderabad - TSPCB",Hyderabad,17.35,78.451
+860,"Sanjay Palace, Agra - UPPCB",Agra,27.199,78.006
+2456,"Talkatora District Industries Center, Lucknow - CPCB",Lucknow,26.834,80.892
+2586,"Manali, Chennai - CPCB",Chennai,13.165,80.263
+2596,"Solapur, Solapur - MPCB",Solapur,17.66,75.906
+5404,"Pusa, Delhi - IMD",Delhi,28.64,77.146
+5408,"Secretariat, Amaravati - APPCB",Amaravati,16.515,80.518
+5541,"Burari Crossing, New Delhi - IMD",New Delhi,28.726,77.201
+5542,"Civil Line, Jalandhar - PPCB",Jalandhar,31.322,75.579
+5544,"Model Town, Patiala - PPCB",Patiala,30.349,76.367
+5546,Tata Stadium - Jorapokhar - JSPCB,,23.708,86.415
+5548,"BTM Layout, Bengaluru - CPCB",Bengaluru,12.914,77.595
+5551,"Golden Temple, Amritsar - PPCB",Amritsar,31.62,74.877
+5559,"Collectorate, Gaya - BSPCB",Gaya,24.796,84.999
+5565,"MIDC Khutala, Chandrapur - MPCB",Chandrapur,19.978,79.234
+5566,"Talcher Coalfields,Talcher - OSPCB",Talcher,20.936,85.171
+5569,"Punjab Agricultural University, Ludhiana - PPCB",Ludhiana,30.903,75.809
+5570,"Aya Nagar, New Delhi - IMD",New Delhi,28.474,77.132
+5576,"Moti Doongri, Alwar - RSPCB",Alwar,27.555,76.612
+5585,"Ashok Nagar, Udaipur - RSPCB",Udaipur,24.589,73.632
+5586,"Sirifort, Delhi - CPCB",Delhi,28.55,77.216
+5587,"Collectorate, Jodhpur - RSPCB",Jodhpur,26.268,73.019
+5588,"RIICO Ind. Area III, Bhiwadi - RSPCB",Bhiwadi,28.195,76.862
+5590,"Ardhali Bazar, Varanasi - UPPCB",Varanasi,25.351,82.908
+5592,"Gangapur Road, Nashik - MPCB",Nashik,20.007,73.776
+5594,"Muzaffarpur Collectorate, Muzaffarpur - BSPCB",Muzaffarpur,26.121,85.365
+5598,"Sector - 125, Noida, UP - UPPCB",UP,28.545,77.323
+5602,"Asansol Court Area, Asansol - WBPCB",Asansol,23.685,86.946
+5603,"Sector-2 Industrial Area, Pithampur - MPPCB",Pithampur,22.625,75.675
+5607,"Peenya, Bengaluru - CPCB",Bengaluru,13.027,77.494
+5608,"GM Office, Brajrajnagar - OSPCB",Brajrajnagar,21.8,83.84
+5609,"Anam Kala Kendram, Rajamahendravaram - APPCB",Rajamahendravaram,16.987,81.736
+5610,"North Campus, DU, Delhi - IMD",Delhi,28.657,77.159
+5612,"Shastri Nagar, Jaipur - RSPCB",Jaipur,26.95,75.731
+5613,"ITO, New Delhi - CPCB",New Delhi,28.629,77.241
+5614,"Padmapukur, Howrah - WBPCB",Howrah,22.569,88.28
+5615,"Sidhu Kanhu Indoor Stadium, Durgapur - WBPCB",Durgapur,23.54,87.289
+5616,"Sector - 62, Noida, UP - IMD",UP,28.625,77.358
+5619,"Vindhyachal STPS, Singrauli - MPPCB",Singrauli,24.109,82.646
+5621,"Opp GPO Civil Lines, Nagpur - MPCB",Nagpur,21.153,79.052
+5622,"NSIT Dwarka, Delhi - CPCB",Delhi,28.609,77.033
+5623,"Central University, Hyderabad - TSPCB",Hyderabad,17.46,78.334
+5624,"IDA Pashamylaram, Hyderabad - TSPCB",Hyderabad,17.532,78.219
+5625,"RIMT University, Mandi Gobindgarh - PPCB",Mandi Gobindgarh,30.65,76.331
+5626,"DTU, New Delhi - CPCB",New Delhi,28.75,77.111
+5627,"CRRI Mathura Road, New Delhi - IMD",New Delhi,28.551,77.274
+5628,"GVM Corporation, Visakhapatnam - APPCB",Visakhapatnam,17.723,83.308
+5630,"Shadipur, Delhi - CPCB",Delhi,28.651,77.147
+5631,"Maninagar, Ahmedabad - GPCB",Ahmedabad,23.003,72.592
+5632,"Sector-D Industrial Area, Mandideep - MPPCB",Mandideep,23.108,77.511
+5633,"Police Commissionerate, Jaipur - RSPCB",Jaipur,26.916,75.799
+5634,"Lodhi Road, New Delhi - IMD",New Delhi,28.592,77.227
+5635,"Adarsh Nagar, Jaipur - RSPCB",Jaipur,26.903,75.837
+5636,"Shrinath Puram, Kota - RSPCB",Kota,25.144,75.821
+5638,"Indira Colony Vistar, Pali - RSPCB",Pali,25.771,73.34
+5642,"More Chowk Waluj, Aurangabad - MPCB",Aurangabad,19.839,75.244
+5645,"ICRISAT Patancheru, Hyderabad - TSPCB",Hyderabad,17.518,78.279
+5646,"Plammoodu, Thiruvananthapuram - Kerala PCB",Thiruvananthapuram,8.515,76.944
+5647,"Sanathnagar, Hyderabad - TSPCB",Hyderabad,17.456,78.433
+5648,"Ward-32 Bapupara, Siliguri - WBPCB",Siliguri,26.688,88.413
+5649,"Tirumala, Tirupati - APPCB",Tirupati,13.67,79.35
+5650,"IGI Airport (T3), Delhi - IMD",Delhi,28.563,77.118
+5652,"IGSC Planetarium Complex, Patna - BSPCB",Patna,25.594,85.138
+5655,"Velachery Res. Area, Chennai - CPCB",Chennai,13.005,80.24
+5659,"Lalbagh, Lucknow - CPCB",Lucknow,26.846,80.937
+5662,"Nehru Nagar, Kanpur - UPPCB",Kanpur,26.47,80.323
+5665,"Vasundhara, Ghaziabad - UPPCB",Ghaziabad,28.66,77.357
+5667,"Bhopal Chauraha, Dewas - MPPCB",Dewas,22.968,76.064
+6356,"Pusa, Delhi - DPCC",Delhi,28.64,77.146
+6358,"Mandir Marg, New Delhi - DPCC",New Delhi,28.636,77.201
+6359,"IHBAS, Dilshad Garden,New Delhi - CPCB",New Delhi,28.681,77.303
+6443,"Bandhavgar Colony, Satna - Birla Cement",Satna,24.584,80.855
+6923,"New Mandi, Muzaffarnagar - UPPCB",Muzaffarnagar,29.472,77.719
+6924,"Indirapuram, Ghaziabad - UPPCB",Ghaziabad,28.646,77.358
+6927,"Colaba, Mumbai - MPCB",Mumbai,18.91,72.82
+6929,"Major Dhyan Chand National Stadium, Delhi - DPCC",Delhi,28.611,77.238
+6931,"Dwarka-Sector 8, Delhi - DPCC",Delhi,28.571,77.072
+6932,"Alipur, Delhi - DPCC",Delhi,28.815,77.153
+6934,"Dr. Karni Singh Shooting Range, Delhi - DPCC",Delhi,28.499,77.265
+6937,"Sector-10, Gandhinagar - GPCB",Gandhinagar,23.222,72.654
+6938,"Vivek Vihar, Delhi - DPCC",Delhi,28.672,77.315
+6940,"Kalal Majra, Khanna - PPCB",Khanna,30.736,76.21
+6942,"Phase-4 GIDC, Vatva - GPCB",Vatva,22.97,72.644
+6943,"Mahape, Navi Mumbai - MPCB",Navi Mumbai,19.114,73.009
+6945,"Kurla, Mumbai - MPCB",Mumbai,19.086,72.889
+6946,"Belur Math, Howrah - WBPCB",Howrah,22.63,88.352
+6950,"Jadavpur, Kolkata - WBPCB",Kolkata,22.499,88.369
+6954,"Chikkaballapur Rural, Chikkaballapur - KSPCB",Chikkaballapur,13.429,77.731
+6956,"Powai, Mumbai - MPCB",Mumbai,19.137,72.915
+6957,"Jawaharlal Nehru Stadium, Delhi - DPCC",Delhi,28.58,77.234
+6959,"Siddharth Nagar-Worli, Mumbai - IITM",Mumbai,19.0,72.814
+6960,"Patparganj, Delhi - DPCC",Delhi,28.624,77.287
+6961,"Shrivastav Colony, Damoh - MPPCB",Damoh,23.817,79.446
+6962,"GIDC, Ankleshwar - GPCB",Ankleshwar,21.613,73.011
+6966,"Udyogamandal, Eloor - Kerala PCB",Eloor,10.073,76.303
+6967,"Sion, Mumbai - MPCB",Mumbai,19.047,72.875
+6968,"Phase-1 GIDC, Vapi - GPCB",Vapi,20.362,72.918
+6973,"Jayanagar 5th Block, Bengaluru - KSPCB",Bengaluru,12.921,77.585
+6974,"Bapuji Nagar, Bengaluru - KSPCB",Bengaluru,12.952,77.54
+6975,"Silk Board, Bengaluru - KSPCB",Bengaluru,12.917,77.623
+6976,"Jai Bhim Nagar, Meerut - UPPCB",Meerut,28.954,77.762
+6978,"Knowledge Park - III, Greater Noida - UPPCB",Greater Noida,28.473,77.482
+6980,"Sector-1, Noida - UPPCB",Noida,28.589,77.322
+6981,"Fort William, Kolkata - WBPCB",Kolkata,22.557,88.343
+6983,"Hombegowda Nagar, Bengaluru - KSPCB",Bengaluru,12.939,77.59
+6984,"Hebbal, Bengaluru - KSPCB",Bengaluru,13.029,77.586
+6985,"Yamunapuram, Bulandshahr - UPPCB",Bulandshahr,28.407,77.85
+6986,"Knowledge Park - V, Greater Noida - UPPCB",Greater Noida,28.557,77.454
+6988,"Sector-116, Noida - UPPCB",Noida,28.569,77.394
+7005,"Loni, Ghaziabad - UPPCB",Ghaziabad,28.757,77.279
+7140,"Gomti Nagar, Lucknow - UPPCB",Lucknow,26.868,81.005
+7289,"Hebbal 1st Stage, Mysuru - KSPCB",Mysuru,12.21,76.374
+7292,"Chhoti Gwaltoli, Indore - MPPCB",Indore,22.431,75.521
+7494,"SFTI Kusdihra, Gaya - BSPCB",Gaya,24.763,84.982
+7495,"DRM Office Danapur, Patna - BSPCB",Patna,25.587,85.044
+7720,"Pallavpuram Phase 2, Meerut - UPPCB",Meerut,29.064,77.71
+7752,"Khadakpada, Kalyan - MPCB",Kalyan,19.253,73.142
+7833,"Ganga Nagar, Meerut - UPPCB",Meerut,28.999,77.759
+7880,"Sikulpuikawn, Aizawl - Mizoram PCB",Aizawl,23.718,92.719
+7901,"Corporation Ground, Thrissur- Kerala PCB",,10.522,76.241
+7979,"Deen Dayal Nagar, Sagar - MPPCB",Sagar,23.864,78.803
+8153,"Urban, Chamarajanagar - KSPCB",Chamarajanagar,11.554,76.555
+8171,"GIDC, Nandesari - Nandesari Ind. Association",Nandesari,22.411,73.098
+8190,"Kariavattom, Thiruvananthapuram - Kerala PCB",Thiruvananthapuram,8.564,76.886
+8235,"Jahangirpuri, Delhi - DPCC",Delhi,28.733,77.171
+8239,"Okhla Phase-2, Delhi - DPCC",Delhi,28.531,77.271
+8245,"Gole Bazar, Katni - MPPCB",Katni,23.5,80.233
+8319,"Anand Vihar, Hapur - UPPCB",Hapur,28.726,77.75
+8365,"Nehru Nagar, Delhi - DPCC",Delhi,28.568,77.251
+8472,"Bawana, Delhi - DPCC",Delhi,28.776,77.051
+8475,"Sonia Vihar, Delhi - DPCC",Delhi,28.711,77.249
+8914,"SIDCO Kurichi, Coimbatore - TNPCB",Coimbatore,10.942,76.979
+8915,"Wazirpur, Delhi - DPCC",Delhi,28.7,77.165
+8917,"Ashok Vihar, Delhi - DPCC",Delhi,28.695,77.182
+10484,"Sri Aurobindo Marg, Delhi - DPCC",Delhi,28.531,77.19
+10485,"Narela, Delhi - DPCC",Delhi,28.823,77.102
+10486,"Mundka, Delhi - DPCC",Delhi,28.685,77.077
+10488,"Najafgarh, Delhi - DPCC",Delhi,28.57,76.934
+10545,"Civil Lines, Ajmer - RSPCB",Ajmer,26.471,74.647
+10599,"Rajbansi Nagar, Patna - BSPCB",Patna,25.599,85.114
+10630,"Govt. High School Shikarpur, Patna - BSPCB",Patna,25.593,85.227
+10633,"Victoria, Kolkata - WBPCB",Kolkata,22.545,88.34
+10645,"Industrial Area, Hajipur - BSPCB",Hajipur,25.697,85.246
+10670,"Muradpur, Patna - BSPCB",Patna,25.62,85.147
+10697,"Samanpura, Patna - BSPCB",Patna,25.597,85.086
+10725,"Mini Secretariat, Charkhi Dadri - HSPCB",Charkhi Dadri,28.594,76.271
+10780,"Manali Village, Chennai - TNPCB",Chennai,13.166,80.258
+10820,"Sector 30, Faridabad - HSPCB",Faridabad,28.442,77.322
+10823,"Buddha Colony, Muzaffarpur - BSPCB",Muzaffarpur,26.114,85.398
+10825,"Sector-51, Gurugram - HSPCB",Gurugram,28.423,77.067
+10831,"Rohini, Delhi - DPCC",Delhi,28.733,77.12
+10844,"Ghusuri, Howrah - WBPCB",Howrah,22.612,88.347
+10851,"Bidhannagar, Kolkata - WBPCB",Kolkata,22.582,88.41
+10895,"Lumpyngngad, Shillong - Meghalaya PCB",Shillong,25.559,91.898
+10900,"Teri Gram, Gurugram - HSPCB",Gurugram,28.427,77.147
+10901,"PWD Juction, Kohima - NPCB",Kohima,25.664,94.099
+10902,"Kalyana Nagara, Chikkamagaluru - KSPCB",Chikkamagaluru,13.328,75.797
+10903,"Railway Colony, Guwahati - APCB",Guwahati,26.182,91.781
+10904,"Rabindra Sarobar, Kolkata - WBPCB",Kolkata,22.511,88.351
+10907,"City Center, Gwalior - MPPCB",Gwalior,26.203,78.193
+10908,"Sector 11, Faridabad - HSPCB",Faridabad,28.376,77.316
+10909,"Vijay Nagar, Ramanagara - KSPCB",Ramanagara,12.733,77.298
+10911,"Marhatal, Jabalpur - MPPCB",Jabalpur,23.169,79.932
+10913,"T T Nagar, Bhopal - MPPCB",Bhopal,23.234,77.401
+10914,"Sector-25, Chandigarh - CPCC",Chandigarh,30.751,76.763
+10917,"Sahilara, Maihar - KJS Cements",Maihar,24.261,80.723
+10918,"Ballygunge, Kolkata - WBPCB",Kolkata,22.537,88.364
+10919,"Sanjay Nagar, Ghaziabad - UPPCB",Ghaziabad,28.685,77.454
+10920,"New Industrial Town, Faridabad - HSPCB",Faridabad,28.391,77.301
+10921,"NISE Gwal Pahari, Gurugram - IMD",Gurugram,28.423,77.149
+11577,"Vinoba Nagara, Shivamogga - KSPCB",Shivamogga,13.94,75.556
+11578,"Royapuram, Chennai - TNPCB",Chennai,13.104,80.291
+11579,"Kodungaiyur, Chennai - TNPCB",Chennai,13.128,80.264
+11581,"Arumbakkam, Chennai - TNPCB",Chennai,13.066,80.211
+11582,"Stuart Hill, Madikeri - KSPCB",Madikeri,12.416,75.735
+11603,"Chandni Chowk, Delhi - IITM",Delhi,28.657,77.227
+11606,"Borivali East, Mumbai - IITM",Mumbai,19.232,72.869
+11607,"Lodhi Road, Delhi - IITM",Delhi,28.588,77.222
+11609,"Mhada Colony, Pune - IITM",Pune,18.573,73.928
+11610,"Transport Nagar-Nigdi, Pune - IITM",Pune,18.664,73.764
+11611,"Malad West, Mumbai - IITM",Mumbai,19.197,72.822
+11613,"Revenue Colony-Shivajinagar, Pune - IITM",Pune,18.53,73.85
+12024,"Chakala-Andheri East, Mumbai - IITM",Mumbai,19.111,72.861
+12039,"Khindipada-Bhandup West, Mumbai - IITM",Mumbai,19.164,72.928
+12040,"Mulund West, Mumbai - MPCB",Mumbai,19.175,72.942
+12046,"Perungudi, Chennai - TNPCB",Chennai,12.953,80.236
+42240,"Pan Bazaar, Guwahati - APCB",Guwahati,26.188,91.744
+44513,"Kadri, Mangalore - KSPCB",Mangalore,12.889,74.853
+45008,"Anthoni Pillai Nagar, Gummidipoondi - TNPCB",Gummidipoondi,13.413,80.108
+60658,"Hadapsar, Pune - IITM",Pune,18.502,73.928
+60659,"Jawahar Nagar, Puducherry - PPCC",Puducherry,11.931,79.803
+220353,"Brahmagiri, Udupi - KSPCB",Udupi,13.342,74.747
+223146,"Naharlagun, Naharlagun - APSPCB",Naharlagun,27.103,93.68
+227384,"Jhunsi, Prayagraj - UPPCB",Prayagraj,25.426,81.917
+227386,"B R Ambedkar University, Lucknow - UPPCB",Lucknow,26.766,80.927
+227387,"Motilal Nehru NIT, Prayagraj - UPPCB",Prayagraj,25.494,81.863
+227533,"Rakhial, Ahmedabad - IITM",Ahmedabad,23.017,72.626
+227534,"Gyaspur, Ahmedabad - IITM",Ahmedabad,22.977,72.553
+227535,"Manoharpur, Agra - UPPCB",Agra,27.237,78.019
+227536,"Chandkheda, Ahmedabad - IITM",Ahmedabad,23.108,72.575
+227931,"Sector-3B Avas Vikas Colony, Agra - UPPCB",Agra,27.194,77.962
+228297,"SVPI Airport Hansol, Ahmedabad - IITM",Ahmedabad,23.077,72.628
+228300,"SAC ISRO Satellite, Ahmedabad - IITM",Ahmedabad,23.023,72.515
+228301,"IIPHG Lekawada, Gandhinagar - IITM",Gandhinagar,23.244,72.69
+228303,"SAC ISRO Bopal, Ahmedabad - IITM",Ahmedabad,23.041,72.457
+228352,"Shastripuram, Agra - UPPCB",Agra,27.199,77.921
+228397,"IESD Banaras Hindu University, Varanasi - UPPCB",Varanasi,25.262,82.995
+228403,"Bhelupur, Varanasi - UPPCB",Varanasi,25.302,82.997
+228840,"Madan Mohan Malaviya University of Technology, Gorakhpur - UPPCB",Gorakhpur,26.73,83.434
+229195,"Maldahiya, Varanasi - UPPCB",Varanasi,25.324,82.997
+229252,"NSI Kalyanpur, Kanpur - UPPCB",Kanpur,26.51,80.25
+229404,"Kukrail Picnic Spot-1, Lucknow - UPPCB",Lucknow,26.907,80.986
+229728,"Kamalnath Nagar, Bettiah - BSPCB",Bettiah,26.804,84.52
+229729,"Nagla Bhau, Firozabad - UPPCB",Firozabad,27.169,78.377
+229731,"Gandak Colony, Motihari - BSPCB",Motihari,26.631,84.901
+229985,"D M Colony, Bihar Sharif - BSPCB",Bihar Sharif,25.205,85.515
+229987,"MIT-Daudpur Kothi, Muzaffarpur - BSPCB",Muzaffarpur,26.14,85.365
+233414,"Omex Eternity, Vrindavan - UPPCB",Vrindavan,27.571,77.656
+233415,"Sector 22, Chandigarh - CPCC",Chandigarh,30.736,76.776
+233416,"Nagar Nigam, Prayagraj - UPPCB",Prayagraj,25.449,81.827
+234568,"FTI Kidwai Nagar, Kanpur - UPPCB",Kanpur,26.428,80.327
+234997,"Dharmapuri, Agra - UPPCB",Agra,27.169,78.036
+236406,"Mangala, Bilaspur - CECB",Bilaspur,22.088,82.137
+270697,"Employment Office, Moradabad - UPPCB",Moradabad,28.885,78.739
+270703,"Dada Peer, Sasaram - BSPCB",Sasaram,24.953,84.002
+270704,"Town Hall, Munger - BSPCB",Munger,25.377,86.472
+270720,"Mirchaibari, Katihar - BSPCB",Katihar,25.56,87.553
+270721,"Mayaganj, Bhagalpur - BSPCB",Bhagalpur,25.265,87.013
+270723,"DM Office_Kachari Chowk, Bhagalpur - BSPCB",Bhagalpur,25.251,86.989
+270724,"Kareemganj, Gaya - BSPCB",Gaya,24.792,84.992
+270725,"Mariam Nagar, Purnia - BSPCB",Purnia,25.766,87.467
+270727,"SDM Office_Khagra, Kishanganj - BSPCB",Kishanganj,26.088,87.938
+270728,"Police Line, Saharsa - BSPCB",Saharsa,25.892,86.59
+270729,"Darshan Nagar, Chhapra - BSPCB",Chhapra,25.781,84.745
+270730,"Dangi Tola, Rajgir - BSPCB",Rajgir,25.033,85.419
+270737,"Forest Rest House, Manguraha - BSPCB",Manguraha,27.308,84.529
+270771,"Buddhi Vihar, Moradabad - UPPCB",Moradabad,28.835,78.745
+270774,"New DM Office, Arrah - BSPCB",Arrah,25.563,84.663
+270775,"Kharahiya Basti, Araria - BSPCB",Araria,26.147,87.454
+270777,"Jigar Colony, Moradabad - UPPCB",Moradabad,28.857,78.773
+270877,"Eco Herbal Park, Moradabad - UPPCB",Moradabad,28.841,78.698
+278159,"Rohta, Agra - UPPCB",Agra,27.107,78.0
+278418,"Sector-53, Chandigarh - CPCC",Chandigarh,30.72,76.739
+278671,"Shivaji Nagar, Jhansi - UPPCB",Jhansi,25.455,78.604
+301387,"Raikhad, Ahmedabad - IITM",Ahmedabad,23.021,72.579
+301388,"Sardar Patel Inter College, Baghpat - UPPCB",Baghpat,28.965,77.279
+301389,"HIMUDA Complex Phase-1, Baddi - HPPCB",Baddi,30.944,76.802
+301391,"DM Office_Kasipur, Samastipur - BSPCB",Samastipur,25.86,85.779
+301670,"Collector Office, Yadgir - KSPCB",Yadgir,16.76,77.143
+304956,"Gurdeo Nagar, Aurangabad - BSPCB",Aurangabad,24.757,84.366
+317035,"Doon University, Dehradun - UKPCB",Dehradun,30.269,78.044
+330021,"Vibhab Nagar, Firozabad - UPPCB",Firozabad,27.159,78.395
+344103,"ECIL Kapra, Hyderabad - TSPCB",Hyderabad,17.47,78.567
+344104,"Kompally Municipal Office, Hyderabad - TSPCB",Hyderabad,17.545,78.487
+344140,"Somajiguda, Hyderabad - TSPCB",Hyderabad,17.417,78.457
+344142,"Nacharam_TSIIC IALA, Hyderabad - TSPCB",Hyderabad,17.429,78.569
+344144,"IITH Kandi, Hyderabad - TSPCB",Hyderabad,17.586,78.126
+346257,"Ramachandrapuram, Hyderabad - TSPCB",Hyderabad,17.529,78.286
+346258,"Kokapet, Hyderabad - TSPCB",Hyderabad,17.394,78.339
+346438,"Rajendra Nagar, Bareilly - UPPCB",Bareilly,28.389,79.43
+346439,"Kalindi Kunj, Khurja - UPPCB",Khurja,28.235,77.868
+352465,"New Malakpet, Hyderabad - TSPCB",Hyderabad,17.372,78.509
+352777,"Kashiram Nagar, Moradabad - UPPCB",Moradabad,28.849,78.742
+353715,"Transport Nagar, Moradabad - UPPCB",Moradabad,28.803,78.754
+358456,"Gulzarpet, Anantapur - APPCB",Anantapur,14.676,77.593
+358467,"Civil Lines, Bareilly - UPPCB",Bareilly,28.36,79.414
+361378,"Paryavaran Parisar, Bhopal - MPPCB",Bhopal,23.21,77.425
+363601,"Girls College, Sivasagar - PCBA",Sivasagar,26.988,94.637
+3409317,"Chauhan Colony, Chandrapur - MPCB",Chandrapur,19.963,79.299
+3409318,"Central School, Lucknow - CPCB",Lucknow,26.882,80.93
+3409320,"Rabindra Bharati University, Kolkata - WBPCB",Kolkata,22.628,88.38
+3409321,Haldia - WBSPCB,,22.06,88.11
+3409322,"Pimpleshwar Mandir, Thane - MPCB",Thane,19.192,72.959
+3409323,"Worli, Mumbai - MPCB",Mumbai,18.994,72.813
+3409329,"Deonar, Mumbai - IITM",Mumbai,19.049,72.923
+3409336,"GIFT City, Gandhinagar - IITM",Gandhinagar,23.164,72.678
+3409338,"DRCC Anandpur, Begusarai - BSPCB",Begusarai,25.444,86.14
+3409339,"Central Jail, Buxar - BSPCB",Buxar,25.556,83.951
+3409340,"Zero Point GICI, Gangtok - SSPCB",Gangtok,27.339,88.614
+3409359,"Kalabhavan, Dharwad - KSPCB",Dharwad,15.46,75.008
+3409360,"IITG, Guwahati - PCBA",Guwahati,26.203,91.7
+3409361,"AIIMS, Raipur - CECB",Raipur,21.259,81.579
+3409362,"Siltara Phase-II, Raipur - CECB",Raipur,21.372,81.665
+3409363,"Krishak Nagar, Raipur - CECB",Raipur,21.238,81.705
+3409366,"Urja Nagar, Korba - CECB",Korba,22.348,82.55
+3409367,"Hathkhoj, Bhilai - CECB",Bhilai,21.224,81.408
+3409368,"32Bungalows, Bhilai - CECB",Bhilai,21.195,81.315
+3409369,"Maharaj Bada, Gwalior - MPPCB",Gwalior,26.2,78.148
+3409370,"Civil Lines, Sagar - MPPCB",Sagar,23.839,78.759
+3409371,"Science Center, Surat - SMC",Surat,21.17,72.795
+3409372,"Gangineni Cheruvu, Chittoor - APPCB",Chittoor,13.205,79.098
+3409373,"Vaikuntapuram, Tirupathi - APPCB",Tirupathi,13.615,79.409
+3409374,"Deen Dayal Nagar, Gwalior - MPPCB",Gwalior,26.259,78.216
+3409375,"Bata Chowk, Nalbari - PCBA",Nalbari,26.447,91.439
+3409376,"Central Academy for SFS, Byrnihat - PCBA",Byrnihat,26.071,91.875
+3409377,"Meher Colony, Baripada - OSPCB",Baripada,21.942,86.728
+3409378,"Jagamohanpur, Keonjhar - OSPCB",Keonjhar,21.644,85.599
+3409379,"Divisional Forest Office, Rairangpur - OSPCB",Rairangpur,22.266,86.175
+3409380,"Tata Township, Bileipada - OSPCB",Bileipada,22.062,85.474
+3409381,"Dabuna, Nayagarh - OSPCB",Nayagarh,21.847,85.417
+3409382,"Raghunathpali, Rourkela - OSPCB",Rourkela,22.221,84.809
+3409383,"OMC Colony, Suakati - OSPCB",Suakati,21.607,85.511
+3409384,"Barsua Iron Ore Mines, Tensa - OSPCB",Tensa,21.87,85.167
+3409386,"Mahatma Basaveswar Colony, Kalaburgi - KSPCB",Kalaburgi,17.336,76.847
+3409387,"Lingaraj Nagar, Hubballi - KSPCB",Hubballi,15.371,75.116
+3409390,"LGBI Airport, Guwahati - PCBA",Guwahati,26.109,91.59
+3409391,"Tarapur, Silchar - PCBA",Silchar,24.828,92.795
+3409393,"Shivapura_Peenya, Bengaluru - KSPCB",Bengaluru,13.025,77.508
+3409394,"Fertilizer Township, Rourkela - OSPCB",Rourkela,22.19,84.863
+3409395,"Sector-2, Rourkela - OSPCB",Rourkela,22.245,84.881
+3409396,"Nawapara SECL Colony, Chhal - CECB",Chhal,22.118,83.141
+3409397,"OP Jindal School, Kunjemura - CECB",Kunjemura,22.127,83.483
+3409398,"Govt. Higher Secondary School, Milupara - CECB",Milupara,22.191,83.52
+3409399,"OP Jindal Industrial Park, Tumidih - CECB",Tumidih,22.066,83.338
+3409400,"Yerramukkapalli, Kadapa - APPCB",Kadapa,14.465,78.824
+3409401,"Samrat Ashok Udhyan, Jodhpur - RSPCB",Jodhpur,26.253,72.977
+3409402,"Krishna Nagar, Bharatpur - RSPCB",Bharatpur,27.215,77.509
+3409403,"MM Ground, Bikaner - RSPCB",Bikaner,28.019,73.293
+3409404,"Subash Chowk, Churu - RSPCB",Churu,28.296,74.962
+3409405,"Raja Ganj, Dholpur - RSPCB",Dholpur,26.7,77.899
+3409406,"Nayapura, Kota - RSPCB",Kota,25.196,75.856
+3409407,"Shastri Nagar, Tonk - RSPCB",Tonk,26.16,75.781
+3409408,"Shivaji Nagar, Rishikesh - UKPCB",Rishikesh,30.076,78.286
+3409410,"Vedhaynath Colony, Sirohi - RSPCB",Sirohi,24.885,72.858
+3409411,"Christianpatty, Nagaon - PCBA",Nagaon,26.349,92.684
+3409412,"Dhanmandi, Kota - RSPCB",Kota,25.164,75.858
+3409413,"Idgah Hills, Bhopal - MPPCB",Bhopal,23.265,77.382
+3409416,"Rati Talai, Banswara - RSPCB",Banswara,23.555,74.44
+3409417,"Shastri Nagar, Chittorgarh - RSPCB",Chittorgarh,24.892,74.624
+3409418,"Khatikan Mohalla, Dausa - RSPCB",Dausa,26.896,76.335
+3409419,"Railway Colony, Barmer - RSPCB",Barmer,25.747,71.394
+3409420,"Housing Board, Hanumangarh - RSPCB",Hanumangarh,29.611,74.284
+3409421,"Sahu Nagar, Sawai Madhopur - RSPCB",Sawai Madhopur,26.031,76.359
+3409422,"Indra Nagar, Jhunjhunu - RSPCB",Jhunjhunu,28.109,75.387
+3409423,"Dhoinda, Rajsamand - RSPCB",Rajsamand,25.036,73.884
+3409424,"Old City, Sri Ganganagar - RSPCB",Sri Ganganagar,29.932,73.865
+3409425,"Jhalamand, Jodhpur - RSPCB",Jodhpur,26.215,73.07
+3409426,"Pragati Nagar, Pratapgarh - RSPCB",Pratapgarh,24.041,74.781
+3409427,"Radhakishan Pura, Sikar - RSPCB",Sikar,27.609,75.153
+3409428,"Satyawati Vihar, Karauli - RSPCB",Karauli,26.506,77.026
+3409429,"Rajlaxmi Nagar, Jhalawar - RSPCB",Jhalawar,24.588,76.173
+3409430,"Mansarovar Sector-12, Jaipur - RSPCB",Jaipur,26.844,75.767
+3409431,"Digari Kalan, Jodhpur - RSPCB",Jodhpur,26.296,73.082
+3409432,"Sector-2 Murlipura, Jaipur - RSPCB",Jaipur,26.961,75.772
+3409433,"RIICO Sitapura, Jaipur - RSPCB",Jaipur,26.787,75.828
+3409435,"Gavalinagar, Pimpri Chinchwad - MPCB",Pimpri Chinchwad,18.637,73.825
+3409436,"Park Street Wakad, Pimpri Chinchwad - MPCB",Pimpri Chinchwad,18.591,73.779
+3409439,"Savitribai Phule Pune University, Pune - MPCB",Pune,18.547,73.827
+3409440,"Shivaji University, Kolhapur - MPCB",Kolhapur,16.687,74.251
+3409441,"Sinchan Bhavan, Kolhapur - MPCB",Kolhapur,16.714,74.243
+3409442,"Pratap Nagar, Bhilwara - RSPCB",Bhilwara,25.34,74.619
+3409443,"New Colony, Bundi - RSPCB",Bundi,25.436,75.644
+3409444,"Sadar Bazar, Jaisalmer - RSPCB",Jaisalmer,26.912,70.909
+3409445,"Mandor, Jodhpur - RSPCB",Jodhpur,26.359,73.047
+3409446,"Vijay Nagar, Sangli - MPCB",Sangli,16.844,74.615
+3409447,"Bamboliya, Baran - RSPCB",Baran,25.106,76.47
+3409448,"Ratandeep Housing Society, Solapur - MPCB",Solapur,17.654,75.906
+3409449,"Dnyaneshwar Nagar, Solapur - MPCB",Solapur,17.634,75.913
+3409450,"Karni Colony, Nagaur - RSPCB",Nagaur,27.213,73.734
+3409451,"Pandav Nagari, Nashik - MPCB",Nashik,19.959,73.779
+3409452,"Sawe Wadi, Latur - MPCB",Latur,18.4,76.575
+3409453,"MIDC Ambad, Nashik - MPCB",Nashik,19.95,73.731
+3409454,"Hirawadi, Nashik - MPCB",Nashik,20.022,73.814
+3409455,"Kamble Tarf Birwadi, Mahad - MPCB",Mahad,18.102,73.478
+3409456,"Ramdaspeth, Akola - MPCB",Akola,20.72,77.0
+3409457,"Tarakpur, Ahmednagar - MPCB",Ahmednagar,19.101,74.733
+3409458,"Shivneri Colony, Amravati - MPCB",Amravati,20.94,77.79
+3409459,"Shri Shivaji Science College, Amaravati - MPCB",Amaravati,20.939,77.766
+3409460,"MIDC Chilkalthana, Aurangabad - MPCB",Aurangabad,19.876,75.387
+3409461,"Rachnakar Colony, Aurangabad - MPCB",Aurangabad,19.864,75.321
+3409462,"Prabhat Colony, Jalgaon - MPCB",Jalgaon,21.001,75.566
+3409464,"Ambazari, Nagpur - MPCB",Nagpur,21.122,79.05
+3409465,"Ram Nagar, Nagpur - MPCB",Nagpur,21.143,79.049
+3409466,"Masoom Colony, Parbhani - MPCB",Parbhani,19.266,76.761
+3409467,"Sneh Nagar, Nanded - MPCB",Nanded,19.174,77.296
+3409468,"Mahal, Nagpur - MPCB",Nagpur,21.145,79.108
+3409469,"Kasarvadavali, Thane - MPCB",Thane,19.268,72.972
+3409470,"Katrap, Badlapur - MPCB",Badlapur,19.165,73.234
+3409471,"Sector-2E Kalamboli, Navi Mumbai - MPCB",Navi Mumbai,19.026,73.103
+3409472,"Upvan Fort, Thane - MPCB",Thane,19.222,72.958
+3409473,"Deopur, Dhule - MPCB",Dhule,20.919,74.776
+3409474,"Mahesh Nagar, Malegaon - MPCB",Malegaon,20.556,74.529
+3409475,"Tondare-Taloja, Navi Mumbai - MPCB",Navi Mumbai,19.063,73.121
+3409476,"CBD Belapur, Belapur - MPCB",Belapur,19.024,73.041
+3409477,"Kopripada-Vashi, Navi Mumbai - MPCB",Navi Mumbai,19.09,73.014
+3409478,"Bhayandar West, Mira-Bhayandar - MPCB",Mira-Bhayandar,19.296,72.841
+3409479,"Mindspace-Malad West, Mumbai - MPCB",Mumbai,19.188,72.83
+3409480,"Bolinj, Virar - MPCB",Virar,19.446,72.799
+3409481,"Khaira, Boisar - MPCB",Boisar,19.786,72.758
+3409482,"Bandra Kurla Complex, Mumbai - MPCB",Mumbai,19.066,72.862
+3409483,"Chembur, Mumbai - MPCB",Mumbai,19.036,72.895
+3409484,"Sidhi Vinayak Nagar, Ulhasnagar - MPCB",Ulhasnagar,19.236,73.159
+3409485,"Gokul Nagar, Bhiwandi - MPCB",Bhiwandi,19.309,73.057
+3409486,"Kherwadi_Bandra East, Mumbai - MPCB",Mumbai,19.063,72.846
+3409488,"Suhagi, Jabalpur - JMC",Jabalpur,23.218,79.958
+3409489,"Gupteshwar, Jabalpur - JMC",Jabalpur,23.143,79.916
+3409492,"HB Colony, Vijayawada - APPCB",Vijayawada,16.536,80.594
+3409493,"Rajiv Gandhi Park, Vijayawada - APPCB",Vijayawada,16.51,80.612
+3409494,"Bhoiwada, Dungarpur - RSPCB",Dungarpur,23.838,73.715
+3409495,"Mudtra Sili, Jalore - RSPCB",Jalore,25.345,72.626
+3409497,"KHB Colony, Karwar - KSPCB",Karwar,14.817,74.141
+3409498,"Residency Area, Indore - IMC",Indore,22.708,75.882
+3409499,"Regional Park, Indore - MPPCB",Indore,22.678,75.856
+3409501,"Airport Area, Indore - IMC",Indore,22.729,75.808
+3409503,"Forest Office, Barbil - OSPCB",Barbil,22.117,85.395
+3409504,"Hakimapada, Angul - OSPCB",Angul,20.833,85.104
+3409505,"Lingraj Mandir, Bhubaneswar - OSPCB",Bhubaneswar,20.241,85.837
+3409506,"CDA Area, Cuttack - OSPCB",Cuttack,20.489,85.848
+3409507,"Ferro Chrome Colony, Byasanagar - OSPCB",Byasanagar,20.942,86.115
+3409508,"Patia, Bhubaneswar - OSPCB",Bhubaneswar,20.347,85.816
+3409509,"SVSPA Campus, Barrackpore - WBPCB",Barrackpore,22.761,88.362
+3409510,"Byculla, Mumbai - BMC",Mumbai,18.977,72.838
+3409511,"Shivaji Nagar, Mumbai - BMC",Mumbai,19.06,72.923
+3409512,"Kandivali West, Mumbai - BMC",Mumbai,19.216,72.832
+3409513,"Sewri, Mumbai - BMC",Mumbai,19.0,72.857
+3409514,"Ghatkopar, Mumbai - BMC",Mumbai,19.084,72.921
+3409515,"Govindh Bhavan Colony, Jabalpur - MPPCB",Jabalpur,23.163,79.973
+3409518,"Rajiv Nagar, Vijayawada - APPCB",Vijayawada,16.555,80.649
+3409519,"Vasundhara Nagar_UIT, Bhiwadi - RSPCB",Bhiwadi,28.207,76.829
+3409520,"PCBL Residential Complex, Durgapur - WBPCB",Durgapur,23.509,87.354
+3409521,"Evelyn Lodge, Asansol - WBPCB",Asansol,23.698,86.944
+3409522,"Mahabir Colliery, Asansol - WBPCB",Asansol,23.618,87.106
+3409523,"Bhumkar Nagar, Pune - IITM",Pune,18.606,73.75
+3409525,"Trivenidevi Bhalotia College, Asansol - WBPCB",Asansol,23.617,87.119
+3409526,"Panchawati_Pashan, Pune - IITM",Pune,18.536,73.805
+3409527,"SIPCOT Industrial Park, Perundurai - TNPCB",Perundurai,11.258,77.553
+3409528,"Savta Mali Nagar, Pimpri-Chinchwad - IITM",Pimpri-Chinchwad,18.615,73.8
+3410004,"Amity University, Panchgaon - IITM",Panchgaon,28.315,76.914
+3410005,"Dhankawadi, Pune - IITM",Pune,18.46,73.852
