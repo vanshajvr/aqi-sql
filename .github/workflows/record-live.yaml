@@ -12,11 +12,14 @@ name: Record live data
 
 on:
   schedule:
-    # Every 4 hours. GitHub starts scheduled jobs 2-17 hours late, so one daily
-    # slot can't be relied on to land in the evening; the recorder keeps the
-    # last call made before midnight IST.
+    # A backup only. GitHub starts scheduled jobs hours late or skips them
+    # (none ran in the 17 hours after this was set), so the real clock is
+    # cron-job.org, which calls the workflow_dispatch API every 4 hours with
+    # a token limited to this repository's Actions; see README. The
+    # recorder keeps the last call made before midnight IST, and the
+    # concurrency group below stops two runs overlapping.
     - cron: "17 */4 * * *"
-  workflow_dispatch:        # "Run workflow" button, for a first run or a missed day
+  workflow_dispatch:        # cron-job.org, the "Run workflow" button and gh workflow run
 
 permissions:
   contents: write
