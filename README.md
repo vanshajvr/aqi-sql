@@ -175,9 +175,10 @@ Real sensor data is messy. Here's what the project found and how it handles it:
 
 ## The dashboard
 
-**[aqi-sql.onrender.com](https://aqi-sql.onrender.com/)**. It's on a free
-tier, so the first visit after a quiet spell can take 30–60 seconds to wake
-up.
+**[aqi-sql.onrender.com](https://aqi-sql.onrender.com/)**. It's on Render's
+free tier, which puts the server to sleep after 15 minutes without a visit;
+cron-job.org calls `/api/health` every 10 minutes to keep it awake, so the
+latest readings stay in memory and pages open at once.
 
 - **Summary:** headline numbers, three takeaways, and every station's PM2.5 then and now
 - **Seasons & Weather:** the 2015–2026 PM2.5 trend, why winter is worst, and the weeks the weather can't explain
