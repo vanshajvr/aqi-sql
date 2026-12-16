@@ -29,6 +29,7 @@ location_id,station,city,lat,lon
 5592,"Gangapur Road, Nashik - MPCB",Nashik,20.007,73.776
 5594,"Muzaffarpur Collectorate, Muzaffarpur - BSPCB",Muzaffarpur,26.121,85.365
 5598,"Sector - 125, Noida, UP - UPPCB",UP,28.545,77.323
+5599,"Bollaram Industrial Area, Hyderabad - TSPCB",Hyderabad,17.541,78.359
 5602,"Asansol Court Area, Asansol - WBPCB",Asansol,23.685,86.946
 5603,"Sector-2 Industrial Area, Pithampur - MPPCB",Pithampur,22.625,75.675
 5607,"Peenya, Bengaluru - CPCB",Bengaluru,13.027,77.494
@@ -250,6 +251,7 @@ location_id,station,city,lat,lon
 301387,"Raikhad, Ahmedabad - IITM",Ahmedabad,23.021,72.579
 301388,"Sardar Patel Inter College, Baghpat - UPPCB",Baghpat,28.965,77.279
 301389,"HIMUDA Complex Phase-1, Baddi - HPPCB",Baddi,30.944,76.802
+301390,"Bardowali, Agartala - Tripura SPCB",Agartala,23.818,91.273
 301391,"DM Office_Kasipur, Samastipur - BSPCB",Samastipur,25.86,85.779
 301670,"Collector Office, Yadgir - KSPCB",Yadgir,16.76,77.143
 304956,"Gurdeo Nagar, Aurangabad - BSPCB",Aurangabad,24.757,84.366
