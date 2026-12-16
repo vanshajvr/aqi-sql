@@ -102,3 +102,15 @@ def test_fetch_datagov_treats_an_error_status_as_a_failure():
     bad = Response({"status": "error", "message": "Invalid key"})
     with pytest.raises(ValueError, match="Invalid key"):
         lr.fetch_datagov("key", get=lambda *a, **k: bad, sleep=lambda s: None)
+
+
+def test_fetch_datagov_asks_for_all_india_unless_a_state_is_given():
+    seen = []
+
+    def get(url, timeout, headers, params):
+        seen.append(params.get("filters[state]"))
+        return Response({"status": "ok", "total": 1, "records": [RECORD]})
+
+    lr.fetch_datagov("key", get=get, sleep=lambda s: None)
+    lr.fetch_datagov("key", state="Delhi", get=get, sleep=lambda s: None)
+    assert seen == [None, "Delhi"]

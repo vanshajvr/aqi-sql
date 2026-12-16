@@ -24,7 +24,12 @@ Three commands:
              loads; dbt keeps the newest.
 
   datagov    Appends one snapshot of data.gov.in's "Real time Air Quality
-             Index" feed for Delhi. Its min/max/avg are CPCB's AQI
+             Index" feed: all of India (~500 stations), or one state with
+             --state. Run once a day: each snapshot already covers the last
+             24 hours, and the feed keeps no history, so a day not saved is
+             gone. data.gov.in refuses cloud servers (GitHub: no connection;
+             Google Cloud, even in Mumbai: 403 with a key), so it runs from a
+             home machine (warehouse/datagov_daily.sh). Its min/max/avg are CPCB's AQI
              sub-indices over the last 24 hours, not concentrations (checked
              against OpenAQ: Punjabi Bagh PM2.5 min 44 ug/m3 is sub-index 73,
              and the feed said 73). So it's the official AQI to check our own
@@ -41,7 +46,7 @@ Settings come from the environment (or .env):
 
     python3 warehouse/load_raw.py backfill [--raw data/raw]
     python3 warehouse/load_raw.py hourly --live store/data/live
-    python3 warehouse/load_raw.py datagov
+    python3 warehouse/load_raw.py datagov [--state Delhi]
 """
 import argparse
 import csv
@@ -75,7 +80,7 @@ DATAGOV_PAGE = 500
 # data.gov.in stalls requests that identify as python-requests (60 s timeouts;
 # the same request with any other User-Agent answers in ~1.5 s), so name ours.
 USER_AGENT = "aqi-sql-warehouse-loader/1.0"
-DATAGOV_MIN_ROWS = 50             # Delhi has ~400; fewer means the feed is broken, so fail loudly
+DATAGOV_MIN_ROWS = 50             # Delhi alone has ~400; fewer means the feed is broken, so fail loudly
 ATTEMPTS = 3
 RETRY_WAIT = 20
 
@@ -152,15 +157,15 @@ def with_retries(fetch, sleep=time.sleep):
             sleep(RETRY_WAIT * attempt)
 
 
-def fetch_datagov(key, get=requests.get, sleep=time.sleep):
-    """Every Delhi record in the feed, page by page."""
+def fetch_datagov(key, state=None, get=requests.get, sleep=time.sleep):
+    """Every record in the feed (one state's, if given), page by page."""
     records, offset = [], 0
     while True:
         def page():
             try:
                 r = get(DATAGOV_URL, timeout=60, headers={"User-Agent": USER_AGENT}, params={
                     "api-key": key, "format": "json", "limit": DATAGOV_PAGE,
-                    "offset": offset, "filters[state]": "Delhi"})
+                    "offset": offset, **({"filters[state]": state} if state else {})})
                 r.raise_for_status()
             except requests.RequestException as exc:
                 # requests puts the full URL, key included, in its messages;
@@ -255,13 +260,13 @@ def hourly(client, dataset, live_dir, now):
     load(client, dataset, HOURLY_TABLE, columns, rows, append=True)
 
 
-def datagov(client, dataset, now):
+def datagov(client, dataset, now, state=None):
     key = os.environ.get("DATAGOV_API_KEY")
     if not key:
         sys.exit("Set DATAGOV_API_KEY (environment or .env)")
-    records = fetch_datagov(key)
+    records = fetch_datagov(key, state)
     if len(records) < DATAGOV_MIN_ROWS:
-        raise SystemExit(f"data.gov.in returned only {len(records)} Delhi records")
+        raise SystemExit(f"data.gov.in returned only {len(records)} records")
     columns, rows = datagov_rows(records, "api.data.gov.in", now)
     load(client, dataset, DATAGOV_TABLE, columns, rows, append=True)
 
@@ -271,6 +276,7 @@ def main():
     parser.add_argument("command", choices=["backfill", "hourly", "datagov"])
     parser.add_argument("--raw", type=Path, default=ROOT / "data" / "raw")
     parser.add_argument("--live", type=Path, default=ROOT / "data" / "live")
+    parser.add_argument("--state", help="datagov: one state only, as the feed spells it")
     args = parser.parse_args()
     load_env()
     project, dataset, location = settings()
@@ -282,7 +288,7 @@ def main():
     elif args.command == "hourly":
         hourly(client, dataset, args.live, now)
     else:
-        datagov(client, dataset, now)
+        datagov(client, dataset, now, args.state)
 
 
 if __name__ == "__main__":
