@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 import os
@@ -10,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from api.latest import fetch_day, fetch_latest
+from api.latest import fetch_day, fetch_latest, warm
 from api.news import fetch_news
 from api.tomorrow import tomorrow_alert
 
@@ -63,7 +64,19 @@ QUERY_FILES = {
 # Read the .sql files once at startup, not on every request.
 QUERY_SQL = {name: (QUERIES_DIR / fname).read_text() for name, fname in QUERY_FILES.items()}
 
+@asynccontextmanager
+async def lifespan(app):
+    # Start fetching the latest readings now, so the first visitor after a
+    # deploy or a wake-up doesn't wait the minute or two OpenAQ takes.
+    try:
+        warm(_stations())
+    except Exception as err:             # no database yet etc.: visitors fetch instead
+        print(f"[startup] not warming the readings cache: {type(err).__name__}", flush=True)
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="AQI-SQL API",
     description="FastAPI service that serves the SQL-generated Delhi AQI "
                  "dashboard and backs its live station map. All chart data "
@@ -259,20 +272,24 @@ def run_named_query(name: str):
     return run_query_cached(name)
 
 
-@app.get("/api/latest")
-def latest_readings():
-    """
-    Latest reading per station and pollutant, from OpenAQ (see api/latest.py),
-    cached for 30 minutes. Powers the Live tab now that CPCB's own live API
-    (data.gov.in) refuses connections. Each reading carries its timestamp:
-    OpenAQ usually lags real time by a few days.
-    """
+def _stations():
     conn = get_conn()
     try:
         rows = conn.execute("SELECT station_id, station_name, latitude, longitude FROM stations").fetchall()
     finally:
         conn.close()
-    stations = {r["station_id"]: dict(r) for r in rows}
+    return {r["station_id"]: dict(r) for r in rows}
+
+
+@app.get("/api/latest")
+def latest_readings():
+    """
+    Latest reading per station and pollutant, from OpenAQ (see api/latest.py),
+    cached for 30 minutes and refreshed in the background. Powers the Live tab now that CPCB's own live API
+    (data.gov.in) refuses connections. Each reading carries its timestamp:
+    OpenAQ usually lags real time by a few days.
+    """
+    stations = _stations()
     try:
         return fetch_latest(stations)
     except RuntimeError as err:          # not configured on this server
@@ -288,12 +305,7 @@ def latest_day():
     24-hour average, the city median of those (the basis of CPCB's AQI), and
     the city's hour-by-hour median and peak. Cached for 30 minutes.
     """
-    conn = get_conn()
-    try:
-        rows = conn.execute("SELECT station_id, station_name, latitude, longitude FROM stations").fetchall()
-    finally:
-        conn.close()
-    stations = {r["station_id"]: dict(r) for r in rows}
+    stations = _stations()
     try:
         return fetch_day(stations)
     except RuntimeError as err:
@@ -303,12 +315,7 @@ def latest_day():
 
 
 def _todays_pm25():
-    conn = get_conn()
-    try:
-        rows = conn.execute("SELECT station_id, station_name, latitude, longitude FROM stations").fetchall()
-    finally:
-        conn.close()
-    day = fetch_day({r["station_id"]: dict(r) for r in rows})["day"]
+    day = fetch_day(_stations())["day"]
     return day["pm25_24h_mean"] if day else None
 
 

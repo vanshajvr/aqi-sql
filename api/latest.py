@@ -7,7 +7,11 @@ for the same stations. They typically lag real time by a few days, so every
 reading carries its own timestamp and the page shows how old it is.
 
 The server calls OpenAQ (the key stays server-side, in OPENAQ_API_KEY) and
-caches the result for 30 minutes. data/seed/openaq_sensors.csv, written by
+caches the result for 30 minutes. A cold fetch takes one to two minutes (about
+75 requests against a 60-a-minute limit), so no visitor waits for one if it
+can be helped: once the cache is older than 30 minutes, the old readings are
+still served while a background thread fetches new ones (_Cache), and the
+server starts a fetch as soon as it boots (warm(), called from api/main.py). data/seed/openaq_sensors.csv, written by
 prepare_openaq.py, says which OpenAQ sensor is which pollutant at which
 station, so only one request per station location is needed.
 
@@ -80,9 +84,61 @@ REQUESTS_PER_MINUTE = 55    # OpenAQ allows 60; keep a margin
 STREAK_LEVELS = {"severe": 250, "very_poor": 120}   # CPCB PM2.5 lines (24-hour)
 STREAK_MAX_GAP_HOURS = 2    # consecutive readings this far apart still count as unbroken
 
-_cache = {"data": None, "fetched_at": 0.0}
-_day_cache = {"data": None, "fetched_at": 0.0}
-_day_lock = threading.Lock()
+MAX_STALE_SECONDS = 3 * 60 * 60   # older than this, wait for a fresh fetch instead
+
+
+class _Cache:
+    """One cached result, refreshed in the background once it goes stale.
+
+    get() returns the cached data at once while it's younger than
+    MAX_STALE_SECONDS, starting a background refresh if it's past
+    CACHE_TTL_SECONDS. Only with no usable data does the caller wait. One
+    fetch runs at a time; callers that arrive during it share its result.
+    """
+
+    def __init__(self, name):
+        self.name = name
+        self.data = None
+        self.fetched_at = 0.0
+        self.fetch_lock = threading.Lock()     # one OpenAQ fetch at a time
+        self.refreshing = False
+
+    def _fetch(self, fetch):
+        with self.fetch_lock:
+            data = fetch()
+            self.data, self.fetched_at = data, time.time()
+            return data
+
+    def _refresh_in_background(self, fetch):
+        def run():
+            try:
+                self._fetch(fetch)
+            except Exception as err:            # keep serving the old data
+                print(f"[latest] background refresh of {self.name} failed: {type(err).__name__}", flush=True)
+            finally:
+                self.refreshing = False
+        self.refreshing = True
+        threading.Thread(target=run, name=f"refresh-{self.name}", daemon=True).start()
+
+    def get(self, fetch, force_refresh=False, max_age=None):
+        """max_age: refresh first (waiting) if the data is older than this."""
+        age = time.time() - self.fetched_at
+        usable = self.data is not None and not force_refresh and age < (max_age or MAX_STALE_SECONDS)
+        if usable:
+            if age >= CACHE_TTL_SECONDS and not self.refreshing:
+                self._refresh_in_background(fetch)
+            return self.data
+        started = self.fetched_at
+        with self.fetch_lock:
+            if self.fetched_at != started and not force_refresh:   # fetched while we waited
+                return self.data
+            data = fetch()
+            self.data, self.fetched_at = data, time.time()
+            return data
+
+
+_latest_cache = _Cache("latest")
+_day_cache = _Cache("day")
 
 
 class _RateLimiter:
@@ -240,34 +296,32 @@ def build_latest(sensor_map, responses, stations):
     return out
 
 
-def fetch_latest(stations, key=None, force_refresh=False):
-    """Cached: calls OpenAQ at most once every CACHE_TTL_SECONDS."""
-    now = time.time()
-    if not force_refresh and _cache["data"] is not None and now - _cache["fetched_at"] < CACHE_TTL_SECONDS:
-        return _cache["data"]
+def fetch_latest(stations, key=None, force_refresh=False, max_age=None):
+    """Cached (see _Cache): calls OpenAQ at most once every CACHE_TTL_SECONDS."""
     key = key or os.environ.get("OPENAQ_API_KEY")
     if not key:
         raise RuntimeError("OPENAQ_API_KEY is not set on the server")
     if SENSORS_CSV is None:
         raise RuntimeError("openaq_sensors.csv is missing (run prepare_openaq.py)")
 
-    sensor_map = load_sensor_map()
-    locations = sorted({loc for _, loc, _ in sensor_map.values()})
+    def fetch():
+        now = time.time()
+        sensor_map = load_sensor_map()
+        locations = sorted({loc for _, loc, _ in sensor_map.values()})
 
-    def one(location_id):
-        return _get(f"/locations/{location_id}/latest", key)
+        def one(location_id):
+            return _get(f"/locations/{location_id}/latest", key)
 
-    # ~38 locations, a few in parallel; the shared limiter keeps the rate legal
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        responses = list(pool.map(one, locations))
+        # ~38 locations, a few in parallel; the shared limiter keeps the rate legal
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            responses = list(pool.map(one, locations))
 
-    built = build_latest(sensor_map, responses, stations)
-    data = {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
-            "city": summarise_city(built),
-            "stations": built}
-    _cache["data"] = data
-    _cache["fetched_at"] = now
-    return data
+        built = build_latest(sensor_map, responses, stations)
+        return {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+                "city": summarise_city(built),
+                "stations": built}
+
+    return _latest_cache.get(fetch, force_refresh=force_refresh, max_age=max_age)
 
 
 def streaks(series, start, end, levels=STREAK_LEVELS):
@@ -352,12 +406,13 @@ def summarise_day(series, end):
 
 def fetch_day(stations, key=None, force_refresh=False):
     """Cached like fetch_latest: one hourly-history request per PM2.5 sensor."""
-    with _day_lock:                      # concurrent visitors share one fetch
+    key = key or os.environ.get("OPENAQ_API_KEY")
+
+    def fetch():
         now = time.time()
-        if not force_refresh and _day_cache["data"] is not None and now - _day_cache["fetched_at"] < CACHE_TTL_SECONDS:
-            return _day_cache["data"]
-        key = key or os.environ.get("OPENAQ_API_KEY")
-        latest = fetch_latest(stations, key=key)
+        # The 24 hours end at the newest reading, so the latest readings must be
+        # current too: refresh them first (waiting) if they're past their TTL.
+        latest = fetch_latest(stations, key=key, max_age=CACHE_TTL_SECONDS)
         sensors = {s["station_id"]: s["readings"]["pm25"]["sensor_id"] for s in latest["stations"]
                    if s["readings"].get("pm25", {}).get("sensor_id")}
         newest = max(datetime.fromisoformat(s["readings"]["pm25"]["datetime"]) for s in latest["stations"]
@@ -375,7 +430,23 @@ def fetch_day(stations, key=None, force_refresh=False):
             series = dict(pool.map(one, sensors.items()))
         ends = [t for pts in series.values() for t, _ in pts]
         day = summarise_day(series, max(ends)) if ends else None
-        data = {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), "day": day}
-        _day_cache["data"] = data
-        _day_cache["fetched_at"] = now
-        return data
+        return {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), "day": day}
+
+    return _day_cache.get(fetch, force_refresh=force_refresh)
+
+
+def warm(stations):
+    """Fill both caches in the background, so the first visitor after a
+    restart (a deploy, or Render waking the free instance) doesn't wait."""
+    if not os.environ.get("OPENAQ_API_KEY") or SENSORS_CSV is None:
+        return None
+
+    def run():
+        try:
+            fetch_day(stations)
+        except Exception as err:
+            print(f"[latest] warming the cache failed: {type(err).__name__}", flush=True)
+
+    thread = threading.Thread(target=run, name="warm-latest", daemon=True)
+    thread.start()
+    return thread

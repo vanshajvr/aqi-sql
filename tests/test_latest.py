@@ -1,6 +1,9 @@
 """Tests for the Live tab's OpenAQ assembly (api/latest.py): no network."""
+import threading as _threading
+import time as _time
 from datetime import datetime, timedelta, timezone
 
+from api import latest as _latest
 from api.latest import build_latest, pm25_band, streaks, summarise_day
 
 SENSORS = {
@@ -141,3 +144,87 @@ def test_day_summary_includes_streaks():
     series = {f"S{i}": hours([300] * 24) for i in range(5)}
     out = summarise_day(series, END)
     assert len(out["streaks"]["severe"]) == 5 and out["streak_levels"]["severe"] == 250
+
+
+# ---- _Cache: serve the old readings while new ones load ---------------------
+
+
+def _counting_fetch(values):
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        return values[len(calls) - 1]
+    return fetch, calls
+
+
+def test_cache_fresh_data_is_served_without_fetching():
+    cache = _latest._Cache("t")
+    fetch, calls = _counting_fetch(["a", "b"])
+    assert cache.get(fetch) == "a"       # empty: the caller waits for the first fetch
+    assert cache.get(fetch) == "a"
+    assert len(calls) == 1
+
+
+def test_cache_stale_data_is_served_at_once_and_refreshed_in_background():
+    cache = _latest._Cache("t")
+    cache.data, cache.fetched_at = "old", _time.time() - _latest.CACHE_TTL_SECONDS - 1
+    started, release = _threading.Event(), _threading.Event()
+
+    def slow_fetch():
+        started.set()
+        release.wait(5)
+        return "new"
+
+    assert cache.get(slow_fetch) == "old"         # no waiting on OpenAQ
+    assert started.wait(5)
+    assert cache.get(slow_fetch) == "old"         # still loading: no second refresh
+    release.set()
+    for _ in range(100):
+        if cache.data == "new" and not cache.refreshing:
+            break
+        _time.sleep(0.01)
+    assert cache.get(slow_fetch) == "new"
+
+
+def test_cache_failed_background_refresh_keeps_the_old_data():
+    cache = _latest._Cache("t")
+    cache.data, cache.fetched_at = "old", _time.time() - _latest.CACHE_TTL_SECONDS - 1
+
+    def broken():
+        raise ConnectionError("OpenAQ down")
+
+    assert cache.get(broken) == "old"
+    for _ in range(100):
+        if not cache.refreshing:
+            break
+        _time.sleep(0.01)
+    assert cache.data == "old" and not cache.refreshing
+
+
+def test_cache_too_old_data_is_not_served():
+    cache = _latest._Cache("t")
+    cache.data, cache.fetched_at = "ancient", _time.time() - _latest.MAX_STALE_SECONDS - 1
+    fetch, _ = _counting_fetch(["new"])
+    assert cache.get(fetch) == "new"
+    cache.data, cache.fetched_at = "old", _time.time() - _latest.CACHE_TTL_SECONDS - 1
+    fetch, _ = _counting_fetch(["newer"])
+    assert cache.get(fetch, max_age=_latest.CACHE_TTL_SECONDS) == "newer"   # fetch_day's case
+
+
+def test_cache_first_visitors_share_one_fetch():
+    cache = _latest._Cache("t")
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        _time.sleep(0.2)
+        return "a"
+
+    results = []
+    threads = [_threading.Thread(target=lambda: results.append(cache.get(fetch))) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert results == ["a"] * 4 and len(calls) == 1
