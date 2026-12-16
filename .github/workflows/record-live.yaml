@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write           # keyless sign-in to Google Cloud for the warehouse load
 
 concurrency: record-live
 
@@ -67,6 +68,32 @@ jobs:
             git commit -q -m "Live data for $(TZ=Asia/Kolkata date +"%F %H:%M") IST"
             git push origin live-data
           fi
+
+      # The warehouse (warehouse/load_raw.py): append this run's raw data to
+      # BigQuery. Keyless: GitHub's token is exchanged for the loader account,
+      # which only this repository may use. No key is stored anywhere.
+      - name: Sign in to Google Cloud
+        id: gcp
+        if: ${{ !cancelled() }}
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/1068563288252/locations/global/workloadIdentityPools/github/providers/aqi-sql-repo
+          service_account: aqi-loader@aqi-sql-warehouse.iam.gserviceaccount.com
+
+      - name: Load the hourly readings into BigQuery
+        if: ${{ !cancelled() && steps.gcp.outcome == 'success' }}
+        env:
+          GCP_PROJECT: aqi-sql-warehouse
+        run: |
+          pip install -q -r warehouse/requirements.txt
+          python3 warehouse/load_raw.py hourly --live store/data/live
+
+      - name: Load data.gov.in's AQI snapshot into BigQuery
+        if: ${{ !cancelled() && steps.gcp.outcome == 'success' }}
+        env:
+          GCP_PROJECT: aqi-sql-warehouse
+          DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
+        run: python3 warehouse/load_raw.py datagov
 
       - name: Build the India map data
         if: ${{ !cancelled() }}       # even if recording failed

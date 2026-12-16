@@ -1,0 +1,4 @@
+# The warehouse jobs only (load_raw.py, dbt). Kept apart from the root
+# requirements.txt so the Render site doesn't install them.
+google-cloud-bigquery>=3.25
+requests>=2.31

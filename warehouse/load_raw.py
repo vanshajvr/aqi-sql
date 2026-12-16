@@ -1,0 +1,274 @@
+"""
+warehouse/load_raw.py
+
+The "EL" of the warehouse: lands source data in BigQuery's raw dataset
+exactly as it came, every column as text, plus two columns of our own:
+_source_file (which file or API call it came from) and _loaded_at (when).
+Typing, cleaning and deduplication are dbt's job (warehouse/dbt), so a bad
+rule can always be fixed and re-run against untouched raw data.
+
+Three commands:
+
+  backfill   One-time load of the history from data/raw (not in git; see
+             README). Each table is replaced, so re-running is safe.
+               kaggle_stations, kaggle_station_day, station_coords
+                                      Kaggle, 2015 - Jul 2020
+               cpcb_daily_2020_2021, cpcb_daily_2022_2026
+                                      CPCB's own daily downloads
+               openaq_daily           OpenAQ daily values, long format
+
+  hourly     Appends the last HOURLY_DAYS days of the live recorder's
+             hourly readings (record_live.py's data/live/hourly/*.csv,
+             OpenAQ's copy of CPCB's station data, ug/m3). OpenAQ fills
+             hours in late, so the same station-hour arrives in several
+             loads; dbt keeps the newest.
+
+  datagov    Appends one snapshot of data.gov.in's "Real time Air Quality
+             Index" feed for Delhi. Its min/max/avg are CPCB's AQI
+             sub-indices over the last 24 hours, not concentrations (checked
+             against OpenAQ: Punjabi Bagh PM2.5 min 44 ug/m3 is sub-index 73,
+             and the feed said 73). So it's the official AQI to check our own
+             against, not a source of readings.
+
+Settings come from the environment (or .env):
+  GCP_PROJECT        required
+  BQ_RAW_DATASET     default aqi_raw
+  BQ_LOCATION        default asia-south1 (Mumbai)
+  GCP_ACCESS_TOKEN   optional: a token from `gcloud auth print-access-token`,
+                     so a local run needn't touch application-default
+                     credentials. In GitHub Actions, keyless auth sets those.
+  DATAGOV_API_KEY    for `datagov`
+
+    python3 warehouse/load_raw.py backfill [--raw data/raw]
+    python3 warehouse/load_raw.py hourly --live store/data/live
+    python3 warehouse/load_raw.py datagov
+"""
+import argparse
+import csv
+import io
+import os
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+
+BACKFILL = {                      # raw table -> file in data/raw
+    "kaggle_stations": "stations.csv",
+    "kaggle_station_day": "station_day.csv",
+    "station_coords": "station_coords.csv",
+    "cpcb_daily_2020_2021": "cpcb_combined_2020_2021.csv",
+    "cpcb_daily_2022_2026": "cpcb_combined_2022_2026.csv",
+    "openaq_daily": "openaq_raw.csv",
+}
+HOURLY_TABLE = "openaq_hourly"
+HOURLY_DAYS = 7                   # record_live.py re-fetches 7 days, so loading 7 catches every revision
+DATAGOV_TABLE = "datagov_aqi_snapshots"
+DATAGOV_URL = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
+DATAGOV_FIELDS = ["country", "state", "city", "station", "last_update", "latitude",
+                  "longitude", "pollutant_id", "min_value", "max_value", "avg_value"]
+DATAGOV_PAGE = 500
+DATAGOV_MIN_ROWS = 50             # Delhi has ~400; fewer means the feed is broken, so fail loudly
+ATTEMPTS = 3
+RETRY_WAIT = 20
+
+SYMBOLS = {"µ": "u", "³": "3", "°": "deg", "%": "pct", "²": "2"}
+
+
+def clean_header(names):
+    """Column names BigQuery accepts: 'PM2.5 (µg/m³)' -> 'pm2_5_ug_m3'.
+
+    Only the name changes, never a value. A name that comes out empty or
+    repeated gets a numeric suffix, so no column is lost."""
+    out, seen = [], set()
+    for i, name in enumerate(names):
+        for sym, word in SYMBOLS.items():
+            name = name.replace(sym, word)
+        name = re.sub(r"[^0-9a-zA-Z]+", "_", name).strip("_").lower() or f"col_{i}"
+        if name[0].isdigit():
+            name = "c_" + name
+        base, n = name, 2
+        while name in seen:
+            name, n = f"{base}_{n}", n + 1
+        seen.add(name)
+        out.append(name)
+    return out
+
+
+def read_csv_text(text, source, loaded_at):
+    """CSV text -> (columns, rows), all text, with _source_file and _loaded_at added."""
+    reader = csv.reader(io.StringIO(text.lstrip("﻿")))
+    header = next(reader)
+    columns = clean_header(header) + ["_source_file", "_loaded_at"]
+    stamp = loaded_at.isoformat()
+    rows = [row + [""] * (len(header) - len(row)) + [source, stamp]
+            for row in reader if any(cell.strip() for cell in row)]
+    bad = [r for r in rows if len(r) != len(columns)]
+    if bad:
+        raise ValueError(f"{source}: {len(bad)} rows have more cells than the header")
+    return columns, rows
+
+
+def recent_hourly(columns, rows, now, days=HOURLY_DAYS):
+    """Rows whose hour_start is within the last `days` days of `now`."""
+    i = columns.index("hour_start")
+    since = now - timedelta(days=days)
+    return [r for r in rows if datetime.fromisoformat(r[i]) >= since]
+
+
+def datagov_rows(records, source, loaded_at):
+    """data.gov.in records -> (columns, rows). Fails if the feed's fields change."""
+    columns = DATAGOV_FIELDS + ["_source_file", "_loaded_at"]
+    rows = []
+    for rec in records:
+        missing = [f for f in DATAGOV_FIELDS if f not in rec]
+        if missing:
+            raise ValueError(f"data.gov.in record is missing {missing}: the feed's layout changed")
+        rows.append([str(rec[f]) for f in DATAGOV_FIELDS] + [source, loaded_at.isoformat()])
+    return columns, rows
+
+
+def with_retries(fetch, sleep=time.sleep):
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return fetch()
+        except (requests.RequestException, ValueError) as exc:
+            if attempt == ATTEMPTS:
+                raise
+            print(f"  attempt {attempt} failed ({exc}); retrying", flush=True)
+            sleep(RETRY_WAIT * attempt)
+
+
+def fetch_datagov(key, get=requests.get, sleep=time.sleep):
+    """Every Delhi record in the feed, page by page."""
+    records, offset = [], 0
+    while True:
+        def page():
+            r = get(DATAGOV_URL, timeout=60, params={
+                "api-key": key, "format": "json", "limit": DATAGOV_PAGE,
+                "offset": offset, "filters[state]": "Delhi"})
+            r.raise_for_status()
+            body = r.json()
+            if body.get("status") != "ok":
+                raise ValueError(f"data.gov.in says {body.get('status')}: {body.get('message')}")
+            return body
+        body = with_retries(page, sleep)
+        batch = body.get("records", [])
+        records += batch
+        offset += len(batch)
+        if not batch or offset >= int(body.get("total", 0)):
+            return records
+
+
+# --- BigQuery -----------------------------------------------------------------
+
+def load_env(path=ROOT / ".env"):
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def settings():
+    project = os.environ.get("GCP_PROJECT")
+    if not project:
+        sys.exit("Set GCP_PROJECT (environment or .env)")
+    return (project, os.environ.get("BQ_RAW_DATASET", "aqi_raw"),
+            os.environ.get("BQ_LOCATION", "asia-south1"))
+
+
+def client_for(project, location):
+    from google.cloud import bigquery
+    token = os.environ.get("GCP_ACCESS_TOKEN")
+    if token:
+        from google.oauth2.credentials import Credentials
+        return bigquery.Client(project=project, location=location, credentials=Credentials(token))
+    return bigquery.Client(project=project, location=location)
+
+
+def ensure_dataset(client, dataset, location):
+    from google.cloud import bigquery
+    ds = bigquery.Dataset(f"{client.project}.{dataset}")
+    ds.location = location
+    ds.description = "Source data exactly as received (all text). See warehouse/load_raw.py."
+    client.create_dataset(ds, exists_ok=True)
+
+
+def load(client, dataset, table, columns, rows, append):
+    """One load job. Append tables are partitioned by load day."""
+    from google.cloud import bigquery
+    schema = [bigquery.SchemaField(c, "TIMESTAMP" if c == "_loaded_at" else "STRING")
+              for c in columns]
+    config = bigquery.LoadJobConfig(
+        schema=schema, source_format=bigquery.SourceFormat.CSV, skip_leading_rows=1,
+        allow_quoted_newlines=True,
+        write_disposition="WRITE_APPEND" if append else "WRITE_TRUNCATE")
+    if append:
+        config.time_partitioning = bigquery.TimePartitioning(field="_loaded_at")
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(columns)
+    writer.writerows(rows)
+    job = client.load_table_from_file(io.BytesIO(buf.getvalue().encode()),
+                                      f"{client.project}.{dataset}.{table}", job_config=config)
+    job.result()
+    print(f"  {dataset}.{table}: {'+' if append else ''}{len(rows):,} rows", flush=True)
+
+
+def backfill(client, dataset, raw_dir, now):
+    for table, name in BACKFILL.items():
+        path = raw_dir / name
+        columns, rows = read_csv_text(path.read_text(encoding="utf-8"), name, now)
+        load(client, dataset, table, columns, rows, append=False)
+
+
+def hourly(client, dataset, live_dir, now):
+    columns, rows = None, []
+    for path in sorted((live_dir / "hourly").glob("*.csv")):
+        cols, file_rows = read_csv_text(path.read_text(encoding="utf-8"), f"hourly/{path.name}", now)
+        if columns and cols != columns:
+            raise ValueError(f"{path.name} has different columns from the other months")
+        columns = cols
+        rows += recent_hourly(cols, file_rows, now)
+    if not rows:
+        raise SystemExit(f"No hourly readings from the last {HOURLY_DAYS} days in {live_dir}/hourly")
+    load(client, dataset, HOURLY_TABLE, columns, rows, append=True)
+
+
+def datagov(client, dataset, now):
+    key = os.environ.get("DATAGOV_API_KEY")
+    if not key:
+        sys.exit("Set DATAGOV_API_KEY (environment or .env)")
+    records = fetch_datagov(key)
+    if len(records) < DATAGOV_MIN_ROWS:
+        raise SystemExit(f"data.gov.in returned only {len(records)} Delhi records")
+    columns, rows = datagov_rows(records, "api.data.gov.in", now)
+    load(client, dataset, DATAGOV_TABLE, columns, rows, append=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("command", choices=["backfill", "hourly", "datagov"])
+    parser.add_argument("--raw", type=Path, default=ROOT / "data" / "raw")
+    parser.add_argument("--live", type=Path, default=ROOT / "data" / "live")
+    args = parser.parse_args()
+    load_env()
+    project, dataset, location = settings()
+    client = client_for(project, location)
+    ensure_dataset(client, dataset, location)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    if args.command == "backfill":
+        backfill(client, dataset, args.raw, now)
+    elif args.command == "hourly":
+        hourly(client, dataset, args.live, now)
+    else:
+        datagov(client, dataset, now)
+
+
+if __name__ == "__main__":
+    main()
