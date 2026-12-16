@@ -72,6 +72,9 @@ DATAGOV_URL = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384
 DATAGOV_FIELDS = ["country", "state", "city", "station", "last_update", "latitude",
                   "longitude", "pollutant_id", "min_value", "max_value", "avg_value"]
 DATAGOV_PAGE = 500
+# data.gov.in stalls requests that identify as python-requests (60 s timeouts;
+# the same request with any other User-Agent answers in ~1.5 s), so name ours.
+USER_AGENT = "aqi-sql-warehouse-loader/1.0"
 DATAGOV_MIN_ROWS = 50             # Delhi has ~400; fewer means the feed is broken, so fail loudly
 ATTEMPTS = 3
 RETRY_WAIT = 20
@@ -148,7 +151,7 @@ def fetch_datagov(key, get=requests.get, sleep=time.sleep):
     records, offset = [], 0
     while True:
         def page():
-            r = get(DATAGOV_URL, timeout=60, params={
+            r = get(DATAGOV_URL, timeout=60, headers={"User-Agent": USER_AGENT}, params={
                 "api-key": key, "format": "json", "limit": DATAGOV_PAGE,
                 "offset": offset, "filters[state]": "Delhi"})
             r.raise_for_status()

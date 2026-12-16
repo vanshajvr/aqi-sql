@@ -74,7 +74,8 @@ def test_fetch_datagov_pages_until_total_and_retries_errors():
              Response({"status": "ok", "total": 3, "records": [RECORD]})]
     offsets, waits = [], []
 
-    def get(url, timeout, params):
+    def get(url, timeout, headers, params):
+        assert "python-requests" not in headers["User-Agent"]    # data.gov.in stalls those
         offsets.append(params["offset"])
         return pages.pop(0)
 
