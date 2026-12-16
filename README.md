@@ -91,7 +91,7 @@ What this means for policy, and what I'm less sure about, is in
  Live: OpenAQ (hourly) + Open-Meteo forecast ──► FastAPI (in memory) ──► Latest Readings + "bad air tomorrow?" alert
                                             └──► record_live.py (scheduled GitHub Action) ──► live-data branch
 
- Map:  OpenAQ monitors + CAMS model + wind ──► build_map_data.py (same Action) ──► map-data branch ──► India Map tab
+ Map:  OpenAQ monitors + CAMS model + wind ──► build_map_data.py (same Action) ──► map-data branch ──► Map page
 ```
 
 - **The SQL does the thinking.** Every aggregation, ranking, comparison and
@@ -102,10 +102,10 @@ What this means for policy, and what I'm less sure about, is in
   answer is known in advance.
 - **The history is static; the live board isn't.** The history never changes,
   so the database and charts are built once, at Docker build time. A small
-  FastAPI service serves the page, the station map and every query as JSON,
+  FastAPI service serves the pages, the station map and every query as JSON,
   and fetches the live readings and forecast on demand, holding them only in
-  memory. A scheduled GitHub Action keeps a permanent copy (see the dashboard's
-  Latest Readings below).
+  memory. A scheduled GitHub Action keeps a permanent copy (see Latest
+  readings below).
 
 ## The data, and what was wrong with it
 
@@ -173,24 +173,27 @@ Real sensor data is messy. Here's what the project found and how it handles it:
 | 31 | Are Delhi's bad days bad elsewhere too? | 15-day calendar-window anomalies, correlation written out in SQL |
 | 32 | Does the stubble-season excess show up across the plain? | Query 13's baseline, city by city |
 
-## The dashboard
+## The site
 
 **[aqi-sql.onrender.com](https://aqi-sql.onrender.com/)**. It's on Render's
 free tier, which puts the server to sleep after 15 minutes without a visit;
 cron-job.org calls `/api/health` every 10 minutes to keep it awake, so the
 latest readings stay in memory and pages open at once.
 
-- **Summary:** headline numbers, three takeaways, and every station's PM2.5 then and now
-- **Seasons & Weather:** the 2015–2026 PM2.5 trend, why winter is worst, and the weeks the weather can't explain
-- **Pollution Sources:** crop-fire smoke and the wind, the lockdown test, local vs regional pollutants, Diwali
-- **Then vs Now:** winters before and after 2020, and fires against the smoke window
-- **Early Warning:** which alert rule to ship, as a cost vs value trade-off
-- **Stations:** a map with six views (PM2.5 2018–19 and 2025–26, change, NO2 hotspots, persistence, and **year by year**: a time slider with a play button that steps through 2015–2026, so you can watch the network grow and each winter's levels change), station detail, and side-by-side comparison
-- **Data & Methods:** the full station table (PM2.5 rank, then and now), data coverage, and a **download of the cleaned data**: every station-day 2015–2026 with six pollutants, city-wide days with weather, the station list and coverage, as CSVs in a zip with a README of columns, sources and their terms, and known gaps
-- **Latest Readings** (the page opens here): built for the public, answer first. Delhi's **24-hour average** PM2.5 (the basis of CPCB's AQI) as one number and category, how many times India's and WHO's limits that is, how long the worst station has been above the Severe line ("14 hours in a row"), a **"bad air tomorrow?" alert** (the analysis's alert rule run on today's data and Open-Meteo's forecast, with its track record shown), what it means for health and what to do, and recent headlines from Google News. **"See the data behind it"** opens the rest: the latest and worst hour, an hour-by-hour line, every station's hours in a row above Severe and Very Poor, six pollutant tiles, a station map, and the most and least polluted stations. Data via OpenAQ, since CPCB's own live feed has been unreachable since October 2026. The site keeps live data only in memory, so a GitHub Action (`record_live.py`, every 4 hours, started by cron-job.org because GitHub's own schedule proved unreliable) saves the hourly readings, the alert's call and the forecast behind it to the [`live-data` branch](https://github.com/vanshajvr/aqi-sql/tree/live-data/data/live), for later analysis
-- **India Map:** PM2.5 over India in 3-hour steps, two days back and two ahead, with a play button and moving wind. The background is a model's estimate (CAMS) and the dots are the official monitors, on one colour scale, so places where the two disagree stand out. A second layer shows "the lid", the mixing height. Click a monitor to see its readings against the model; a side panel compares the two for 19 cities. The data is rebuilt by the same GitHub Action and read straight from the [`map-data` branch](https://github.com/vanshajvr/aqi-sql/tree/map-data), so the server does no extra work. Each run also saves every monitor's readings next to the model's to the `live-data` branch, so the gap between them can be analysed over a whole winter
-- **Light and dark themes**, with a toggle in the header (follows the system setting until you choose)
-- **Install it as an app**: on Android, Windows, Mac and ChromeOS the header shows an *Install app* button (Chrome or Edge); on iPhone and iPad it explains Safari's *Add to Home Screen*. It opens full-screen with its own icon, and shows the last readings it saw when offline (`static/manifest.webmanifest`, `static/sw.js`)
+Six pages, each doing one job:
+
+- **Home** (`/`): the question, *is India's bad air the place, or the people?*, and the three answers so far, each linking to its chapter.
+- **Latest readings** (`/now`): built for the public, answer first. Delhi's **24-hour average** PM2.5 (the basis of CPCB's AQI) as one number and category, how many times India's and WHO's limits that is, how long the worst station has been above the Severe line ("14 hours in a row"), a **"bad air tomorrow?" alert** (the analysis's alert rule run on today's data and Open-Meteo's forecast, with its track record shown), what it means for health and what to do, and recent headlines from Google News. **"See the data behind it"** opens the rest: the latest and worst hour, an hour-by-hour line, every station's hours in a row above Severe and Very Poor, six pollutant tiles, a station map, and the most and least polluted stations. Data via OpenAQ, since CPCB's own live feed has been unreachable since October 2026. The server keeps the readings in memory for 30 minutes and refreshes them in the background, so visitors never wait on OpenAQ. A GitHub Action (`record_live.py`, every 4 hours, started by cron-job.org because GitHub's own schedule proved unreliable) saves the hourly readings, the alert's call and the forecast behind it to the [`live-data` branch](https://github.com/vanshajvr/aqi-sql/tree/live-data/data/live), for later analysis.
+- **Map** (`/map`): PM2.5 over India in 3-hour steps, two days back and two ahead, with a play button and moving wind. The background is a model's estimate (CAMS) and the dots are the official monitors, on one colour scale, so places where the two disagree stand out. A second layer shows "the lid", the mixing height. Click a monitor to see its readings against the model; a side panel compares the two for 19 cities. The data is rebuilt by the same GitHub Action and read straight from the [`map-data` branch](https://github.com/vanshajvr/aqi-sql/tree/map-data), so the server does no extra work. Each run also saves every monitor's readings next to the model's to the `live-data` branch, so the gap between them can be analysed over a whole winter.
+- **Findings** (`/findings`): the analysis as short chapters, one at a time, each with its own link (`/findings#lid`) and a "How we know" note under every chart. India: *Place or people?* (the next test, in progress) and *The northern plain*. Delhi: *The lid* (winter smog is mostly the weather), *Stubble smoke*, *The lockdown test*, *Diwali*, *Then vs now* (eight winters, no clear trend yet) and *An early warning* (which alert rule to ship, as a cost vs value trade-off, and how it did on years it had never seen).
+- **Explore** (`/explore`): the tools for digging in yourself. A **station map** with six views (PM2.5 2018–19 and 2025–26, change, NO2 hotspots, persistence, and **year by year**: a time slider with a play button that steps through 2015–2026, so you can watch the network grow and each winter's levels change) and a full profile for any station; **rankings** (the sortable station table and persistent hotspots); **compare two** stations side by side; rolling averages; days per category; and data coverage.
+- **Method** (`/method`): sources, the SQL, how sure each number is (intervals and the tests written down in advance), how comparisons were kept fair and what was cleaned out, and a **download of the cleaned data**: every station-day 2015–2026 with six pollutants, city-wide days with weather, the station list and coverage, as CSVs in a zip with a README of columns, sources and their terms, and known gaps.
+
+Across every page:
+
+- **Light and dark themes**, with a toggle in the header (follows the system setting until you choose). Charts and maps recolour with it.
+- **On phones**, a tab bar along the bottom (Home, Latest, Map, Findings, Explore) and a chapter picker on Findings.
+- **Install it as an app**: on Android, Windows, Mac and ChromeOS the header shows an install button (Chrome or Edge); on iPhone and iPad it explains Safari's *Add to Home Screen*. It opens full-screen with its own icon, and shows the last readings it saw when offline (`static/manifest.webmanifest`, `static/sw.js`).
 
 ## Run it yourself
 
@@ -203,7 +206,7 @@ python3 fetch_data.py         # clean + load into data/aqi.db
 python3 build_dashboard.py    # writes the pages to site/
 python3 build_download.py     # the cleaned-data zip served at /download/ (optional locally)
 
-# 2. Serve it with the API (needed for the station map)
+# 2. Serve the pages and the API (the maps and live readings need it): http://localhost:8000
 python3 -m uvicorn api.main:app --reload --port 8000
 
 # Optional
@@ -259,8 +262,9 @@ aqi-sql/
 ├── india_posthoc.py      checks made after seeing its result
 ├── uncertainty.py        bootstrap / Wilson intervals → results/
 ├── results/              confidence intervals, backfill validation (pass and fail)
-├── dashboard/            chart builders (Plotly), KPIs, table
-├── templates/, static/   page skeleton, CSS, JS (tabs, MapLibre maps, the India Map, the Latest Readings board)
+├── dashboard/            chart builders (Plotly), the station table
+├── templates/            base.html (header, footer, tab bar) + pages/, one file per page
+├── static/               site.css (layout, themes), site.js (starts each page), the maps, the Latest readings board
 ├── api/                  FastAPI service + Dockerfile (latest.py: live readings; tomorrow.py: the alert; news.py: headlines)
 ├── data/seed/            committed Delhi data, OpenAQ and CPCB backfills, weather, fires (Docker build input)
 ├── tests/                query, API, cleaning and live-parsing tests
