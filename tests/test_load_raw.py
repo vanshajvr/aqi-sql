@@ -85,6 +85,19 @@ def test_fetch_datagov_pages_until_total_and_retries_errors():
     assert waits == [lr.RETRY_WAIT]
 
 
+def test_fetch_datagov_errors_never_contain_the_key(capsys):
+    def get(url, timeout, headers, params):
+        raise requests.ConnectTimeout(
+            f"Max retries exceeded with url: /resource/x?api-key={params['api-key']}&format=json")
+
+    with pytest.raises(requests.RequestException) as caught:
+        lr.fetch_datagov("SECRETKEY123", get=get, sleep=lambda s: None)
+    assert "SECRETKEY123" not in str(caught.value)
+    assert caught.value.__cause__ is None and caught.value.__suppress_context__
+    assert "api-key=***" in str(caught.value)
+    assert "SECRETKEY123" not in capsys.readouterr().out      # the retry messages
+
+
 def test_fetch_datagov_treats_an_error_status_as_a_failure():
     bad = Response({"status": "error", "message": "Invalid key"})
     with pytest.raises(ValueError, match="Invalid key"):

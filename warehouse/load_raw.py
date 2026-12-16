@@ -135,6 +135,12 @@ def datagov_rows(records, source, loaded_at):
     return columns, rows
 
 
+def redact(text, key):
+    """Text with the API key removed, wherever and however it appears."""
+    text = re.sub(r"(api-key=)[^&\s'\")]+", r"\1***", text)
+    return text.replace(key, "***") if key else text
+
+
 def with_retries(fetch, sleep=time.sleep):
     for attempt in range(1, ATTEMPTS + 1):
         try:
@@ -151,10 +157,16 @@ def fetch_datagov(key, get=requests.get, sleep=time.sleep):
     records, offset = [], 0
     while True:
         def page():
-            r = get(DATAGOV_URL, timeout=60, headers={"User-Agent": USER_AGENT}, params={
-                "api-key": key, "format": "json", "limit": DATAGOV_PAGE,
-                "offset": offset, "filters[state]": "Delhi"})
-            r.raise_for_status()
+            try:
+                r = get(DATAGOV_URL, timeout=60, headers={"User-Agent": USER_AGENT}, params={
+                    "api-key": key, "format": "json", "limit": DATAGOV_PAGE,
+                    "offset": offset, "filters[state]": "Delhi"})
+                r.raise_for_status()
+            except requests.RequestException as exc:
+                # requests puts the full URL, key included, in its messages;
+                # those reach logs, so re-raise without it (and without the chain).
+                raise requests.RequestException(
+                    f"{type(exc).__name__}: {redact(str(exc), key)}") from None
             body = r.json()
             if body.get("status") != "ok":
                 raise ValueError(f"data.gov.in says {body.get('status')}: {body.get('message')}")
