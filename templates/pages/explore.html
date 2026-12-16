@@ -1,0 +1,110 @@
+<div class="wide page-head">
+  <h2 class="title">Explore the stations</h2>
+  <p class="lead">37 Delhi stations, 2015&ndash;2026. India's stations join as that analysis lands.</p>
+</div>
+<div class="wide explore">
+  <div class="subtabs tools" role="tablist" aria-label="Tools">
+    <button class="subtab-btn active" id="subtabbtn-station-map" role="tab" aria-selected="true" aria-controls="subtab-station-map" data-subtab="station-map">Station map</button>
+    <button class="subtab-btn" id="subtabbtn-rankings" role="tab" aria-selected="false" aria-controls="subtab-rankings" data-subtab="rankings">Rankings</button>
+    <button class="subtab-btn" id="subtabbtn-compare" role="tab" aria-selected="false" aria-controls="subtab-compare" data-subtab="compare">Compare two</button>
+    <button class="subtab-btn" id="subtabbtn-rolling" role="tab" aria-selected="false" aria-controls="subtab-rolling" data-subtab="rolling">Rolling averages</button>
+    <button class="subtab-btn" id="subtabbtn-severity" role="tab" aria-selected="false" aria-controls="subtab-severity" data-subtab="severity">Days per category</button>
+    <button class="subtab-btn" id="subtabbtn-coverage" role="tab" aria-selected="false" aria-controls="subtab-coverage" data-subtab="coverage">Coverage</button>
+  </div>
+
+  <div id="subtab-station-map" class="subtab-content active" role="tabpanel" aria-labelledby="subtabbtn-station-map">
+    <div class="card">
+      <p class="hint">Pick a view. Colour and size both show the value. Hover a station, or click it for its full profile.</p>
+      <div class="gl-controls">
+        <div class="map-views" role="group" aria-label="Map view">
+          <button type="button" class="map-view-btn" data-view="then" aria-pressed="false">PM2.5 2018&ndash;19</button>
+          <button type="button" class="map-view-btn active" data-view="now" aria-pressed="true">PM2.5 2025&ndash;26</button>
+          <button type="button" class="map-view-btn" data-view="change" aria-pressed="false">Change</button>
+          <button type="button" class="map-view-btn" data-view="no2" aria-pressed="false">NO&#8322; hotspots</button>
+          <button type="button" class="map-view-btn" data-view="persist" aria-pressed="false">Persistence</button>
+          <button type="button" class="map-view-btn map-view-year" data-view="year" aria-pressed="false">Year by year &#9654;</button>
+        </div>
+        <div class="gl-tools">
+          <select id="gl-search" class="gl-search" aria-label="Find a station"></select>
+          <button type="button" id="gl-3d" class="map-view-btn gl-3d-btn" aria-pressed="false" title="Show stations as 3D columns">3D</button>
+        </div>
+      </div>
+      <div id="gl-timeline" class="gl-timeline" hidden>
+        <button type="button" id="gl-play" class="gl-play" aria-label="Play the years">
+          <svg class="gl-play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <svg class="gl-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+        </button>
+        <div class="gl-year-track">
+          <input type="range" id="gl-year" class="gl-year" min="2015" max="2026" step="1" value="2015" aria-label="Year">
+          <div class="gl-year-ends"><span id="gl-year-min">2015</span><span id="gl-year-max">2026</span></div>
+        </div>
+        <div class="gl-year-label" id="gl-year-label" aria-live="polite">2015</div>
+        <p class="gl-year-caption" id="gl-year-caption"></p>
+      </div>
+      <div class="gl-wrap">
+        <div id="station-map" class="gl-map"></div>
+        <aside id="gl-detail" class="gl-detail" aria-live="polite">
+          <div class="gl-detail-empty">Hover a station for its value.<br>Click one, or pick it from the list, for its full profile.</div>
+        </aside>
+      </div>
+      <div id="gl-legend" class="gl-legend"></div>
+      <p class="map-status" id="map-status">Loading…</p>
+    </div>
+  </div>
+
+  <div id="subtab-rankings" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-rankings">
+    <div class="card">
+      <h3>All stations</h3>
+      <p class="hint">Click a column to sort, or search by name. Rank is by PM2.5 on network days, 2018&ndash;2026; the change is raw PM2.5, not weather-adjusted.</p>
+      $table
+    </div>
+    <div class="card">
+      <h3>Most persistent hotspots</h3>
+      <p class="hint">Jahangirpuri, Anand Vihar and Wazirpur are among the month's 5 worst in more than half of all months.</p>
+      $hotspots
+      <details class="method"><summary>How we know</summary>
+        Only months with &ge;20 reporting stations (2018&ndash;2026, apart from thin months in 2020&ndash;21). PM2.5, 2015&ndash;2026.
+      </details>
+    </div>
+  </div>
+
+  <div id="subtab-compare" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-compare">
+    <div class="card">
+      <h3>Compare two stations</h3>
+      <p class="hint">30-day rolling PM2.5, 2015&ndash;2026.</p>
+      <div class="compare-controls">
+        <select id="compare-a" class="compare-select">$station_options_a</select>
+        <button type="button" id="compare-swap" class="swap-btn" aria-label="Swap stations" title="Swap stations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+        <select id="compare-b" class="compare-select">$station_options_b</select>
+      </div>
+      <div id="compare-chart" style="height:480px;"></div>
+      <div class="compare-stats" id="compare-stats"></div>
+    </div>
+  </div>
+
+  <div id="subtab-rolling" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-rolling">
+    <div class="card">
+      <h3>Rolling average by station</h3>
+      <p class="hint">7- and 30-day PM2.5, 2015&ndash;2026, over true calendar windows. Pick a station from the dropdown in the chart.</p>
+      $rolling
+    </div>
+  </div>
+
+  <div id="subtab-severity" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-severity">
+    <div class="card">
+      <h3>Days in each PM2.5 category</h3>
+      <p class="hint">CPCB's PM2.5 bands, 2015&ndash;2026. Switch between the 15 worst and 15 best stations.</p>
+      $severity
+    </div>
+  </div>
+
+  <div id="subtab-coverage" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-coverage">
+    <div class="card">
+      <h3>Data coverage</h3>
+      <p class="hint">Share of days with a PM2.5 reading, 2015&ndash;2026. Most stations joined in 2017&ndash;18.</p>
+      $coverage
+    </div>
+  </div>
+</div>

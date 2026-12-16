@@ -1,7 +1,7 @@
 # Build this from the repo root, not from api/:
 #   docker build -f api/Dockerfile -t aqi-sql .
 #
-# Unlike copying in a pre-built aqi.db/dashboard.html, this Dockerfile
+# Unlike copying in a pre-built aqi.db and site pages, this Dockerfile
 # GENERATES both during the build by actually running fetch_data.py and
 # build_dashboard.py inside the image. The only data committed to git is
 # data/seed/ — the 3 CSVs fetch_data.py needs (stations.csv,
@@ -12,7 +12,7 @@
 # Kaggle dataset (other cities, hourly files etc. that ship in the same
 # zip but aren't used here).
 #
-# aqi.db and dashboard.html themselves are NOT committed — they're build
+# aqi.db and site/*.html themselves are NOT committed — they're build
 # artifacts, generated fresh on every image build, consistent with how
 # they're gitignored for local development too.
 #

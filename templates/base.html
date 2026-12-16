@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$title</title>
+<meta name="description" content="$description">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" type="image/png" href="/static/icons/favicon.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="aqi-sql">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- Sets light/dark before the page paints (saved choice, else system setting) -->
+<script src="/static/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/site.css">
+$head_extra
+</head>
+<body data-page="$page">
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+ <symbol id="i-near" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+ <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+ <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
+ <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 3.5-5.5"/></symbol>
+ <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 8.2v7.6M18 11.2c0 3-3 4-6 4.3-2 .2-4 .5-4.6 1.4"/></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol>
+ <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2M4 10c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2"/></symbol>
+</svg>
+
+<div class="site-top"><header class="site-nav">
+  <a class="logo" href="/"><span class="mark"><svg class="ic s"><use href="#i-logo"/></svg></span>aqi-sql</a>
+  <nav class="links" aria-label="Sections">$nav</nav>
+  <button type="button" id="install-app" class="iconbtn install-app" hidden aria-label="Install app" title="Install app"><svg class="ic s"><use href="#i-dl"/></svg></button>
+  <button type="button" id="theme-toggle" class="iconbtn theme-toggle" aria-label="Switch theme"><svg class="ic s icon-moon"><use href="#i-moon"/></svg><svg class="ic s icon-sun"><use href="#i-sun"/></svg></button>
+  <div id="install-help" class="install-help" role="dialog" aria-label="Install on iPhone or iPad" hidden>
+    <b>Add to your Home Screen</b>
+    <ol><li>Tap the <b>Share</b> button in Safari's toolbar.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+    <button type="button" id="install-help-close" class="install-help-close">Got it</button>
+  </div>
+</header></div>
+
+<main id="main" class="site-main">
+$body
+</main>
+
+<footer class="site-foot">
+  <span>$footer_note</span>
+  <a href="/method"><svg class="ic s"><use href="#i-doc"/></svg>Method</a>
+  <a href="https://github.com/vanshajvr/aqi-sql" target="_blank" rel="noopener"><svg class="ic s"><use href="#i-git"/></svg>GitHub</a>
+  <a href="/download/delhi-air-quality.zip" download><svg class="ic s"><use href="#i-dl"/></svg>Data</a>
+</footer>
+
+<nav class="tabbar" aria-label="Sections">$tabbar</nav>
+
+$scripts
+<script defer src="/static/pwa.js"></script>
+<script defer src="/static/site.js"></script>
+</body>
+</html>

@@ -17,7 +17,9 @@ from api.tomorrow import tomorrow_alert
 ROOT = Path(__file__).parent.parent
 DB_PATH = ROOT / "data" / "aqi.db"
 QUERIES_DIR = ROOT / "queries"
-DASHBOARD_HTML = ROOT / "dashboard.html"
+SITE_DIR = ROOT / "site"                          # build_dashboard.py writes the pages here
+PAGES = {"/": "index.html", "/now": "now.html", "/map": "map.html", "/findings": "findings.html",
+         "/explore": "explore.html", "/method": "method.html"}
 STATIC_DIR = ROOT / "static"
 DOWNLOAD_ZIP = ROOT / "data" / "downloads" / "delhi-air-quality.zip"   # build_download.py
 
@@ -111,14 +113,18 @@ def download_dataset():
     return FileResponse(DOWNLOAD_ZIP, media_type="application/zip", filename="delhi-air-quality.zip")
 
 
-@app.get("/")
-def serve_dashboard():
-    if not DASHBOARD_HTML.exists():
-        raise HTTPException(
-            status_code=500,
-            detail=f"{DASHBOARD_HTML} not found — run build_dashboard.py before deploying.",
-        )
-    return FileResponse(DASHBOARD_HTML)
+def _page(name):
+    def serve():
+        path = SITE_DIR / name
+        if not path.exists():
+            raise HTTPException(status_code=500,
+                                detail=f"{path} not found: run build_dashboard.py before deploying.")
+        return FileResponse(path, media_type="text/html")
+    return serve
+
+
+for _route, _file in PAGES.items():
+    app.get(_route, include_in_schema=False)(_page(_file))
 
 
 def get_conn():

@@ -84,7 +84,7 @@ What this means for policy, and what I'm less sure about, is in
  Kaggle CPCB data ───┐
  OpenAQ (2020-26) ───┤
  CPCB (2020-26) ─────┤
- Open-Meteo weather ─┼─► fetch_data.py ──► SQLite ──► 32 SQL queries ──┬─► build_dashboard.py ──► dashboard.html
+ Open-Meteo weather ─┼─► fetch_data.py ──► SQLite ──► 32 SQL queries ──┬─► build_dashboard.py ──► site/*.html
  NASA FIRMS fires ───┘    (clean + load)        │                      └─► FastAPI ──► /api/* (map, raw query results)
                                                 └─► build_download.py ──► cleaned-data zip (/download/)
 
@@ -199,7 +199,7 @@ pip install -r requirements.txt -r api/requirements.txt   # add -r tests/require
 # 1. Build the database from the committed Delhi data (same as the Docker build)
 mkdir -p data/raw && cp data/seed/*.csv data/raw/
 python3 fetch_data.py         # clean + load into data/aqi.db
-python3 build_dashboard.py    # writes dashboard.html
+python3 build_dashboard.py    # writes the pages to site/
 python3 build_download.py     # the cleaned-data zip served at /download/ (optional locally)
 
 # 2. Serve it with the API (needed for the station map)
@@ -249,7 +249,7 @@ aqi-sql/
 ├── geocode_stations.py   station coordinates (only needed when starting from the full Kaggle download)
 ├── capture_live_fixture.py  test fixture from CPCB's old live API (optional)
 ├── aqi.py                CPCB AQI from concentrations
-├── build_dashboard.py    renders dashboard.html from the queries
+├── build_dashboard.py    renders the site pages (templates/) from the queries
 ├── build_download.py     the public cleaned-data zip (CSVs + README)
 ├── export_bi.py          CSVs for Tableau / Power BI
 ├── india_coverage.py     which Indian cities and winters have enough data

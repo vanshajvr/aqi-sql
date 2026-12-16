@@ -693,15 +693,9 @@ async function loadTomorrow() {
       <details class="method"><summary>How this works</summary>
         This is the alert rule chosen in the analysis (rule E): it fires when today is Poor or worse and tomorrow's forecast has a low mixing height and no rain. ${r.track_record}
         Those tests used the actual next-day weather; this uses a forecast (Open-Meteo), so expect more misses. "Today's city average" is the mean of the stations, as in the tests (the headline above is their median). The smoke note is context only, not part of the rule.
-        <button type="button" class="goto-tab" data-goto-mode="historical" data-goto-tab="alerts">See the analysis &rarr;</button>
+        <a class="goto-tab" href="/findings#warning">See the analysis &rarr;</a>
       </details>`;
     el.hidden = false;
-    const go = el.querySelector("[data-goto-tab]");
-    if (go) go.addEventListener("click", () => {
-      document.getElementById("modebtn-historical").click();
-      const tab = document.getElementById("tabbtn-alerts");
-      if (tab) { tab.click(); tab.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    });
   } catch (e) { /* optional: stay hidden */ }
 }
 
@@ -724,7 +718,7 @@ async function loadNews() {
   } catch (e) { /* the strip is optional: stay hidden */ }
 }
 
-// Called once, when the Latest Readings mode is first opened (see mode-switch.js)
+// Called once, when the Latest Readings mode is first opened (see site.js)
 window.initLiveData = function () {
   if (window._liveDataInitStarted) {
     if (liveMap && !document.getElementById("live-more").hidden) setTimeout(() => liveMap.resize(), 50);

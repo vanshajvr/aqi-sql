@@ -2,6 +2,7 @@ data/raw/
 data/*.db
 data/downloads/
 /dashboard.html
+/site/
 __pycache__/
 *.pyc
 .venv/

@@ -1,0 +1,221 @@
+<div class="fx">
+  <aside class="toc" aria-label="Chapters">
+    <p class="eyebrow">India</p>
+    <a href="#place" data-ch="place">Place or people? <span class="pill prog">Soon</span></a>
+    <a href="#plain" data-ch="plain">The northern plain</a>
+    <p class="eyebrow">Delhi</p>
+    <a href="#lid" data-ch="lid">The lid</a>
+    <a href="#stubble" data-ch="stubble">Stubble smoke</a>
+    <a href="#lockdown" data-ch="lockdown">The lockdown test</a>
+    <a href="#diwali" data-ch="diwali">Diwali</a>
+    <a href="#then" data-ch="then">Then vs now</a>
+    <a href="#warning" data-ch="warning">An early warning</a>
+  </aside>
+
+  <div class="chapters">
+    <label class="chapterbar"><span class="sr-only">Chapter</span>
+      <select id="chapter-pick" aria-label="Chapter">
+        <optgroup label="India"><option value="place">Place or people?</option><option value="plain">The northern plain</option></optgroup>
+        <optgroup label="Delhi"><option value="lid">The lid</option><option value="stubble">Stubble smoke</option><option value="lockdown">The lockdown test</option><option value="diwali">Diwali</option><option value="then">Then vs now</option><option value="warning">An early warning</option></optgroup>
+      </select>
+      <svg class="ic"><use href="#i-down"/></svg>
+    </label>
+
+    <section class="chapter" id="ch-place" data-ch="place" data-group="India">
+      <div class="prose">
+        <h2 class="title">Is it the place, or the people?</h2>
+        <p>Every Indian city sits under its own weather: how deep the air is that pollution can spread into, how hard the wind blows, how often it rains. Some of a city's PM2.5 is that weather; some drifts in from the region around it; the rest the city adds itself, from traffic, industry, cooking fires and dust.</p>
+        <p>This chapter will split each city's winter PM2.5 into those three parts, <b>weather, regional background and the city's own increment</b>, and then look at what the increment is made of: NO<sub>2</sub>-heavy suggests traffic, SO<sub>2</sub>-heavy suggests coal, coarse dust suggests construction and roads. Those fingerprints point to sources; they don't measure them.</p>
+        <div class="callout"><span class="pill prog">In progress</span> As with every test here, the plan is written down before any values are looked at, and published with the result.</div>
+        <p class="faint">Delhi's chapters show the method on one city first: the lid, the smoke, the lockdown.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-plain" data-ch="plain" data-group="India">
+      <div class="prose">
+        <h2 class="title">The northern plain: the monitors and the model disagree</h2>
+        <p>Is winter smog Delhi's problem, or the whole northern plain's? Comparing 19 cities over winter 2025&ndash;26, with the rules <a href="https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/india_winter_preregistration.md" target="_blank" rel="noopener">written down first</a>:</p>
+        <ul class="facts">
+          <li><b>35%</b><span>Official monitors put six northern-plain cities at about 35% of Delhi's PM2.5, no worse than the rest of India.</span></li>
+          <li><b>&minus;45%</b><span>But the same plain stations read 45% lower than in winter 2021&ndash;22. Delhi's read 13% lower.</span></li>
+          <li><b>93%</b><span>An independent model (CAMS) puts those cities at about 93% of Delhi.</span></li>
+        </ul>
+        <p>So the result is reported as <b>what the monitors say</b>, not as proof that the plain's air is clean. Winter 2026&ndash;27 is the confirmation: the same test, unchanged, re-run once after 28 February 2027. Every few hours meanwhile, each monitor's reading is saved next to the model's, to see where and when they part ways.</p>
+        <p><a class="btn" href="/map"><svg class="ic"><use href="#i-map"/></svg>See monitors against the model</a></p>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-lid" data-ch="lid" data-group="Delhi">
+      <div class="prose">
+        <h2 class="title">Winter smog is mostly the weather</h2>
+        <p>On <b>88% of December days</b> PM2.5 was "Very Poor" or worse, yet December is only 8&ndash;18% above what its weather alone predicts. In winter the layer pollution can mix into shrinks to about a third of its summer depth: a lid pressing down on the city.</p>
+      </div>
+      <div class="card">
+        <h3>Shallow air, dirtier air</h3>
+        <p class="hint">The lower the mixing height, the higher the PM2.5. October and November sit above the pattern.</p>
+        $weather_monthly
+        <details class="method"><summary>How we know</summary>
+          Mixing height is the depth of air that pollution can spread into (ERA5 reanalysis, central Delhi), 2015&ndash;2026; the weather source has none for January&ndash;June 2024. April&ndash;June are dustier than their mixing height suggests because of pre-monsoon dust storms.
+        </details>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Bad-air days by season</h3>
+          <p class="hint">88% of December days are Very Poor or worse, against 4% in March&ndash;September.</p>
+          $event
+          <details class="method"><summary>How we know</summary>
+            One city-wide PM2.5 per day (mean of reporting stations, days with &ge;5 stations), 2015&ndash;2026. CPCB's PM2.5 categories: Very Poor 121&ndash;250 &micro;g/m&sup3;, Severe 251+. 2020 lockdown (25 March &ndash; 31 May) excluded. 95% intervals: December 82&ndash;93%, March&ndash;September 2.5&ndash;4.8%.
+          </details>
+        </div>
+        <div class="card">
+          <h3>PM2.5 peaks every winter, 2015&ndash;2026</h3>
+          <p class="hint">Monthly city-wide average. Grey points: fewer than 10 stations reporting.</p>
+          $yoy
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-stubble" data-ch="stubble" data-group="Delhi">
+      <div class="prose">
+        <h2 class="title">Crop burning is a four-week burst</h2>
+        <p>From late October to mid-November, PM2.5 runs up to <b>2.1&times; what the weather predicts</b>. No other part of the year comes close. After a season's heaviest burning, it reaches 2.3&times; when the wind blows from Punjab, against 1.7&times; in other winds.</p>
+      </div>
+      <div class="card">
+        <h3>Pollution beyond the weather</h3>
+        <p class="hint">Late October to mid-November reaches 2.1&times; what the weather predicts: the crop-burning window.</p>
+        $weather_excess
+        <details class="method"><summary>How we know</summary>
+          Dry days only. Each day is compared with typical days that had the same mixing height and wind, using every month except October&ndash;November as the baseline. 1&times; means the weather fully explains the pollution. Diwali falls in the same window. 2015&ndash;2026, without the 2020 lockdown or days missing mixing height. 95% intervals: late October 1.2&ndash;1.7&times;, early November 1.8&ndash;2.5&times;.
+        </details>
+      </div>
+      <div class="card">
+        <h3>Crop-fire smoke rides the wind</h3>
+        <p class="hint">After a season's heaviest burning days, Delhi's PM2.5 reaches 2.3&times; the weather prediction when the wind blows from Punjab. In other winds the effect is much smaller.</p>
+        $fires
+        <details class="method"><summary>How we know</summary>
+          Daily satellite fire counts in Punjab and northern Haryana (NASA FIRMS, VIIRS), the day before, 2015&ndash;2025. Days are split into thirds <em>within each season</em>, because detections fell about 90% after 2021. Each bar compares PM2.5 with same-weather days, as in "Pollution beyond the weather". 15 October &ndash; 30 November, dry days only, and the weeks around Diwali removed: crackers are local smoke that needs no north-westerly. With the wind from Punjab, the rise from fewest to most fires is +0.99&times; (95% interval +0.57 to +1.46). The difference from other winds, +0.62 (+0.12 to +1.18), holds in 99.2% of resamples: the wind is what carries the smoke in.
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-lockdown" data-ch="lockdown" data-group="Delhi">
+      <div class="prose">
+        <h2 class="title">PM2.5 is regional; traffic pollution is local</h2>
+        <p>The dirtiest station has 1.6&times; the PM2.5 of the cleanest, but <b>4.4&times; the NO<sub>2</sub></b>. The 2020 lockdown confirms it: NO<sub>2</sub> fell 41&ndash;57%, PM2.5 only 20&ndash;47%, and about half the PM2.5 stayed with the city switched off.</p>
+      </div>
+      <div class="card">
+        <h3>The 2020 lockdown test</h3>
+        <p class="hint">Traffic (NO<sub>2</sub>) and dust (PM10) fell most. About half of the PM2.5 stayed.</p>
+        $lockdown
+        <details class="method"><summary>How we know</summary>
+          25 March &ndash; 3 May 2020 against the same dates in 2019, same stations. Grey: how much lower 2020 already was on 1&ndash;21 March. Blue: the extra drop during the lockdown, a conservative lower bound. White diamonds: a second estimate comparing dry days with same-weather days. Resampling stations, NO<sub>2</sub> fell further than PM2.5 in all 500 resamples.
+        </details>
+      </div>
+      <div class="card">
+        <h3>Local or regional?</h3>
+        <p class="hint">PM2.5 is similar everywhere (1.6&times; spread). NO<sub>2</sub> varies 4.4&times; between stations.</p>
+        $fingerprint
+        <details class="method"><summary>How we know</summary>
+          Each dot is one station's mean over network days (2018&ndash;2026, days when at least 80% of stations reported) divided by the median of all stations. A narrow spread means a regional pollutant; a wide spread means local hotspots. SO<sub>2</sub> is low everywhere.
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-diwali" data-ch="diwali" data-group="Delhi">
+      <div class="prose">
+        <h2 class="title">One festival, one bad week</h2>
+        <p>The week after Diwali averages <b>2.0&times; the PM2.5</b> of the three weeks before, across ten festivals. Diwali day 2026 (286 &micro;g/m&sup3;) was the worst since 2021.</p>
+      </div>
+      <div class="card">
+        <h3>The Diwali spike</h3>
+        <p class="hint">PM2.5 in the weeks around each Diwali, 2015&ndash;2026.</p>
+        $diwali
+        <details class="method"><summary>How we know</summary>
+          Anchored on each year's actual Diwali date: 3 weeks before = days &minus;21 to &minus;8, week before = &minus;7 to &minus;1, Diwali week = day 0 to +7. 2015&ndash;2026; 2016 has no data, and 2017's baseline rests on 2 days. 2026's Diwali week is still under way, so its bar shows the days so far and it stays out of the average; the label above it is Diwali day itself. 2020 is the exception (0.8&times;): that Diwali came after the stubble peak, with a cracker ban. Diwali overlaps stubble season, so not all of the jump is firecrackers.
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-then" data-ch="then" data-group="Delhi">
+      <div class="prose">
+        <h2 class="title">Not yet measurably better</h2>
+        <p>Severe winter days are rarer in most recent winters, but by a trend rule fixed in advance, winter pollution for the same weather shows <b>no clear trend</b> since 2018. Satellite-detected crop fires fell about 90%, yet the smoke window didn't improve relative to its weather.</p>
+      </div>
+      <div class="card">
+        <h3>Is Delhi's winter air better than before 2020?</h3>
+        <p class="hint">Not measurably, across eight winters. Grey bars: 2018&ndash;20. Blue: after. Dotted line: the 2018&ndash;20 average.</p>
+        <div class="grid-2 grid-tight">
+          <div>$then_now_severe</div>
+          <div>$then_now_ratio</div>
+        </div>
+        <details class="method"><summary>How we know</summary>
+          The same 12 stations in every winter (November&ndash;February), so a changing station mix can't fake a trend. Sources: the official Kaggle data to June 2020, OpenAQ to 2021 (checked against Kaggle: PM2.5 r = 0.97), and CPCB's own daily data from 2022 (checked against OpenAQ: r = 0.96, median difference 1.1%). The verdict rule was written down before the numbers were run: the trend in the weather-adjusted ratio is &minus;0.014 per winter (95% interval &minus;0.048 to +0.023), so &ldquo;no clear trend&rdquo;. 2023&ndash;24 (faded) covers November&ndash;December only, because the weather data has no mixing height for January&ndash;June 2024; on all its days it had 11.6% severe days. Leaving it out, or using November&ndash;December for every winter, gives the same verdict. <a href="https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/cpcb_gap_preregistration.md" target="_blank" rel="noopener">The pre-registered plan</a>.
+        </details>
+      </div>
+      <div class="card">
+        <h3>Fires fell 90%. The smoke window didn't.</h3>
+        <p class="hint">Satellite-detected crop fires collapsed after 2021, but Delhi's pollution in the smoke window, relative to its weather, stayed inside its 2018&ndash;21 range in 2023, 2024 and 2025.</p>
+        $then_now_stubble
+        <h4 class="subhead">Did the burning move into the night?</h4>
+        <p class="hint">The satellite passes at about 13:30 and 01:30. In 2024 and 2025, night detections were 3&ndash;4% of the total, against under 0.5% before: daytime fires fell about 90%, night fires didn't fall. A test written down in advance calls that support for a shift, but a few hundred night fires can't account for the missing tens of thousands. Fires lit in the evening and out by 01:30 are invisible to both passes.</p>
+        $then_now_daynight
+        <details class="method"><summary>How we know</summary>
+          Top: fires detected by NASA's VIIRS satellite in Punjab and northern Haryana, 15 October &ndash; 30 November. Bottom: Delhi PM2.5 from 16 October to 15 November, divided by what the day's weather predicts, on the same 12-station panel. 2025 minus 2018&ndash;21: &minus;0.10 (95% interval &minus;0.50 to +0.27). No PM2.5 points for 2015&ndash;16 (too few panel stations yet). From 2022 the PM2.5 is CPCB's own data. Night share: VIIRS night-pass detections as a share of all, 15 October &ndash; 30 November, against <a href="https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/fires_daynight_preregistration.md" target="_blank" rel="noopener">a rule set before downloading</a>: each of 2023&ndash;25 above the highest share of 2015&ndash;21. Day plus night detections match the published counts exactly.
+        </details>
+      </div>
+      <div class="card">
+        <h3>Worst stations, then and now</h3>
+        <p class="hint">Mean PM2.5 in Oct 2018 &ndash; Sep 2019 (grey) and Oct 2025 &ndash; Sep 2026 (blue), worst now at the top. Raw change, not weather-adjusted.</p>
+        $worst_stations
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-warning" data-ch="warning" data-group="Delhi">
+      <div class="prose">
+        <h2 class="title">It can be turned into a warning</h2>
+        <p>Which rule should send a "bad air tomorrow" alert? The obvious one, "today was bad", never warns before the first bad day of a spell. Combining "pollution building" with "low lid forecast" warned before <b>69% of them</b> with under 4 false alerts a month, on years it wasn't tuned on.</p>
+      </div>
+      <div class="card">
+        <h3>Which rule should send the alert?</h3>
+        <p class="hint">The obvious rule (B: today was bad) never warns before the first bad day. Rule E warned before 69% of them, within the false-alarm budget.</p>
+        <div class="grid-2 grid-tight">
+          <div>$alert_tradeoff</div>
+          <div class="rule-key">
+            <p><b>A</b> every day, November&ndash;January</p>
+            <p><b>B</b> today was Very Poor (AQI &gt; 300)</p>
+            <p><b>C</b> today was Poor or worse (AQI &gt; 200)</p>
+            <p><b>D</b> forecast: low mixing height, no rain</p>
+            <p class="rule-key-pick"><b>E</b> C and D together <span>chosen</span></p>
+            <p><b>F</b> B or D</p>
+            <p><b>G</b> B, or C and D together</p>
+          </div>
+        </div>
+        <details class="method"><summary>How we know</summary>
+          Each rule decides in the evening whether to alert for tomorrow; a hit is a city-wide AQI above 300. "First bad days" are the start of each bad spell (today fine, tomorrow bad): the warning that changes what people do. Rules and the choice criterion were fixed in advance: on 2015&ndash;17, pick the best first-bad-day rate with at most 4 false alerts a month. Scores shown are 2018&ndash;20, which played no part in the choice. The forecast is the actual next-day weather, so real-world scores would be somewhat lower. Rule E: 34 of 49 first bad days (95% interval 55&ndash;80%); rule B: 0 of 49 (at most 7%).
+        </details>
+      </div>
+      <div class="card">
+        <h3>The future test: two periods of three passed</h3>
+        <p class="hint">Rule E, translated to PM2.5, on years it never saw, against criteria written down before scoring. The original test needed both of its periods, so it formally fails. The gap years, scored later, passed comfortably.</p>
+        <div class="table-scroll"><table class="alert-table">
+          <thead><tr><th>Period</th><th>Rule E: first bad days warned</th><th>Calendar rule</th><th>False alerts / month</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>Jul 2020 &ndash; Oct 2022</td><td>64% (16 of 25)</td><td>40%</td><td>2.4</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Nov 2022 &ndash; Jan 2025 <span class="table-note">CPCB, added later</span></td><td>81% (22 of 27)</td><td>56%</td><td>2.1</td><td class="verdict-pass">Pass</td></tr>
+            <tr><td>Feb 2025 &ndash; Oct 2026</td><td>40% (4 of 10)</td><td>50%</td><td>0.8</td><td class="verdict-fail">Fail</td></tr>
+          </tbody>
+        </table></div>
+        <details class="method"><summary>How we know</summary>
+          Bad day: city-wide PM2.5 above 120 &micro;g/m&sup3; (the CPCB Very Poor boundary), since the new data has no official AQI. The translation alone lowers rule E from 69% to 57% on 2018&ndash;20. 2025&ndash;26 had only 10 first bad days in the OpenAQ data: 95% intervals 17&ndash;69% for rule E and 24&ndash;76% for the calendar rule. On CPCB's more complete data for the same months it passes (8 of 15, 53%), so that failure rests on a handful of days. The gap period skips January&ndash;June 2024, where the weather data has no mixing height. Plans: <a href="https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/alert_future_preregistration.md" target="_blank" rel="noopener">future test</a>, <a href="https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/cpcb_gap_preregistration.md" target="_blank" rel="noopener">gap period</a>.
+        </details>
+      </div>
+      <div class="card">
+        <h3>Scorecard, 2018&ndash;2020</h3>
+        <p class="hint">Rules scored on years they were not tuned on.</p>
+        $alert_table
+      </div>
+    </section>
+
+    <nav class="pn" id="chapter-pn" aria-label="Previous and next chapter"></nav>
+  </div>
+</div>

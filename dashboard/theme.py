@@ -1,11 +1,11 @@
 import plotly.io as pio
 
-CARD_BG = "#161b22"
-GRID = "#21262d"
+CARD_BG = "#171a1d"  # site.css dark --surface
+GRID = "#272c31"     # dark --border
 TEXT = "#c9d1d9"
 ACCENT = "#58a6ff"
 ACCENT_2 = "#f0883e"
-HOVER_BG = "#1c2333"
+HOVER_BG = "#1f2327"  # dark --surface-2
 
 # Semantic status colors (KPI cards, callouts)
 POSITIVE = "#3fb950"  # best / improvement

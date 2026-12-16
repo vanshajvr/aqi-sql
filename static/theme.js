@@ -76,7 +76,7 @@
   // Browser bar / installed-app title bar colour follows the theme
   function updateThemeColor() {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", root.dataset.theme === "light" ? "#f6f8fa" : "#0d1117");
+    if (meta) meta.setAttribute("content", root.dataset.theme === "light" ? "#f7f5f0" : "#111315");
   }
 
   function set(theme, persist) {
@@ -108,6 +108,8 @@
     const btn = document.getElementById("theme-toggle");
     if (btn) btn.addEventListener("click", () => window.AQITheme.toggle());
   });
-  // Charts finish drawing after DOMContentLoaded; recolour them once they have
-  window.addEventListener("load", () => { if (root.dataset.theme === "light") themeAllCharts(); });
+  // Charts finish drawing after DOMContentLoaded; recolour them once they have.
+  // Both themes: the Python side draws on a fixed dark card, and neither
+  // theme's surface matches it exactly.
+  window.addEventListener("load", themeAllCharts);
 })();

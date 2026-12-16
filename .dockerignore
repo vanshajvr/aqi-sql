@@ -1,6 +1,6 @@
 data/raw/
 data/*.db
-dashboard.html
+site/
 __pycache__/
 *.pyc
 .git/
