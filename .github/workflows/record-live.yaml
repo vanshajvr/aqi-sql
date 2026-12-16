@@ -87,13 +87,9 @@ jobs:
         run: |
           pip install -q -r warehouse/requirements.txt
           python3 warehouse/load_raw.py hourly --live store/data/live
-
-      - name: Load data.gov.in's AQI snapshot into BigQuery
-        if: ${{ !cancelled() && steps.gcp.outcome == 'success' }}
-        env:
-          GCP_PROJECT: aqi-sql-warehouse
-          DATAGOV_API_KEY: ${{ secrets.DATAGOV_API_KEY }}
-        run: python3 warehouse/load_raw.py datagov
+      # data.gov.in's snapshot isn't loaded here: GitHub's runners (outside
+      # India) can't connect to api.data.gov.in at all (connect timeout), while
+      # a machine in India gets an answer in ~1.5 s.
 
       - name: Build the India map data
         if: ${{ !cancelled() }}       # even if recording failed
