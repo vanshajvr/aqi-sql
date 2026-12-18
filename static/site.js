@@ -19,7 +19,10 @@
     if (!chapters.length) return;
     const ids = chapters.map((c) => c.dataset.ch);
     const toc = Array.from(document.querySelectorAll(".toc a[data-ch]"));
-    const pick = document.getElementById("chapter-pick");
+    // India or Delhi first, then only that area's chapters
+    const regions = Array.from(document.querySelectorAll(".regions button"));
+    const chips = Array.from(document.querySelectorAll(".chips"));
+    const regionOf = (id) => chapters.find((c) => c.dataset.ch === id).dataset.group;
     const pn = document.getElementById("chapter-pn");
     const titleOf = (id) => {
       const a = toc.find((x) => x.dataset.ch === id);
@@ -30,7 +33,10 @@
       if (!ids.includes(id)) id = ids[0];
       chapters.forEach((c) => c.classList.toggle("on", c.dataset.ch === id));
       toc.forEach((a) => a.setAttribute("aria-current", a.dataset.ch === id ? "true" : "false"));
-      if (pick) pick.value = id;
+      regions.forEach((b) => b.setAttribute("aria-pressed", b.dataset.region === regionOf(id) ? "true" : "false"));
+      chips.forEach((c) => { c.hidden = c.dataset.region !== regionOf(id); });
+      const row = chips.find((c) => !c.hidden), chip = row.querySelector('[aria-current="true"]');
+      row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;   // phone: keep it in view
 
       const i = ids.indexOf(id);
       const prev = ids[i - 1], next = ids[i + 1];
@@ -45,7 +51,9 @@
 
     const fromHash = () => decodeURIComponent(location.hash.slice(1));
     window.addEventListener("hashchange", () => show(fromHash(), true));
-    if (pick) pick.addEventListener("change", () => { location.hash = pick.value; });
+    regions.forEach((b) => b.addEventListener("click", () => {
+      if (b.getAttribute("aria-pressed") !== "true") location.hash = chapters.find((c) => c.dataset.group === b.dataset.region).dataset.ch;
+    }));
     show(fromHash(), false);
   }
 

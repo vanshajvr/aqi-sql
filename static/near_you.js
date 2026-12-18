@@ -206,7 +206,8 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   }
 
   // What the weather does to pollution, not what caused today's level
-  function weatherHtml(w) {
+  const SKY_M = 1500;
+  function weatherHtml(w, band) {
     const head = w.low && w.light ? "Weather that tends to trap pollution"
       : w.deep && !w.light ? "Weather that tends to clear pollution" : "Weather that could go either way";
     const wind = w.light ? "Light: pollution lingers."
@@ -216,12 +217,16 @@ if (typeof window !== "undefined") window.initNearYou = function () {
       : w.deep ? "High: plenty of room to spread." : "Middling: some room to spread.";
     const fact = (name, value, text) => `<div class="wx-fact"><div class="advice-label">${name}</div>
       <div class="wx-value">${value}</div><p>${text}</p></div>`;
-    return `<h3>${head}</h3>
+    // The lowest 1,500 m of sky: haze fills it up to the lid, and the streaks move at the wind's pace
+    const sky = `<div class="sky${w.from && w.from.includes("east") ? " from-east" : ""}" aria-hidden="true"
+      style="--lid:${Math.round(Math.min(1, w.lid / SKY_M) * 100)}%;--gust:${Math.min(12, Math.max(1.2, 45 / Math.max(w.speed, 1))).toFixed(1)}s;--haze:${BAND_COLORS[band]}">
+      <i class="haze"></i><i class="gust"></i><i class="gust"></i><i class="gust"></i></div>`;
+    return `<h3>${head}</h3>${sky}
       <div class="wx-facts">
-        ${fact("Wind", `${Math.round(w.speed)} km/h <small>${w.from ? `from the ${w.from}` : "direction kept shifting"}</small>`, wind)}
-        ${fact("The lid (mixing height)", `${(Math.round(w.lid / 10) * 10).toLocaleString("en-IN")} m <small>above the ground</small>`, lid)}
+        ${fact("Wind", `${Math.round(w.speed)} km/h <small>${w.from ? `from ${w.from}` : "shifting"}</small>`, wind)}
+        ${fact("The lid", `${(Math.round(w.lid / 10) * 10).toLocaleString("en-IN")} m <small>above ground</small>`, lid)}
       </div>
-      <details class="method"><summary>What this means</summary>Averages over the same 24 hours. Weather traps or clears pollution; it isn't where most of it comes from, and this doesn't show why the air is as it is today. These are a weather model's values for an area about 100 km across, not a local weather station's, and rain isn't included. The "low lid" line (550 m) was tested only on Delhi.</details>`;
+      <details class="method"><summary>What this means</summary>The picture shows the lowest 1,500 m of air: haze up to the lid, streaks at the wind's pace. Averages over the same 24 hours. Weather traps or clears pollution; it isn't where most of it comes from, and this doesn't show why the air is as it is today. These are a weather model's values for an area about 100 km across, not a local weather station's, and rain isn't included. The "low lid" line (550 m) was tested only on Delhi.</details>`;
   }
 
   function show(data, r, fixNote) {
@@ -268,11 +273,12 @@ if (typeof window !== "undefined") window.initNearYou = function () {
         ? `<h3>No health advice for this estimate</h3><p class="place-source">Advice needs a measurement, and this model can read far too low. If the air looks hazy or smells of smoke, trust that instead.</p>`
         : healthHtml(band, `${basis} the 24 hours up to ${t.when}.`);
       $("place-weather").hidden = !r.weather;
-      $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather) : "";
+      $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather, band) : "";
       const rows = r.kind === "city" && r.others.length === 1 ? [] : r.others;
       $("place-monitors").hidden = !rows.length;
       $("place-monitors").innerHTML = `<h3>${title}</h3><p class="hint">${hint}</p>${monitorRows(rows, r.kind === "city" ? "site" : "label")}`;
       say(fixNote || privacy);
+      if (window.Fx) window.Fx.count($("place-hero").querySelector(".live-hero-number"));
     };
     smoothly(draw);
   }

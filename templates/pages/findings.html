@@ -1,17 +1,14 @@
 <div class="wide fx">
   <nav class="toc" aria-label="Chapters">
-    <span class="toc-group">India</span><a href="#place" data-ch="place">Place or people?</a><a href="#plain" data-ch="plain">Northern plain</a><span class="toc-group">Delhi</span><a href="#lid" data-ch="lid">The lid</a><a href="#stubble" data-ch="stubble">Stubble smoke</a><a href="#lockdown" data-ch="lockdown">Lockdown</a><a href="#diwali" data-ch="diwali">Diwali</a><a href="#then" data-ch="then">Then vs now</a><a href="#warning" data-ch="warning">Early warning</a>
+    <div class="regions" role="group" aria-label="Area">
+      <button type="button" data-region="India"><svg class="ic"><use href="#i-india"/></svg>India</button>
+      <button type="button" data-region="Delhi"><svg class="ic"><use href="#i-delhi"/></svg>Delhi</button>
+    </div>
+    <div class="chips" data-region="India"><a href="#place" data-ch="place">Place or people?</a><a href="#plain" data-ch="plain">Northern plain</a></div>
+    <div class="chips" data-region="Delhi" hidden><a href="#lid" data-ch="lid">The lid</a><a href="#stubble" data-ch="stubble">Stubble smoke</a><a href="#lockdown" data-ch="lockdown">Lockdown</a><a href="#diwali" data-ch="diwali">Diwali</a><a href="#then" data-ch="then">Then vs now</a><a href="#warning" data-ch="warning">Early warning</a></div>
   </nav>
 
   <div class="chapters">
-    <label class="chapterbar"><span class="sr-only">Chapter</span>
-      <select id="chapter-pick" aria-label="Chapter">
-        <optgroup label="India"><option value="place">Place or people?</option><option value="plain">The northern plain</option></optgroup>
-        <optgroup label="Delhi"><option value="lid">The lid</option><option value="stubble">Stubble smoke</option><option value="lockdown">The lockdown test</option><option value="diwali">Diwali</option><option value="then">Then vs now</option><option value="warning">An early warning</option></optgroup>
-      </select>
-      <svg class="ic"><use href="#i-down"/></svg>
-    </label>
-
     <section class="chapter" id="ch-place" data-ch="place" data-group="India">
       <header class="ch-head"><h2 class="title">Is it the place, or the people?</h2><p>Every city's winter air has three parts. This chapter will measure each one.</p></header>
       <div class="bento">

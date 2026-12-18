@@ -15,9 +15,11 @@ the Docker build, after fetch_data.py; api/main.py serves the pages.
 Charts are built here, in Python, from the SQL results, and inlined into the
 page that shows them.
 """
+import re
 from pathlib import Path
 from string import Template
 
+from api.assets import asset_version
 from dashboard.data import load_all
 from dashboard.table import build as build_station_table
 from dashboard.theme import to_div
@@ -133,6 +135,7 @@ def render(values, out_dir=OUT_DIR, templates=TEMPLATES):
     base = Template((templates / "base.html").read_text())
     out_dir.mkdir(parents=True, exist_ok=True)
     written = {}
+    version = asset_version(ROOT / "static")
     for slug, tpl, _, _, title, desc, foot, head, scripts in PAGES:
         body = Template((templates / "pages" / tpl).read_text()).substitute(values)
         script_tags = "".join(f'<script defer src="/static/{s}"></script>\n' for s in scripts)
@@ -141,6 +144,7 @@ def render(values, out_dir=OUT_DIR, templates=TEMPLATES):
         html = base.substitute(
             title=title, description=desc, page=slug, head_extra=head, body=body, footer_note=foot,
             nav=nav_links(slug, NAV, "l"), tabbar=nav_links(slug, TABBAR, "t"), scripts=script_tags)
+        html = re.sub(r'(="/static/[\w-]+\.(?:js|css))"', rf'\1?v={version}"', html)
         path = out_dir / ("index.html" if slug == "home" else f"{slug}.html")
         path.write_text(html)
         written[slug] = path

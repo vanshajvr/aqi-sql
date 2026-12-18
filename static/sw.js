@@ -2,20 +2,26 @@
 // Served from /sw.js (api/main.py) so it controls the whole site, not just /static/.
 //
 // Strategy, chosen so a new deploy is never hidden behind a stale cache:
-//   the page, our own CSS/JS and /api/* : network first, cache as fallback
+//   our own CSS/JS                      : cache first. Their URLs carry a version, so
+//     a saved page gets the files it was built with, never a mix of two versions
+//   the page and /api/*                 : network first, cache as fallback
 //     (offline, the board shows the last readings it saw, with their times).
-//     Pages and CSS/JS also fall back after PAGE_WAIT_MS, so a returning visitor
+//     Pages also fall back after PAGE_WAIT_MS, so a returning visitor
 //     sees the site at once while Render's free server wakes up
 //   third-party libraries and fonts     : cache first (versioned URLs)
 //   map tiles                           : not cached (too many, change often)
-const CACHE = "delhi-air-v6";
+const CACHE = "delhi-air-v7";
 const PAGE_WAIT_MS = 2000;            // an awake server answers in under a second
-const SHELL = ["/", "/now", "/static/map.js", "/static/pwa.js", "/static/style.css", "/static/site.css", "/static/site.js", "/static/theme.js", "/static/live.js", "/static/near_you.js", "/static/gl_base.js",
-               "/static/icons/icon-192.png", "/manifest.webmanifest"];
+const SHELL = ["/", "/now", "/static/icons/icon-192.png", "/manifest.webmanifest"];
 const CDN = ["cdn.plot.ly", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(async (c) => {
+    await c.addAll(SHELL);
+    // ...and the scripts and styles those pages ask for, by version
+    const html = await Promise.all(["/", "/now"].map(async (p) => (await c.match(p)).text()));
+    await c.addAll([...new Set(html.join("").match(/\/static\/[\w-]+\.(?:js|css)\?v=\w+/g) || [])]);
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -62,7 +68,9 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok || response.type === "opaque") cache.put(request, response.clone());
+  const keep = response.type === "opaque" || (response.ok && response.headers.get("Cache-Control") !== "no-store"
+    && (new URL(request.url).origin !== self.location.origin || ours(request, response)));
+  if (keep) cache.put(request, response.clone());
   return response;
 }
 
@@ -71,7 +79,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/download/")) return;   // large file: straight to the network, never cached
-  if (url.origin === self.location.origin) {
+  if (url.origin === self.location.origin && url.pathname.startsWith("/static/") && url.searchParams.has("v")) {
+    event.respondWith(cacheFirst(request));
+  } else if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(event, url.pathname.startsWith("/api/") ? 0 : PAGE_WAIT_MS));
   } else if (CDN.includes(url.hostname)) {
     event.respondWith(cacheFirst(request));

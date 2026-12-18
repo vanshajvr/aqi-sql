@@ -224,7 +224,7 @@ function heroHtml(eyebrow, value, band, side) {
     <div class="live-hero-main">
       <div class="live-eyebrow">${eyebrow}</div>
       <div class="live-hero-row">
-        <div class="live-hero-number" style="color:${color}">${Math.round(value)}</div>
+        <div class="live-hero-number" data-value="${Math.round(value)}" style="color:${color}">${Math.round(value)}</div>
         <div>
           <div class="live-hero-band" style="color:${color}">${band}</div>
           <div class="live-unit">PM2.5, µg/m³</div>
@@ -240,11 +240,14 @@ function heroHtml(eyebrow, value, band, side) {
 
 function renderHero(city, day, failed) {
   const useDay = day && day.pm25_24h_median != null;
+  const shown = document.querySelector("#live-hero .live-hero-number");
+  const before = shown ? Number(shown.dataset.value) : 0;
   const basis = useDay ? "24-hour average" : (failed ? "latest hour" : "latest hour, while the 24-hour average loads");
   document.getElementById("live-hero").innerHTML = heroHtml(`Delhi's air · ${basis}`,
     useDay ? day.pm25_24h_median : city.pm25_median, useDay ? day.band : city.pm25_band,
     useDay ? streakLine(day) : failed ? ""
       : `<p class="live-pending"><span class="live-spinner"></span>Working out the 24-hour average…</p>`);
+  if (window.Fx) window.Fx.count(document.querySelector("#live-hero .live-hero-number"), before);
 }
 
 // ------------------------------------------------ exposure streaks

@@ -103,3 +103,21 @@ def test_app_install_files_are_served_from_the_root(client):
     assert body["start_url"] == "/" and body["display"] == "standalone"
     assert {i["purpose"] for i in body["icons"]} == {"any", "maskable"}
     assert client.get("/favicon.ico").status_code == 200
+
+
+def test_versioned_files_are_kept_only_under_the_right_version(client):
+    """A page saved before a deploy must never get the new version's styles."""
+    cache = lambda q: client.get(f"/static/site.css{q}").headers["cache-control"]
+    assert "immutable" in cache(f"?v={main_module.ASSET_VERSION}")
+    assert cache("?v=other") == "no-store"
+    assert cache("") == "no-cache"
+
+
+def test_pages_ask_for_files_by_version(tmp_path):
+    import re
+    build = pytest.importorskip("build_dashboard")
+    from collections import defaultdict
+    pages = build.render(defaultdict(str, compare_data_json="{}"), out_dir=tmp_path)
+    for path in pages.values():
+        refs = re.findall(r'(?:src|href)="(/static/[^"]+\.(?:js|css)[^"]*)"', path.read_text())
+        assert refs and all(x.endswith(f"?v={main_module.ASSET_VERSION}") for x in refs)

@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from api.assets import asset_version
 from api.latest import fetch_day, fetch_latest, warm
 from api.news import fetch_news
 from api.tomorrow import tomorrow_alert
@@ -61,6 +62,9 @@ QUERY_FILES = {
     "india-stubble-weeks": "32_india_stubble_weeks.sql",
 }
 
+# The version the built pages ask for their scripts and styles by
+ASSET_VERSION = asset_version(STATIC_DIR) if STATIC_DIR.exists() else None
+
 # Read the .sql files once at startup, not on every request.
 QUERY_SQL = {name: (QUERIES_DIR / fname).read_text() for name, fname in QUERY_FILES.items()}
 
@@ -95,6 +99,21 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+
+
+@app.middleware("http")
+async def static_caching(request, call_next):
+    """Pages ask for their scripts and styles by version (build_dashboard.py).
+    The right version can be kept for good; during a deploy the other version
+    can be asked for, and that answer must not be kept under its name."""
+    response = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        asked = request.query_params.get("v")
+        response.headers["Cache-Control"] = ("no-cache" if asked is None else
+            "public, max-age=31536000, immutable" if asked == ASSET_VERSION else "no-store")
+    return response
+
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -132,7 +151,9 @@ def _page(name):
         if not path.exists():
             raise HTTPException(status_code=500,
                                 detail=f"{path} not found: run build_dashboard.py before deploying.")
-        return FileResponse(path, media_type="text/html", headers={"X-Page": name})   # read by sw.js
+        return FileResponse(path, media_type="text/html", 
+                            # X-Page is read by sw.js; no-cache: always ask for the newest page
+                            headers={"X-Page": name, "Cache-Control": "no-cache"})
     return serve
 
 
