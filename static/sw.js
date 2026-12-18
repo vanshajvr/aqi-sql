@@ -8,9 +8,9 @@
 //     sees the site at once while Render's free server wakes up
 //   third-party libraries and fonts     : cache first (versioned URLs)
 //   map tiles                           : not cached (too many, change often)
-const CACHE = "delhi-air-v3";
+const CACHE = "delhi-air-v4";
 const PAGE_WAIT_MS = 2000;            // an awake server answers in under a second
-const SHELL = ["/", "/now", "/static/map.js", "/static/pwa.js", "/static/style.css", "/static/site.css", "/static/site.js", "/static/theme.js", "/static/live.js", "/static/gl_base.js",
+const SHELL = ["/", "/now", "/static/map.js", "/static/pwa.js", "/static/style.css", "/static/site.css", "/static/site.js", "/static/theme.js", "/static/live.js", "/static/near_you.js", "/static/gl_base.js",
                "/static/icons/icon-192.png", "/manifest.webmanifest"];
 const CDN = ["cdn.plot.ly", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 

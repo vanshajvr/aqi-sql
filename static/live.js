@@ -210,21 +210,19 @@ function scaleBar(pollutant, value, withLabels) {
 
 // ---------------------------------------------------------------- board
 
-// The answer card: one number, its category, and what it means in plain terms
-function renderHero(city, day, failed) {
-  const el = document.getElementById("live-hero");
-  const useDay = day && day.pm25_24h_median != null;
-  const value = useDay ? day.pm25_24h_median : city.pm25_median;
-  const band = useDay ? day.band : city.pm25_band;
+// The answer card: one number, its category, and what it means in plain terms.
+// side: extra HTML under the scale. Also used for other places (near_you.js).
+function heroHtml(eyebrow, value, band, side) {
   const color = BAND_TEXT[band];
   const times = (limit) => value / limit;
   const plain = times(60) >= 1.05
     ? `<b>${times(60).toFixed(1)}×</b> India's 24-hour limit for PM2.5`
     : times(60) >= 0.95 ? "Around India's 24-hour limit for PM2.5" : "Within India's 24-hour limit for PM2.5";
-  const basis = useDay ? "24-hour average" : (failed ? "latest hour" : "latest hour, while the 24-hour average loads");
-  el.innerHTML = `
+  const who = times(15) >= 1.05 ? `${times(15).toFixed(times(15) < 3 ? 1 : 0)}× the WHO guideline (15)`
+    : times(15) >= 0.95 ? "around the WHO guideline (15)" : "within the WHO guideline (15)";
+  return `
     <div class="live-hero-main">
-      <div class="live-eyebrow">Delhi's air · ${basis}</div>
+      <div class="live-eyebrow">${eyebrow}</div>
       <div class="live-hero-row">
         <div class="live-hero-number" style="color:${color}">${Math.round(value)}</div>
         <div>
@@ -234,11 +232,19 @@ function renderHero(city, day, failed) {
       </div>
     </div>
     <div class="live-hero-side">
-      <p class="live-plain">${plain} (60 µg/m³) · ${times(15).toFixed(0)}× the WHO guideline (15)</p>
+      <p class="live-plain">${plain} (60 µg/m³) · ${who}</p>
       ${scaleBar("pm25", value, true)}
-      ${useDay ? streakLine(day) : ""}
-      ${!useDay && !failed ? `<p class="live-pending"><span class="live-spinner"></span>Working out the 24-hour average…</p>` : ""}
+      ${side}
     </div>`;
+}
+
+function renderHero(city, day, failed) {
+  const useDay = day && day.pm25_24h_median != null;
+  const basis = useDay ? "24-hour average" : (failed ? "latest hour" : "latest hour, while the 24-hour average loads");
+  document.getElementById("live-hero").innerHTML = heroHtml(`Delhi's air · ${basis}`,
+    useDay ? day.pm25_24h_median : city.pm25_median, useDay ? day.band : city.pm25_band,
+    useDay ? streakLine(day) : failed ? ""
+      : `<p class="live-pending"><span class="live-spinner"></span>Working out the 24-hour average…</p>`);
 }
 
 // ------------------------------------------------ exposure streaks
@@ -326,15 +332,7 @@ function renderDayDetail(city, day) {
     <div class="live-dist-legend">${distLegend}</div>`;
 }
 
-function renderHealth(city, day, failed) {
-  const el = document.getElementById("live-health");
-  const useDay = day && day.band;
-  if (!useDay && !failed) {
-    el.innerHTML = `<h3>What it means for health</h3>
-      <p class="live-pending"><span class="live-spinner"></span>Health guidance follows the 24-hour average, like CPCB's AQI. Working it out…</p>`;
-    return;
-  }
-  const band = useDay ? day.band : city.pm25_band;
+function healthHtml(band, basis) {
   const advice = ADVICE[band];
   const tiles = Object.keys(ADVICE_LABELS).map((k) => {
     const [status, text] = advice[k];
@@ -343,14 +341,24 @@ function renderHealth(city, day, failed) {
       <div><div class="advice-label">${ADVICE_LABELS[k]}</div><div class="advice-text">${text}</div></div>
     </div>`;
   }).join("");
-  const basis = useDay
-    ? `Based on the last 24 hours of readings, up to ${hourLabel(day.end)}: the same basis CPCB uses for its AQI.`
-    : `Based on the latest hour (${readingTime(city.as_of).when}); the 24-hour average isn't available right now.`;
-  el.innerHTML = `
+  return `
     <h3>What "${band}" means for health</h3>
     <p class="health-impact"><span style="color:${BAND_TEXT[band]}">CPCB:</span> ${CPCB_IMPACT[band]}</p>
     <div class="advice-grid">${tiles}</div>
     <p class="hint live-caveat"><b>Note:</b> ${basis} For live updates, use CPCB's SAMEER app. General guidance, not medical advice.</p>`;
+}
+
+function renderHealth(city, day, failed) {
+  const el = document.getElementById("live-health");
+  const useDay = day && day.band;
+  if (!useDay && !failed) {
+    el.innerHTML = `<h3>What it means for health</h3>
+      <p class="live-pending"><span class="live-spinner"></span>Health guidance follows the 24-hour average, like CPCB's AQI. Working it out…</p>`;
+    return;
+  }
+  el.innerHTML = healthHtml(useDay ? day.band : city.pm25_band, useDay
+    ? `Based on the last 24 hours of readings, up to ${hourLabel(day.end)}: the same basis CPCB uses for its AQI.`
+    : `Based on the latest hour (${readingTime(city.as_of).when}); the 24-hour average isn't available right now.`);
 }
 
 function renderPollutants(city) {
@@ -825,5 +833,6 @@ window.initLiveData = function () {
     return;
   }
   window._liveDataInitStarted = true;
+  window.initNearYou();
   loadLiveBoard();
 };

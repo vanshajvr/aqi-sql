@@ -1,8 +1,31 @@
 <div class="wide page-head">
   <h2 class="title">Latest readings</h2>
-  <p class="lead">Delhi's air over the last 24 hours, from 37 government monitoring stations. <span class="pill">Coming next: India-wide, nearest to you</span></p>
+  <p class="lead">The air over the last 24 hours, from government monitoring stations. Delhi is shown first; look up another city, or find the monitor nearest to you.</p>
+  <div class="place-bar">
+    <button type="button" class="btn primary" id="place-locate"><svg class="ic"><use href="#i-locate"/></svg> Use my location</button>
+    <div class="place-search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input id="place-input" type="text" role="combobox" aria-label="Find a city" aria-expanded="false" aria-controls="place-list" aria-autocomplete="list"
+             placeholder="Find a city" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+      <ul id="place-list" role="listbox" aria-label="Cities" hidden></ul>
+    </div>
+  </div>
+  <p class="place-msg" id="place-msg" role="status">Your location is used only in your browser. It isn't sent to this site or saved.</p>
 </div>
-<div class="wide">
+<!-- Another place in India (near_you.js), in place of Delhi's board -->
+<div class="wide" id="place-view" hidden>
+  <div class="place-top">
+    <p class="map-status live-state live-state-live" id="place-status"></p>
+    <button type="button" class="place-back" id="place-back"><svg class="ic s"><use href="#i-left"/></svg> Back to Delhi</button>
+  </div>
+  <div class="live-top">
+    <div class="card live-hero" id="place-hero"></div>
+    <div class="card live-health" id="place-health"></div>
+    <div class="card" id="place-monitors"></div>
+  </div>
+</div>
+
+<div class="wide" id="delhi-view">
   <p class="map-status live-state live-state-loading" id="live-status" role="status">Loading the latest readings…</p>
 
   <!-- Same shapes as the cards below, so nothing jumps when they arrive -->

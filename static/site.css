@@ -232,3 +232,52 @@ details.method summary::before { font-family: var(--sans); color: var(--accent);
   .sk-row .sk { height: 74px; }
 }
 @media (prefers-reduced-motion: reduce) { .sk, .live-state::before { animation: none !important; } }
+
+/* ---------- latest readings: another place in India ---------- */
+.place-bar { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+#place-locate { font-family: var(--sans); cursor: pointer; }
+#place-locate[aria-busy="true"] .ic { animation: livePulse 1.2s ease-in-out infinite; }
+.place-search { position: relative; flex: 0 1 320px; min-width: 220px; }
+.place-search > .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
+#place-input { width: 100%; height: 100%; min-height: 48px; box-sizing: border-box; padding: 0 14px 0 42px; border-radius: 10px;
+               border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-strong); font: 500 16px var(--sans); }
+#place-input::placeholder { color: var(--text-faint); }
+#place-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+#place-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 300px; overflow-y: auto; margin: 0; padding: 6px;
+              list-style: none; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow); }
+#place-list[hidden] { display: none; }
+#place-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px; border-radius: 8px; font-size: 15px;
+                 color: var(--text-strong); cursor: pointer; }
+#place-list li small { color: var(--text-faint); font-size: 12.5px; white-space: nowrap; }
+#place-list li:hover, #place-list li[aria-selected="true"] { background: var(--surface-2); }
+#place-list li.none { color: var(--text-muted); cursor: default; background: none; }
+.place-msg { margin: 10px 0 22px; font-size: 13.5px; line-height: 1.5; color: var(--text-faint); }
+.place-msg.problem { color: var(--warning); }
+.place-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.place-top .live-state { margin: 0; }
+.place-back { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 40px; padding: 0 12px 0 8px; border: 0; border-radius: 9px;
+              background: none; color: var(--accent); font: 600 14.5px var(--sans); cursor: pointer; }
+.place-back:hover { background: var(--surface-2); }
+.place-back:focus-visible { outline: 2px solid var(--accent); }
+.place-source { margin: 14px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--text-muted); }
+.place-source b { color: var(--text-strong); font-weight: 600; }
+.place-estimate { display: table; margin: 0 0 6px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600;
+                  background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
+.place-rows { display: grid; }
+.place-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 130px; gap: 16px; align-items: center; padding: 9px 0;
+             border-top: 1px solid var(--border); font-size: 15px; }
+.place-row:first-child { border-top: 0; }
+.place-name { color: var(--text-strong); }
+.place-row small { color: var(--text-faint); font-size: 13px; }
+.place-name small { white-space: nowrap; }
+.place-value { font-variant-numeric: tabular-nums; }
+.place-value b { display: inline-block; min-width: 30px; color: var(--text-strong); }
+@media (max-width: 760px) {
+  .place-bar > * { flex: 1 1 100%; }
+  .place-top { flex-direction: column-reverse; align-items: flex-start; gap: 0; }
+  .place-back { padding-left: 0; }
+  #place-locate { justify-content: center; min-height: 48px; }
+  .place-row { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; }
+  .place-row .rank-track { grid-column: 1 / -1; grid-row: 2; height: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { #place-locate .ic { animation: none !important; } }
