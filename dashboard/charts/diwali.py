@@ -38,6 +38,6 @@ def build(df07):
     fig.update_layout(
         barmode="group", bargap=0.25, bargroupgap=0.06,
         xaxis_title="", yaxis_title="City-wide mean PM2.5 (µg/m³)",
-        legend=dict(orientation="h", y=1.1, x=0, bgcolor="rgba(0,0,0,0)"),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, bgcolor="rgba(0,0,0,0)"),
     )
-    return base_layout(fig, height=460, top_margin=70)
+    return base_layout(fig, height=460, top_margin=48)

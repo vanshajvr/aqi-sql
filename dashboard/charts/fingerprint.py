@@ -19,7 +19,7 @@ def build(df10):
     ))
     # Spread goes in the row label, so it never collides with an outlier dot
     spread = d.groupby("pollutant")["pollutant_max_to_min"].first()
-    row_labels = [f"{p} · {spread[p]:.1f}× apart" for p in order]
+    row_labels = [f"{p} · {spread[p]:.2f}× apart" for p in order]
     x_max = d["index_vs_city_median"].max() + 0.2
     top = d.loc[d["index_vs_city_median"].idxmax()]
     fig.add_annotation(x=top["index_vs_city_median"], y=top["pollutant"], text=top["short_name"],

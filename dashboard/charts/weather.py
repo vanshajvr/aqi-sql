@@ -35,9 +35,9 @@ def build_monthly(df12):
         xaxis=dict(title="Mean mixing height (m)",
                    gridcolor=GRID),
         yaxis=dict(title="Mean PM2.5 (µg/m³)", gridcolor=GRID, rangemode="tozero"),
-        legend=dict(orientation="h", y=1.08, x=0, bgcolor="rgba(0,0,0,0)"),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, bgcolor="rgba(0,0,0,0)"),
     )
-    return base_layout(fig, height=440, top_margin=60)
+    return base_layout(fig, height=440, top_margin=44)
 
 
 HALF_LABELS = {"1": "early", "2": "late"}

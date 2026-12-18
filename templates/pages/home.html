@@ -1,16 +1,28 @@
-<div class="wide home"><div class="split">
-  <div>
-    <p class="eyebrow">India's air, read through data</p>
+<div class="wide home">
+  <div class="home-top">
     <h1 class="display">Is India's bad air the <em>place</em>, or the <em>people</em>?</h1>
-    <p class="lead">Eleven years of government monitors, the weather and satellite fire counts, analysed in SQL to separate what the sky does from what we do.</p>
     <div class="cta">
-      <a class="btn primary" href="/now"><svg class="ic"><use href="#i-near"/></svg>Latest readings</a>
-      <a class="btn" href="/findings">Read the findings<svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn primary" href="/now"><svg class="ic"><use href="#i-near"/></svg>Air near me</a>
+      <a class="btn" href="/findings">Findings<svg class="ic"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
-  <ol class="answers boxed">
-    <li><span class="n">1</span><a href="/findings#lid"><b>Delhi's winter smog is mostly weather.</b><span class="t">A shallow lid of still air, not a sudden jump in emissions.</span></a></li>
-    <li><span class="n">2</span><a href="/findings#plain"><b>The northern plain is the open question.</b><span class="t">Its monitors read far below Delhi; the model says nearly as bad.</span></a></li>
-    <li><span class="n">3</span><a href="/findings#place"><b>Which cities add the most of their own? <span class="pill prog">In progress</span></b><span class="t">The plan is written down before any values are looked at.</span></a></li>
-  </ol>
-</div></div>
+  <div class="bento tiles">
+    <a class="card w2 tile" href="/findings#lid">
+      <h3>Delhi's smog is mostly weather</h3>
+      <div class="bars"><div class="bar-row"><span>December</span><i><em class="mon" style="width:88%"></em></i><b>88%</b></div>
+        <div class="bar-row"><span>Mar&ndash;Sep</span><i><em class="mon" style="width:4%"></em></i><b>4%</b></div></div>
+      <p>Days that are Very Poor or worse</p>
+    </a>
+    <a class="card w2 tile" href="/findings#plain">
+      <h3>The plain is an open question</h3>
+      <div class="bars"><div class="bar-row"><span>Model</span><i><em class="model" style="width:93%"></em></i><b>93%</b></div>
+        <div class="bar-row"><span>Monitors</span><i><em class="mon" style="width:35%"></em></i><b>35%</b></div></div>
+      <p>Northern plain's PM2.5, against Delhi's</p>
+    </a>
+    <a class="card w2 tile" href="/findings#place">
+      <h3>What does each city add? <span class="pill prog">In progress</span></h3>
+      <div class="parts"><span><svg class="ic"><use href="#i-cloud"/></svg>Weather</span><span><svg class="ic"><use href="#i-wind"/></svg>Region</span><span><svg class="ic"><use href="#i-city"/></svg>City</span></div>
+      <p>Splitting 18 cities' winter air in three</p>
+    </a>
+  </div>
+</div>

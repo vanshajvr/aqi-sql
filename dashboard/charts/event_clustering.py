@@ -1,3 +1,5 @@
+import re
+
 import plotly.graph_objects as go
 
 from ..theme import PERIOD_LABELS, SEVERITY_COLORS, base_layout
@@ -12,7 +14,8 @@ SERIES = [
 
 def build(df04):
     d = df04.sort_values("pct_days_very_poor_plus", ascending=False)
-    x_labels = [PERIOD_LABELS.get(p, p) for p in d["period"]]
+    # Just the months: "Early Winter (Dec)" -> "Dec", short enough to stay level
+    x_labels = [re.sub(r".*\((.+)\)$", r"\1", PERIOD_LABELS.get(p, p)) for p in d["period"]]
 
     fig = go.Figure()
     for pct_col, n_col, name, bucket in SERIES:
@@ -26,7 +29,7 @@ def build(df04):
         ))
     fig.update_layout(
         barmode="group", bargap=0.3, bargroupgap=0.08,
-        xaxis_title="", yaxis_title="% of days (city-wide mean PM2.5)",
-        legend=dict(orientation="h", y=1.08, x=0, bgcolor="rgba(0,0,0,0)"),
+        xaxis_title="", yaxis_title="% of days",
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, bgcolor="rgba(0,0,0,0)"),
     )
-    return base_layout(fig, height=480, top_margin=60)
+    return base_layout(fig, height=440, top_margin=44)

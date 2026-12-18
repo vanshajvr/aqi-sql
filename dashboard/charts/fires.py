@@ -30,6 +30,6 @@ def build(df18):
         xaxis=dict(title="Punjab/Haryana fires the day before (thirds)"),
         yaxis=dict(title="PM2.5 / weather-predicted", ticksuffix="×", gridcolor=GRID,
                    rangemode="tozero"),
-        legend=dict(orientation="h", y=1.1, x=0, bgcolor="rgba(0,0,0,0)"),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, bgcolor="rgba(0,0,0,0)"),
     )
-    return base_layout(fig, height=440, top_margin=60)
+    return base_layout(fig, height=440, top_margin=44)

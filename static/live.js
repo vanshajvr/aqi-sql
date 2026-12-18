@@ -345,7 +345,7 @@ function healthHtml(band, basis) {
     <h3>What "${band}" means for health</h3>
     <p class="health-impact"><span style="color:${BAND_TEXT[band]}">CPCB:</span> ${CPCB_IMPACT[band]}</p>
     <div class="advice-grid">${tiles}</div>
-    <p class="hint live-caveat"><b>Note:</b> ${basis} For live updates, use CPCB's SAMEER app. General guidance, not medical advice.</p>`;
+    <p class="hint live-caveat">${basis} General guidance, not medical advice.</p>`;
 }
 
 function renderHealth(city, day, failed) {
@@ -357,7 +357,7 @@ function renderHealth(city, day, failed) {
     return;
   }
   el.innerHTML = healthHtml(useDay ? day.band : city.pm25_band, useDay
-    ? `Based on the last 24 hours of readings, up to ${hourLabel(day.end)}: the same basis CPCB uses for its AQI.`
+    ? `Based on the 24 hours up to ${hourLabel(day.end)}.`
     : `Based on the latest hour (${readingTime(city.as_of).when}); the 24-hour average isn't available right now.`);
 }
 

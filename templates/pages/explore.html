@@ -1,6 +1,6 @@
 <div class="wide page-head">
   <h2 class="title">Explore the stations</h2>
-  <p class="lead">37 Delhi stations, 2015&ndash;2026. India's stations join as that analysis lands.</p>
+  <p class="lead">37 Delhi stations, 2015&ndash;2026.</p>
 </div>
 <div class="wide explore">
   <div class="subtabs tools" role="tablist" aria-label="Tools">
@@ -14,7 +14,6 @@
 
   <div id="subtab-station-map" class="subtab-content active" role="tabpanel" aria-labelledby="subtabbtn-station-map">
     <div class="card">
-      <p class="hint">Pick a view. Colour and size both show the value. Hover a station, or click it for its full profile.</p>
       <div class="gl-controls">
         <div class="map-views" role="group" aria-label="Map view">
           <button type="button" class="map-view-btn" data-view="then" aria-pressed="false">PM2.5 2018&ndash;19</button>
@@ -44,7 +43,7 @@
       <div class="gl-wrap">
         <div id="station-map" class="gl-map"></div>
         <aside id="gl-detail" class="gl-detail" aria-live="polite">
-          <div class="gl-detail-empty">Hover a station for its value.<br>Click one, or pick it from the list, for its full profile.</div>
+          <div class="gl-detail-empty">Click a station for its profile.</div>
         </aside>
       </div>
       <div id="gl-legend" class="gl-legend"></div>
@@ -55,12 +54,13 @@
   <div id="subtab-rankings" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-rankings">
     <div class="card">
       <h3>All stations</h3>
-      <p class="hint">Click a column to sort, or search by name. Rank is by PM2.5 on network days, 2018&ndash;2026; the change is raw PM2.5, not weather-adjusted.</p>
+      <p class="hint">Ranked by PM2.5, 2018&ndash;2026. Click a column to sort.</p>
       $table
+      <details class="method"><summary>How we know</summary>Ranked on network days (at least 80% of stations reporting). The change is raw PM2.5, not weather-adjusted.</details>
     </div>
     <div class="card">
       <h3>Most persistent hotspots</h3>
-      <p class="hint">Jahangirpuri, Anand Vihar and Wazirpur are among the month's 5 worst in more than half of all months.</p>
+      <p class="hint">How often each is among the month's 5 worst.</p>
       $hotspots
       <details class="method"><summary>How we know</summary>
         Only months with &ge;20 reporting stations (2018&ndash;2026, apart from thin months in 2020&ndash;21). PM2.5, 2015&ndash;2026.
@@ -87,7 +87,7 @@
   <div id="subtab-rolling" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-rolling">
     <div class="card">
       <h3>Rolling average by station</h3>
-      <p class="hint">7- and 30-day PM2.5, 2015&ndash;2026, over true calendar windows. Pick a station from the dropdown in the chart.</p>
+      <p class="hint">7- and 30-day PM2.5. Pick a station in the chart.</p>
       $rolling
     </div>
   </div>
@@ -95,7 +95,7 @@
   <div id="subtab-severity" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-severity">
     <div class="card">
       <h3>Days in each PM2.5 category</h3>
-      <p class="hint">CPCB's PM2.5 bands, 2015&ndash;2026. Switch between the 15 worst and 15 best stations.</p>
+      <p class="hint">The 15 worst or 15 best stations, 2015&ndash;2026.</p>
       $severity
     </div>
   </div>
@@ -103,7 +103,7 @@
   <div id="subtab-coverage" class="subtab-content" role="tabpanel" aria-labelledby="subtabbtn-coverage">
     <div class="card">
       <h3>Data coverage</h3>
-      <p class="hint">Share of days with a PM2.5 reading, 2015&ndash;2026. Most stations joined in 2017&ndash;18.</p>
+      <p class="hint">Share of days with a PM2.5 reading.</p>
       $coverage
     </div>
   </div>

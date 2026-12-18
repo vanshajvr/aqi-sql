@@ -209,19 +209,19 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   function weatherHtml(w) {
     const head = w.low && w.light ? "Weather that tends to trap pollution"
       : w.deep && !w.light ? "Weather that tends to clear pollution" : "Weather that could go either way";
-    const wind = w.light ? "Light wind: pollution isn't carried away quickly."
-      : w.strong ? "Strong wind: it thins pollution, but can raise dust or bring pollution from elsewhere."
-      : "Enough wind to move pollution along, though it can also bring some in.";
-    const lid = w.low ? "A low lid: pollution stays close to the ground."
-      : w.deep ? "A high lid: pollution has plenty of room to spread upwards." : "A middling lid: some room to spread upwards.";
+    const wind = w.light ? "Light: pollution lingers."
+      : w.strong ? "Strong: thins pollution, but can raise dust."
+      : "Moves pollution along, or brings some in.";
+    const lid = w.low ? "Low: pollution stays near the ground."
+      : w.deep ? "High: plenty of room to spread." : "Middling: some room to spread.";
     const fact = (name, value, text) => `<div class="wx-fact"><div class="advice-label">${name}</div>
       <div class="wx-value">${value}</div><p>${text}</p></div>`;
-    return `<h3>${head}</h3><p class="hint">Averages over the same 24 hours.</p>
+    return `<h3>${head}</h3>
       <div class="wx-facts">
         ${fact("Wind", `${Math.round(w.speed)} km/h <small>${w.from ? `from the ${w.from}` : "direction kept shifting"}</small>`, wind)}
         ${fact("The lid (mixing height)", `${(Math.round(w.lid / 10) * 10).toLocaleString("en-IN")} m <small>above the ground</small>`, lid)}
       </div>
-      <p class="hint live-caveat"><b>Note:</b> Weather traps or clears pollution; it isn't where most of it comes from, and this doesn't show why the air is as it is today. These are a weather model's values for an area about 100 km across, not a local weather station's, and rain isn't included. The "low lid" line (550 m) was tested only on Delhi.</p>`;
+      <details class="method"><summary>What this means</summary>Averages over the same 24 hours. Weather traps or clears pollution; it isn't where most of it comes from, and this doesn't show why the air is as it is today. These are a weather model's values for an area about 100 km across, not a local weather station's, and rain isn't included. The "low lid" line (550 m) was tested only on Delhi.</details>`;
   }
 
   function show(data, r, fixNote) {
@@ -247,7 +247,7 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     } else {
       eyebrow = `${whose} · 24-hour estimate`;
       source = `<span class="place-estimate">Estimate, not a measurement</span> ${r.name
-        ? `${whose}'s ${r.total === 1 ? "only monitor has" : "monitors have"} too few readings right now` : `No monitor with enough readings within ${NearYou.NEAR_KM} km of you`}, so this comes from a weather and pollution model (CAMS). It blurs whole cities together, and can read far too low where the air is worst.${silent}`;
+        ? `${whose}'s ${r.total === 1 ? "only monitor has" : "monitors have"} too few readings right now` : `No monitor with enough readings within ${NearYou.NEAR_KM} km of you`}, so this is a model's figure (CAMS). It can read far too low.${silent}`;
       title = "Nearest monitors";
       hint = "Measured 24-hour average PM2.5, µg/m³, nearest first.";
     }
@@ -259,12 +259,13 @@ if (typeof window !== "undefined") window.initNearYou = function () {
       if (!r.name) located = true;
       $("place-back-label").textContent = !r.name ? "See Delhi, live" : located ? "Back to your area" : "Back to Delhi";
       $("place-back").onclick = r.name && located ? findMe : toDelhi;
+      $("place-view").classList.toggle("estimate", r.kind === "model");
       $("place-status").className = `map-status live-state live-state-${old ? "failed" : "live"}`;
       $("place-status").textContent = `Readings up to ${t.when} (${t.age}). ${old ? "Newer ones are late." : "Updated every 4 hours."}`;
       $("place-hero").innerHTML = heroHtml(eyebrow, r.pm25, band, `<p class="place-source">${source}</p>`);
       $("place-health").innerHTML = r.kind === "model"
         // The model can read far too low, so it mustn't tell anyone masks aren't needed
-        ? `<h3>No health advice for this estimate</h3><p class="place-source">Advice should rest on a measurement, and this model can read far too low. The monitors below are the closest real readings. If the air looks hazy or smells of smoke, trust that over the estimate.</p>`
+        ? `<h3>No health advice for this estimate</h3><p class="place-source">Advice needs a measurement, and this model can read far too low. If the air looks hazy or smells of smoke, trust that instead.</p>`
         : healthHtml(band, `${basis} the 24 hours up to ${t.when}.`);
       $("place-weather").hidden = !r.weather;
       $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather) : "";

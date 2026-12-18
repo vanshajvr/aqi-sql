@@ -1,6 +1,6 @@
 <div class="wide page-head">
   <h2 class="title">Latest readings</h2>
-  <p class="lead">The air where you are over the last 24 hours, from the nearest government monitor. Or look up any city.</p>
+  <p class="lead">The last 24 hours, where you are.</p>
   <div class="place-bar">
     <button type="button" class="btn primary" id="place-locate"><svg class="ic"><use href="#i-locate"/></svg> Use my location</button>
     <div class="place-search">
@@ -10,7 +10,7 @@
       <ul id="place-list" role="listbox" aria-label="Cities" hidden></ul>
     </div>
   </div>
-  <p class="place-msg" id="place-msg" role="status">Your location is used only in your browser. It isn't sent to this site or saved.</p>
+  <p class="place-msg" id="place-msg" role="status">Your location stays in your browser.</p>
 </div>
 <!-- While the browser asks for, or finds, the visitor's location -->
 <div class="wide" id="place-wait" aria-hidden="true">
@@ -53,7 +53,7 @@
 
     <button type="button" class="live-more-btn" id="live-more-btn" aria-expanded="false" aria-controls="live-more">
       <span class="live-more-label">See the data behind it</span>
-      <span class="live-more-sub">hour by hour, hours in a row above Severe, every pollutant, all 37 stations on a map</span>
+      <span class="live-more-sub">Hour by hour, every pollutant, all 37 stations</span>
       <svg class="live-more-chevron ic"><use href="#i-down"/></svg>
     </button>
 
@@ -63,7 +63,7 @@
       <div class="live-pollutants" id="live-pollutants"></div>
       <div class="card">
         <h3>Station by station</h3>
-        <p class="hint">Colour and size show each station's 24-hour average PM2.5 (its latest hour until that loads). Hover a station, or click it for all its readings.</p>
+        <p class="hint">24-hour average PM2.5. Click a station for its readings.</p>
         <div class="gl-controls">
           <span></span>
           <div class="gl-tools"><select id="live-search" class="gl-search" aria-label="Find a station"></select></div>
@@ -77,21 +77,21 @@
       <div class="grid-2">
         <div class="card">
           <h3>Most polluted</h3>
-          <p class="hint"><span class="rank-basis">Latest hourly PM2.5, µg/m³</span>. Click a station to find it on the map.</p>
+          <p class="hint"><span class="rank-basis">Latest hourly PM2.5, µg/m³</span></p>
           <div id="live-most" class="rank-list"></div>
         </div>
         <div class="card">
           <h3>Cleanest</h3>
-          <p class="hint"><span class="rank-basis">Latest hourly PM2.5, µg/m³</span>. Bars share one scale with the list beside.</p>
+          <p class="hint"><span class="rank-basis">Latest hourly PM2.5, µg/m³</span></p>
           <div id="live-clean" class="rank-list"></div>
         </div>
       </div>
-      <p class="live-disclaimer"><strong>About these numbers.</strong> Readings come from the same 37 stations via OpenAQ, because CPCB's own live feed has been unreachable since October 2026. The headline is the <strong>24-hour average</strong>, the basis of CPCB's AQI and its categories, because a single hour can badly misstate the day: the morning after Diwali 2026, stations read 700&ndash;900 &micro;g/m&sup3; overnight and under 100 by 1&nbsp;pm.</p>
+      <details class="method"><summary>About these numbers</summary>Readings come from the same 37 stations via OpenAQ, because CPCB's own live feed has been unreachable since October 2026. The headline is the <strong>24-hour average</strong>, the basis of CPCB's AQI and its categories, because a single hour can badly misstate the day: the morning after Diwali 2026, stations read 700&ndash;900 &micro;g/m&sup3; overnight and under 100 by 1&nbsp;pm.</details>
     </section>
 
     <div class="card live-news" id="live-news-card" hidden>
       <h3>In the news</h3>
-      <p class="hint">Recent Delhi air-quality headlines from Google News, linked to each publisher (not checked by this project). Headline figures are usually <em>AQI</em>, an index from 0 to 500, not the PM2.5 in &micro;g/m&sup3; above.</p>
+      <p class="hint">From Google News, not checked by this project. Headlines usually quote AQI (0&ndash;500), not &micro;g/m&sup3;.</p>
       <ul class="news-list" id="live-news"></ul>
     </div>
   </div>

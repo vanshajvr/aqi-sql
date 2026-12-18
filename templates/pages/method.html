@@ -1,31 +1,36 @@
 <div class="wide page-head">
   <h2 class="title">Method &amp; data</h2>
-  <p class="lead">How the numbers were made, how sure to be, and what the data got wrong.</p>
+  <p class="lead">Where the numbers come from, and how far to trust them.</p>
 </div>
 <div class="wide">
-  <div class="secs">
-    <div class="sec"><svg class="ic"><use href="#i-db"/></svg><div>
-      <h3>Sources</h3>
-      <p>CPCB station readings, 2015&ndash;2026: Kaggle to June 2020, then CPCB's portal, with OpenAQ filling gaps. Daily weather from ERA5 via Open-Meteo, crop-fire counts from NASA FIRMS, and the CAMS model for the India map.</p>
-    </div></div>
-    <div class="sec"><svg class="ic"><use href="#i-code"/></svg><div>
-      <h3>The SQL</h3>
-      <p>32 queries, each answering one question, each tested on small hand-made databases where the right answer is known in advance. Python only loads data and draws charts. <a href="https://github.com/vanshajvr/aqi-sql/tree/main/queries" target="_blank" rel="noopener">Browse them</a></p>
-    </div></div>
-    <div class="sec"><svg class="ic"><use href="#i-gauge"/></svg><div>
-      <h3>How sure</h3>
-      <p>Headline numbers carry 95% intervals (block bootstrap over weeks, or over stations re-running the SQL). Five tests were written down before their data was looked at; where one failed, it says so.</p>
-    </div></div>
-    <div class="sec"><svg class="ic"><use href="#i-warn"/></svg><div>
-      <h3>Fair comparisons and cleaning</h3>
-      <p>PM2.5 throughout, on CPCB's bands, because the official AQI stops in 2020. City-wide figures need &ge;5 reporting stations; trends compare the same stations. Three sensor faults removed: Punjabi Bagh PM10 and ozone, early-2015 CO.</p>
-    </div></div>
+  <div class="bento">
+    <div class="card w6">
+      <h3>From source to site</h3>
+      <div class="flow">
+        <div class="flow-src"><div><svg class="ic"><use href="#i-near"/></svg><b>CPCB</b><span>Air monitors</span></div><div><svg class="ic"><use href="#i-db"/></svg><b>Kaggle + OpenAQ</b><span>Fills the gaps</span></div><div><svg class="ic"><use href="#i-cloud"/></svg><b>ERA5</b><span>Weather</span></div><div><svg class="ic"><use href="#i-flame"/></svg><b>NASA FIRMS</b><span>Crop fires</span></div><div><svg class="ic"><use href="#i-map"/></svg><b>CAMS</b><span>Pollution model</span></div></div>
+        <svg class="ic flow-arrow"><use href="#i-arrow"/></svg>
+        <div class="flow-sql"><svg class="ic"><use href="#i-code"/></svg><b>32 SQL queries</b><span>One question each</span></div>
+        <svg class="ic flow-arrow"><use href="#i-arrow"/></svg>
+        <div class="flow-sql"><svg class="ic"><use href="#i-gauge"/></svg><b>This site</b><span>Charts and answers</span></div>
+      </div>
+      <details class="method"><summary>More detail</summary>
+          CPCB station readings, 2015&ndash;2026: Kaggle to June 2020, then CPCB's portal, with OpenAQ filling gaps. Daily weather from ERA5 via Open-Meteo, crop-fire counts from NASA FIRMS, and the CAMS model for the India map. 32 queries, each answering one question, each tested on small hand-made databases where the right answer is known in advance. Python only loads data and draws charts. <a href="https://github.com/vanshajvr/aqi-sql/tree/main/queries" target="_blank" rel="noopener">Browse them</a>
+        </details>
+    </div>
+    <div class="card stat w2"><b>120,000</b><span>station-days, 2015&ndash;2026</span></div><div class="card stat w2"><b>95%</b><span>intervals on the headline numbers</span><details class="method"><summary>How we know</summary>
+          Block bootstrap over weeks, or over stations re-running the SQL.
+        </details></div><div class="card stat w2"><b>5</b><span>tests written down before seeing their data</span><details class="method"><summary>How we know</summary>
+          Where one failed, it says so.
+        </details></div>
+    <div class="card w3"><h3>Cleaning</h3><p class="big-line">3 sensor faults removed. City figures need 5 stations or more.</p>
+      <details class="method"><summary>How we know</summary>
+          PM2.5 throughout, on CPCB's bands, because the official AQI stops in 2020. City-wide figures need &ge;5 reporting stations; trends compare the same stations. Three sensor faults removed: Punjabi Bagh PM10 and ozone, early-2015 CO.
+        </details></div>
+    <div class="card w3"><h3>Take the data</h3>
+      <p class="btns"><a class="btn primary" href="/download/delhi-air-quality.zip" download><svg class="ic"><use href="#i-dl"/></svg>Download (2&nbsp;MB)</a>
+        <a class="btn" href="https://github.com/vanshajvr/aqi-sql/blob/main/FINDINGS.md" target="_blank" rel="noopener"><svg class="ic"><use href="#i-doc"/></svg>Findings memo</a></p>
+      <details class="method"><summary>What's inside</summary>
+          The cleaned daily record (zip of CSVs, about 2&nbsp;MB): every station-day 2015&ndash;2026 with six pollutants, city-wide days with weather, the station list and coverage. A README inside lists the columns, sources and their terms, and the known gaps.
+        </details></div>
   </div>
-
-  <div class="sec wide-sec"><svg class="ic"><use href="#i-dl"/></svg><div>
-    <h3>Download the data</h3>
-    <p>The cleaned daily record (zip of CSVs, about 2&nbsp;MB): every station-day 2015&ndash;2026 with six pollutants, city-wide days with weather, the station list and coverage. A README inside lists the columns, sources and their terms, and the known gaps.</p>
-    <p><a class="btn" href="/download/delhi-air-quality.zip" download><svg class="ic"><use href="#i-dl"/></svg>delhi-air-quality.zip</a>
-       <a class="btn" href="https://github.com/vanshajvr/aqi-sql/blob/main/FINDINGS.md" target="_blank" rel="noopener"><svg class="ic"><use href="#i-doc"/></svg>Findings memo</a></p>
-  </div></div>
 </div>

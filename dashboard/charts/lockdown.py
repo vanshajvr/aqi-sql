@@ -48,6 +48,6 @@ def build(df09, df15=None):
         xaxis=dict(title="Change vs same dates in 2019 (%)", ticksuffix="%", gridcolor=GRID,
                    zeroline=True, zerolinecolor="#6e7681"),
         yaxis_title="",
-        legend=dict(orientation="h", y=1.1, x=0, bgcolor="rgba(0,0,0,0)"),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, bgcolor="rgba(0,0,0,0)"),
     )
-    return base_layout(fig, height=420, top_margin=70)
+    return base_layout(fig, height=420, top_margin=64)

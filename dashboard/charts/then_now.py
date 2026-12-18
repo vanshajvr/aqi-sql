@@ -93,4 +93,4 @@ def build_daynight(df27):
                       xaxis=dict(dtick=1, title=""),
                       yaxis=dict(title="Night-pass detections (% of all)", gridcolor=GRID, rangemode="tozero",
                                  ticksuffix="%", range=[0, d["night_share_pct"].max() * 1.3]))
-    return base_layout(fig, height=340, top_margin=30)
+    return base_layout(fig, height=520, top_margin=30)
