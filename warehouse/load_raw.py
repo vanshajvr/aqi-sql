@@ -80,7 +80,10 @@ DATAGOV_PAGE = 500
 # data.gov.in stalls requests that identify as python-requests (60 s timeouts;
 # the same request with any other User-Agent answers in ~1.5 s), so name ours.
 USER_AGENT = "aqi-sql-warehouse-loader/1.0"
-DATAGOV_MIN_ROWS = 50             # Delhi alone has ~400; fewer means the feed is broken, so fail loudly
+DATAGOV_MIN_ROWS = 50             # one state: Delhi alone has ~400
+DATAGOV_FULL_ROWS = 3000          # all India: a full feed has ~4,000
+DATAGOV_REFILLS = 4               # an incomplete feed is asked again this many times,
+DATAGOV_REFILL_WAIT = 600         # this many seconds apart (the Google token lasts an hour)
 ATTEMPTS = 3
 RETRY_WAIT = 20
 
@@ -184,6 +187,29 @@ def fetch_datagov(key, state=None, get=requests.get, sleep=time.sleep):
             return records
 
 
+def fetch_full_datagov(key, state=None, fetch=fetch_datagov, sleep=time.sleep):
+    """(records, complete). The feed is sometimes only part-filled: on 17 December
+    2026 it held 156 rows, two states. So wait for it, and keep the fullest answer."""
+    need = DATAGOV_MIN_ROWS if state else DATAGOV_FULL_ROWS
+    best = []
+    for attempt in range(DATAGOV_REFILLS + 1):
+        if attempt:
+            print(f"  only {len(best)} rows, expected {need}+; asking again in "
+                  f"{DATAGOV_REFILL_WAIT // 60} minutes", flush=True)
+            sleep(DATAGOV_REFILL_WAIT)
+        try:
+            records = fetch(key, state)
+        except (requests.RequestException, ValueError) as exc:
+            if attempt == DATAGOV_REFILLS and not best:
+                raise
+            print(f"  feed not answering ({exc})", flush=True)
+            continue
+        best = max(best, records, key=len)
+        if len(best) >= need:
+            return best, True
+    return best, False
+
+
 # --- BigQuery -----------------------------------------------------------------
 
 def load_env(path=ROOT / ".env"):
@@ -264,11 +290,13 @@ def datagov(client, dataset, now, state=None):
     key = os.environ.get("DATAGOV_API_KEY")
     if not key:
         sys.exit("Set DATAGOV_API_KEY (environment or .env)")
-    records = fetch_datagov(key, state)
-    if len(records) < DATAGOV_MIN_ROWS:
-        raise SystemExit(f"data.gov.in returned only {len(records)} records")
+    records, complete = fetch_full_datagov(key, state)
+    if not records:
+        raise SystemExit("data.gov.in returned no records")
     columns, rows = datagov_rows(records, "api.data.gov.in", now)
     load(client, dataset, DATAGOV_TABLE, columns, rows, append=True)
+    if not complete:              # saved, because the feed keeps no history, but not a success
+        raise SystemExit(f"INCOMPLETE: data.gov.in gave only {len(records)} rows; saved what there was")
 
 
 def main():

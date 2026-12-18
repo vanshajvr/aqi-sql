@@ -114,3 +114,31 @@ def test_fetch_datagov_asks_for_all_india_unless_a_state_is_given():
     lr.fetch_datagov("key", get=get, sleep=lambda s: None)
     lr.fetch_datagov("key", state="Delhi", get=get, sleep=lambda s: None)
     assert seen == [None, "Delhi"]
+
+
+def test_an_incomplete_feed_is_asked_again_until_it_fills():
+    answers, waits = [[1] * 156, [1] * 3976], []
+    records, complete = lr.fetch_full_datagov("key", fetch=lambda k, s: answers.pop(0), sleep=waits.append)
+    assert (len(records), complete, waits) == (3976, True, [lr.DATAGOV_REFILL_WAIT])
+
+
+def test_a_feed_that_never_fills_returns_its_fullest_answer_as_incomplete():
+    sizes = iter([156, 900, 0, 300, 200])
+    records, complete = lr.fetch_full_datagov("key", fetch=lambda k, s: [1] * next(sizes), sleep=lambda s: None)
+    assert (len(records), complete) == (900, False)
+
+
+def test_one_state_needs_fewer_rows():
+    records, complete = lr.fetch_full_datagov("key", "Delhi", fetch=lambda k, s: [1] * 413, sleep=lambda s: None)
+    assert complete
+
+
+def test_an_incomplete_snapshot_is_saved_and_then_fails(monkeypatch):
+    import pytest
+    saved = []
+    monkeypatch.setenv("DATAGOV_API_KEY", "key")
+    monkeypatch.setattr(lr, "fetch_full_datagov", lambda key, state: ([RECORD], False))
+    monkeypatch.setattr(lr, "load", lambda c, d, t, columns, rows, append: saved.append(len(rows)))
+    with pytest.raises(SystemExit, match="INCOMPLETE"):
+        lr.datagov(None, "aqi_raw", NOW)
+    assert saved == [1]
