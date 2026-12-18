@@ -3,14 +3,22 @@
 // branch, rebuilt every 4 hours), so it never waits for our server and adds no
 // OpenAQ requests. Only Delhi is read live (live.js).
 //
-// The visitor's location is asked for only when they tap the button, and it
-// stays here: the distances are worked out in the browser.
+// The page asks for the visitor's location when it opens and starts with their
+// area. Without it (refused, unavailable, no answer, outside India) it shows
+// Delhi and says how to turn location on. The location stays here: the
+// distances are worked out in the browser.
 //
 // The first half is plain calculation, tested from tests/test_near_you.py.
 const NearYou = (function () {
   const STEPS = 8;            // 24 hours of 3-hour steps
   const MIN_STEPS = 6;        // 18 hours; CPCB's own minimum is 16 of 24 hours
   const NEAR_KM = 25;         // past this, a monitor says little about where you are
+
+  const LOW_LID_M = 550;      // the alert rule's line (api/tomorrow.py), tested on Delhi
+  const DEEP_LID_M = 1000;
+  const LIGHT_KMH = 12, STRONG_KMH = 29;     // Beaufort scale: a light breeze ends, a fresh one starts
+  const STEADY = 0.5;         // below this share of the speed, the directions mostly cancel out
+  const COMPASS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
 
   // Names as they appear on stations -> the town people would look for
   const TOWNS = { "New Delhi": "Delhi", "Pimpri-Chinchwad": "Pimpri Chinchwad", "Tirupathi": "Tirupati" };
@@ -67,20 +75,40 @@ const NearYou = (function () {
       lat: s.lat, lon: s.lon, pm25: dayMean(s.v, steps, MIN_STEPS) }));
   }
 
-  // The model's 24-hour average at a place: a blend of the grid points around it
-  function modelAt(data, lat, lon) {
-    const g = data.pm, x = (lon - data.origin[0]) / g.size, y = (lat - data.origin[1]) / g.size;
+  // A grid's value at a place, for each 3-hour step: a blend of the points around
+  // it. null where the grid has nothing there
+  function blendAt(data, grid, series, lat, lon) {
+    const x = (lon - data.origin[0]) / grid.size, y = (lat - data.origin[1]) / grid.size;
     const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
     const around = [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]
-      .filter(([a, b]) => i + a >= 0 && i + a < g.nx && j + b >= 0 && j + b < g.ny)
-      .map(([a, b, w]) => [g.cells.indexOf((j + b) * g.nx + i + a), w]).filter(([c, w]) => c >= 0 && w > 0);
-    if (!around.length) return null;
+      .filter(([a, b]) => i + a >= 0 && i + a < grid.nx && j + b >= 0 && j + b < grid.ny)
+      .map(([a, b, w]) => [grid.cells.indexOf((j + b) * grid.nx + i + a), w]).filter(([c, w]) => c >= 0 && w > 0);
     const total = around.reduce((t, [, w]) => t + w, 0);
     if (total < 0.5) return null;             // mostly outside the area the model covers
-    return dayMean(g.pm25.map((step) => {
-      const ok = around.every(([c]) => step[c] !== null && step[c] !== undefined);
-      return ok ? around.reduce((t, [c, w]) => t + w * step[c], 0) / total : null;
-    }), lastDay(data), STEPS);
+    return series.map((step) => (around.every(([c]) => step[c] !== null && step[c] !== undefined)
+      ? around.reduce((t, [c, w]) => t + w * step[c], 0) / total : null));
+  }
+
+  // The pollution model's 24-hour average at a place
+  function modelAt(data, lat, lon) {
+    const steps = blendAt(data, data.pm, data.pm.pm25, lat, lon);
+    return steps && dayMean(steps, lastDay(data), STEPS);
+  }
+
+  // The same 24 hours of weather: average mixing height (m), wind speed (km/h)
+  // and the direction it came from, null when it kept shifting.
+  // u and v point where the wind is going; people name where it comes from
+  function weatherAt(data, lat, lon) {
+    const g = data.wx, days = lastDay(data);
+    const [u, v, lids] = ["u", "v", "lid"].map((k) => blendAt(data, g, g[k], lat, lon));
+    if (!u || !v || !lids) return null;
+    const lid = dayMean(lids, days, STEPS), mu = dayMean(u, days, STEPS), mv = dayMean(v, days, STEPS);
+    if (lid === null || mu === null || mv === null) return null;
+    const speed = dayMean(u.map((x, k) => Math.hypot(x, v[k])), days, STEPS);
+    const steady = speed > 0 && Math.hypot(mu, mv) / speed >= STEADY;
+    const from = ((Math.atan2(-mu, -mv) * 180) / Math.PI + 360) % 360;
+    return { lid, speed, from: steady ? COMPASS[Math.round(from / 45) % 8] : null,
+      low: lid < LOW_LID_M, deep: lid >= DEEP_LID_M, light: speed < LIGHT_KMH, strong: speed >= STRONG_KMH };
   }
 
   // kind: "monitor" (one within NEAR_KM), "model" (none), or "outside" India.
@@ -91,10 +119,10 @@ const NearYou = (function () {
     const first = usable[0];
     const silent = all[0] && all[0].pm25 === null && all[0].km <= NEAR_KM ? all[0] : null;
     if (first && first.km <= NEAR_KM)
-      return { kind: "monitor", pm25: first.pm25, monitor: first, silent, others: usable.slice(1, 6).filter((m) => m.km <= 100) };
+      return { kind: "monitor", pm25: first.pm25, monitor: first, silent, weather: weatherAt(data, lat, lon), others: usable.slice(1, 6).filter((m) => m.km <= 100) };
     const pm25 = modelAt(data, lat, lon);
     if (pm25 === null) return { kind: "outside" };
-    return { kind: "model", pm25, silent, others: usable.slice(0, 5) };
+    return { kind: "model", pm25, silent, weather: weatherAt(data, lat, lon), others: usable.slice(0, 5) };
   }
 
   function cities(data) {
@@ -112,12 +140,13 @@ const NearYou = (function () {
     const c = cities(data).find((x) => x.name === name);
     if (!c) return null;
     const usable = c.monitors.filter((m) => m.pm25 !== null).sort((a, b) => b.pm25 - a.pm25);
-    if (usable.length)
-      return { kind: "city", name, pm25: median(usable.map((m) => m.pm25)), others: usable, total: c.monitors.length };
     const mid = (k) => c.monitors.reduce((t, m) => t + m[k], 0) / c.monitors.length;
-    const lat = mid("lat"), lon = mid("lon"), pm25 = modelAt(data, lat, lon);
+    const lat = mid("lat"), lon = mid("lon"), weather = weatherAt(data, lat, lon);
+    if (usable.length)
+      return { kind: "city", name, pm25: median(usable.map((m) => m.pm25)), others: usable, total: c.monitors.length, weather };
+    const pm25 = modelAt(data, lat, lon);
     if (pm25 === null) return { kind: "none", name };
-    return { kind: "model", name, pm25, silent: null, total: c.monitors.length, others: monitors(data).filter((m) => m.pm25 !== null)
+    return { kind: "model", name, pm25, silent: null, weather, total: c.monitors.length, others: monitors(data).filter((m) => m.pm25 !== null)
       .map((m) => ({ ...m, km: km(lat, lon, m.lat, m.lon) })).sort((a, b) => a.km - b.km).slice(0, 5) };
   }
 
@@ -132,7 +161,7 @@ const NearYou = (function () {
     return list.map((c) => [rank(c), c]).filter(([r]) => r < 2).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   }
 
-  return { NEAR_KM, label, site, townOf, km, lastDay, monitors, modelAt, near, cities, city, search };
+  return { NEAR_KM, label, site, townOf, km, lastDay, monitors, modelAt, weatherAt, near, cities, city, search };
 })();
 if (typeof module !== "undefined") module.exports = NearYou;
 
@@ -142,6 +171,7 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   const DATA_URL = "https://raw.githubusercontent.com/vanshajvr/aqi-sql/map-data/india_map.json";
   const REFRESH_MS = 30 * 60 * 1000;
   const OLD_HOURS = 14;                  // more than three missed updates
+  const ANSWER_MS = 6000;                // no answer to the location request yet: show Delhi meanwhile
   const POOR_FIX_M = 10000;              // a computer without GPS can be placed tens of km off
   const $ = (id) => document.getElementById(id);
   const input = $("place-input"), list = $("place-list"), msg = $("place-msg"), locate = $("place-locate");
@@ -175,6 +205,25 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     }).join("")}</div>`;
   }
 
+  // What the weather does to pollution, not what caused today's level
+  function weatherHtml(w) {
+    const head = w.low && w.light ? "Weather that tends to trap pollution"
+      : w.deep && !w.light ? "Weather that tends to clear pollution" : "Weather that could go either way";
+    const wind = w.light ? "Light wind: pollution isn't carried away quickly."
+      : w.strong ? "Strong wind: it thins pollution, but can raise dust or bring pollution from elsewhere."
+      : "Enough wind to move pollution along, though it can also bring some in.";
+    const lid = w.low ? "A low lid: pollution stays close to the ground."
+      : w.deep ? "A high lid: pollution has plenty of room to spread upwards." : "A middling lid: some room to spread upwards.";
+    const fact = (name, value, text) => `<div class="wx-fact"><div class="advice-label">${name}</div>
+      <div class="wx-value">${value}</div><p>${text}</p></div>`;
+    return `<h3>${head}</h3><p class="hint">Averages over the same 24 hours.</p>
+      <div class="wx-facts">
+        ${fact("Wind", `${Math.round(w.speed)} km/h <small>${w.from ? `from the ${w.from}` : "direction kept shifting"}</small>`, wind)}
+        ${fact("The lid (mixing height)", `${(Math.round(w.lid / 10) * 10).toLocaleString("en-IN")} m <small>above the ground</small>`, lid)}
+      </div>
+      <p class="hint live-caveat"><b>Note:</b> Weather traps or clears pollution; it isn't where most of it comes from, and this doesn't show why the air is as it is today. These are a weather model's values for an area about 100 km across, not a local weather station's, and rain isn't included. The "low lid" line (550 m) was tested only on Delhi.</p>`;
+  }
+
   function show(data, r, fixNote) {
     const steps = NearYou.lastDay(data), end = data.times[steps[steps.length - 1]];
     const old = (Date.now() - new Date(end)) / 3.6e6 > OLD_HOURS;
@@ -204,8 +253,12 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     }
     const t = readingTime(end);
     const draw = () => {
+      $("place-wait").hidden = true;
       $("delhi-view").hidden = true;
       $("place-view").hidden = false;
+      if (!r.name) located = true;
+      $("place-back-label").textContent = !r.name ? "See Delhi, live" : located ? "Back to your area" : "Back to Delhi";
+      $("place-back").onclick = r.name && located ? findMe : toDelhi;
       $("place-status").className = `map-status live-state live-state-${old ? "failed" : "live"}`;
       $("place-status").textContent = `Readings up to ${t.when} (${t.age}). ${old ? "Newer ones are late." : "Updated every 4 hours."}`;
       $("place-hero").innerHTML = heroHtml(eyebrow, r.pm25, band, `<p class="place-source">${source}</p>`);
@@ -213,6 +266,8 @@ if (typeof window !== "undefined") window.initNearYou = function () {
         // The model can read far too low, so it mustn't tell anyone masks aren't needed
         ? `<h3>No health advice for this estimate</h3><p class="place-source">Advice should rest on a measurement, and this model can read far too low. The monitors below are the closest real readings. If the air looks hazy or smells of smoke, trust that over the estimate.</p>`
         : healthHtml(band, `${basis} the 24 hours up to ${t.when}.`);
+      $("place-weather").hidden = !r.weather;
+      $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather) : "";
       const rows = r.kind === "city" && r.others.length === 1 ? [] : r.others;
       $("place-monitors").hidden = !rows.length;
       $("place-monitors").innerHTML = `<h3>${title}</h3><p class="hint">${hint}</p>${monitorRows(rows, r.kind === "city" ? "site" : "label")}`;
@@ -221,18 +276,27 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     smoothly(draw);
   }
 
-  function backToDelhi() {
+  function showDelhi() {
+    if (!$("delhi-view").hidden) return;
+    smoothly(() => { $("place-wait").hidden = true; $("place-view").hidden = true; $("delhi-view").hidden = false; });
+  }
+  function toDelhi() {                   // chosen, rather than fallen back to
     request++;
     locate.removeAttribute("aria-busy");
     input.value = "";
-    say(privacy);
-    if ($("place-view").hidden) return;
-    smoothly(() => { $("place-view").hidden = true; $("delhi-view").hidden = false; });
+    if (located) say(privacy);
+    else say("Showing Delhi. Turn on location for this site to get your own area's readings.", true);
+    showDelhi();
   }
-  $("place-back").addEventListener("click", () => { backToDelhi(); input.focus({ preventScroll: true }); });
+  // Something went wrong: say so, over whatever is on screen, or Delhi if nothing is
+  function trouble(text) {
+    if ($("place-view").hidden) { showDelhi(); text = `Showing Delhi. ${text}`; }
+    say(text, true);
+  }
 
   // ---------------------------------------------------------- location
 
+  let located = false;
   function position() {
     return new Promise((ok, no) => {
       if (!navigator.geolocation) no({ code: 2 });
@@ -240,30 +304,36 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     });
   }
 
-  locate.addEventListener("click", async () => {
+  async function findMe() {
     const mine = ++request;
+    const current = () => mine === request;
     locate.setAttribute("aria-busy", "true");
     say("Finding the monitor nearest to you…");
     const data = load();
     data.catch(() => {});
+    const waiting = setTimeout(() => {
+      if (current() && !$("place-wait").hidden) trouble("Allow location for this site to get your own area's readings.");
+    }, ANSWER_MS);
     try {
       const { coords } = await position();
       let d;
-      try { d = await data; } catch (e) { if (mine === request) say(loadFailed, true); return; }
-      if (mine !== request) return;
+      try { d = await data; } catch (e) { if (current()) trouble(loadFailed); return; }
+      if (!current()) return;
       const r = NearYou.near(d, coords.latitude, coords.longitude);
-      if (r.kind === "outside") return say("You seem to be outside India, and these readings cover only India. Look up a city instead.", true);
+      if (r.kind === "outside") return trouble("You seem to be outside India, and these readings cover only India.");
       input.value = "";
       show(d, r, coords.accuracy > POOR_FIX_M
         ? `Your device gave only a rough location (within about ${Math.round(coords.accuracy / 1000)} km), so the nearest monitor may be wrong. Looking up your city may be better.` : "");
     } catch (err) {
-      if (mine !== request) return;
-      say(err.code === 1 ? "Location is turned off for this site. Look up your city instead, or allow location in your browser's settings."
-        : "Your device couldn't find your location. Look up your city instead.", true);
+      if (!current()) return;
+      trouble(err.code === 1 ? "Turn on location for this site in your browser's settings to get your own area's readings, or look up your city."
+        : "Your device couldn't find your location. Turn on its location setting and try again, or look up your city.");
     } finally {
-      if (mine === request) locate.removeAttribute("aria-busy");
+      clearTimeout(waiting);
+      if (current()) locate.removeAttribute("aria-busy");
     }
-  });
+  }
+  locate.addEventListener("click", findMe);
 
   // ------------------------------------------------------------ search
 
@@ -284,7 +354,7 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   }
   async function open() {
     let data;
-    try { data = await load(); } catch (e) { return say(loadFailed, true); }
+    try { data = await load(); } catch (e) { return trouble(loadFailed); }
     if (document.activeElement !== input) return;
     options = NearYou.search(NearYou.cities(data), input.value);
     list.innerHTML = options.length ? options.map((c, i) => {
@@ -301,12 +371,12 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     const mine = ++request;
     locate.removeAttribute("aria-busy");
     input.blur();                                       // puts a phone's keyboard away
-    if (c.name === "Delhi") return backToDelhi();       // Delhi has the live board
+    if (c.name === "Delhi") return toDelhi();       // Delhi has the live board
     let data;
-    try { data = await load(); } catch (e) { return say(loadFailed, true); }
+    try { data = await load(); } catch (e) { return trouble(loadFailed); }
     if (mine !== request) return;
     const r = NearYou.city(data, c.name);
-    if (!r || r.kind === "none") return say(`${c.name}'s monitors have too few readings right now.`, true);
+    if (!r || r.kind === "none") return trouble(`${c.name}'s monitors have too few readings right now.`);
     input.value = c.name;
     show(data, r);
   }
@@ -328,4 +398,6 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     const li = e.target.closest("li[data-i]");
     if (li) choose(options[+li.dataset.i]);
   });
+
+  findMe();
 };

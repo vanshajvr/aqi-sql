@@ -1,6 +1,6 @@
 <div class="wide page-head">
   <h2 class="title">Latest readings</h2>
-  <p class="lead">The air over the last 24 hours, from government monitoring stations. Delhi is shown first; look up another city, or find the monitor nearest to you.</p>
+  <p class="lead">The air where you are over the last 24 hours, from the nearest government monitor. Or look up any city.</p>
   <div class="place-bar">
     <button type="button" class="btn primary" id="place-locate"><svg class="ic"><use href="#i-locate"/></svg> Use my location</button>
     <div class="place-search">
@@ -12,20 +12,28 @@
   </div>
   <p class="place-msg" id="place-msg" role="status">Your location is used only in your browser. It isn't sent to this site or saved.</p>
 </div>
-<!-- Another place in India (near_you.js), in place of Delhi's board -->
+<!-- While the browser asks for, or finds, the visitor's location -->
+<div class="wide" id="place-wait" aria-hidden="true">
+  <div class="card sk-hero"><div><span class="sk" style="width:170px;height:12px"></span><span class="sk" style="width:150px;height:62px"></span></div>
+    <div><span class="sk" style="width:80%;height:14px"></span><span class="sk" style="width:100%;height:8px"></span><span class="sk" style="width:60%;height:14px"></span></div></div>
+</div>
+
+<!-- The visitor's area, or a city they looked up (near_you.js) -->
 <div class="wide" id="place-view" hidden>
   <div class="place-top">
     <p class="map-status live-state live-state-live" id="place-status"></p>
-    <button type="button" class="place-back" id="place-back"><svg class="ic s"><use href="#i-left"/></svg> Back to Delhi</button>
+    <button type="button" class="place-back" id="place-back"><svg class="ic s"><use href="#i-left"/></svg> <span id="place-back-label">Back to Delhi</span></button>
   </div>
   <div class="live-top">
     <div class="card live-hero" id="place-hero"></div>
     <div class="card live-health" id="place-health"></div>
+    <div class="card" id="place-weather"></div>
     <div class="card" id="place-monitors"></div>
   </div>
 </div>
 
-<div class="wide" id="delhi-view">
+<!-- Delhi's live board: shown when there's no location, or when chosen -->
+<div class="wide" id="delhi-view" hidden>
   <p class="map-status live-state live-state-loading" id="live-status" role="status">Loading the latest readings…</p>
 
   <!-- Same shapes as the cards below, so nothing jumps when they arrive -->

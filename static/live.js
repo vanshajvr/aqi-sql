@@ -648,7 +648,10 @@ function adoptBoard(data) {
 // Cross-fades a change where the browser can; elsewhere it just happens
 function smoothly(change) {
   const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (document.startViewTransition && !still && !document.hidden) document.startViewTransition(change);
+  if (document.startViewTransition && !still && !document.hidden) {
+    // A newer change cuts the fade short, which isn't an error: the change itself still happens
+    document.startViewTransition(change).ready.catch(() => {});
+  }
   else change();
 }
 
