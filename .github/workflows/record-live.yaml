@@ -11,6 +11,8 @@ name: Record live data
 # has one rate limit. The record is pushed first, so a map failure can't lose it.
 # The map step also saves each monitor's readings against the model's to
 # live-data (data/live/model_vs_monitors/), as the map branch keeps no history.
+# The map branch also carries readings.json: the Latest readings page shows it
+# while the server on Render's free plan wakes up.
 
 on:
   schedule:
@@ -54,7 +56,7 @@ jobs:
       - name: Record
         env:
           OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
-        run: python3 record_live.py --out store/data/live
+        run: python3 record_live.py --out store/data/live --readings map/readings.json
 
       - name: Commit and push
         working-directory: store
@@ -99,6 +101,9 @@ jobs:
           mkdir -p map
           if git fetch --depth 1 origin map-data; then    # reuse the model grids while fresh
             git show FETCH_HEAD:model.json > map/model.json || rm -f map/model.json
+            if [ ! -s map/readings.json ]; then           # recording failed: keep the last saved readings
+              git show FETCH_HEAD:readings.json > map/readings.json || rm -f map/readings.json
+            fi
           fi
           python3 build_map_data.py --out map --log store/data/live
 
@@ -109,7 +114,7 @@ jobs:
           git init -q -b map-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add india_map.json model.json
+          git add *.json
           git commit -q -m "India map data, $(TZ=Asia/Kolkata date +"%F %H:%M") IST"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" map-data
         env:

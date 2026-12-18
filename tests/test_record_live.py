@@ -175,3 +175,26 @@ def test_a_failing_sensor_is_skipped_but_a_bad_key_or_total_outage_stops_the_run
     bad["/sensors/11/hours"] = http_error(401)
     with pytest.raises(requests.HTTPError):
         record_live.fetch_hours(SENSORS, "k", EVENING)
+
+
+def test_saved_readings_hold_the_pages_three_answers():
+    from api.tomorrow import evaluate
+    from record_live import saved_readings
+    now = datetime(2026, 12, 17, 20, 0, tzinfo=timezone.utc)         # already 18 December in Delhi
+    hours = [f"2026-12-19T{h:02d}:00" for h in range(24)]
+    forecast = {"hourly": {"time": hours, "boundary_layer_height": [300] * 24, "precipitation": [0] * 24},
+                "daily": {"time": ["2026-12-19"], "precipitation_sum": [0], "wind_direction_10m_dominant": [90],
+                          "wind_speed_10m_max": [5]}}
+    day = {"pm25_24h_mean": 180, "end": "2026-12-18T01:00:00+05:30"}
+    saved = saved_readings({"stations": []}, day, forecast, now)
+    assert saved["day"] is day and saved["latest"] == {"stations": []}
+    assert saved["tomorrow"]["date"] == "2026-12-19" and saved["tomorrow"]["alert"]
+    assert saved_readings({}, day, None, now)["tomorrow"] is None     # no forecast: no alert card
+
+
+def test_load_stations_matches_the_api_shape():
+    from record_live import load_stations
+    stations = load_stations()
+    assert len(stations) >= 37
+    assert set(stations["DL001"]) == {"station_id", "station_name", "latitude", "longitude"}
+    assert isinstance(stations["DL001"]["latitude"], float)

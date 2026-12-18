@@ -67,7 +67,7 @@ const ADVICE_LABELS = { exercise: "Outdoor exercise", windows: "Windows", mask: 
 
 let liveDataPromise = null;
 let liveMap = null;
-const LIVE_FETCH_TIMEOUT_MS = 60000;   // Render cold start + the OpenAQ round trip
+const LIVE_FETCH_TIMEOUT_MS = 150000;  // Render waking up (~1 min) + OpenAQ on a cold cache
 
 class LiveDataError extends Error {
   constructor(kind, message, status) {
@@ -611,92 +611,192 @@ function setupMoreToggle(data) {
   });
 }
 
-async function loadLiveBoard() {
-  const status = document.getElementById("live-status");
-  if (status) { status.hidden = false; status.className = "map-status"; status.textContent = "Loading the latest readings…"; }
-  let data;
-  try {
-    data = await fetchLiveOnce();
-  } catch (err) {
-    if (status) renderLiveError(status, err, loadLiveBoard);
-    return;
-  }
-  if (status) status.hidden = true;
+// Saved readings: the recorder's last run (record_live.py, every 4 hours), shown
+// while the server fetches. Render's free plan sleeps after 15 idle minutes, so
+// the memory cache is often cold and a fresh OpenAQ fetch can take two minutes.
+//
+// The page changes at most once: placeholders, then either the live readings (a
+// warm server answers within SAVED_WAIT_MS or so) or the saved ones, swapped for
+// the live ones when all of them are in.
+const SAVED_URL = "https://raw.githubusercontent.com/vanshajvr/aqi-sql/map-data/readings.json";
+const SAVED_WAIT_MS = 1200;
+const SAVED_MAX_AGE_HOURS = 24;
+const TOMORROW_WAIT_MS = 5000;         // saved readings on screen: hold the swap for the alert card
+const TOMORROW_FIRST_WAIT_MS = 1500;   // only placeholders on screen: don't hold it long
+
+let liveBoard = null;                  // the data on screen
+let liveSaved = null;                  // set while that data is the saved copy
+let liveReady = false;                 // the live readings are in: too late for the saved ones
+
+// Keeps the station objects the map already holds, updating them in place
+function adoptBoard(data) {
+  if (!liveBoard) { liveBoard = data; return liveBoard; }
+  const fresh = Object.fromEntries(data.stations.map((s) => [s.station_id, s]));
+  liveBoard.stations.forEach((s) => Object.assign(s, fresh[s.station_id]));
+  liveBoard.city = data.city;
+  return liveBoard;
+}
+
+// Cross-fades a change where the browser can; elsewhere it just happens
+function smoothly(change) {
+  const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !still && !document.hidden) document.startViewTransition(change);
+  else change();
+}
+
+// One line above the board, always there so nothing below it moves.
+// state: loading | saved | failed | live
+function setStatus(state, text, retry) {
+  const el = document.getElementById("live-status");
+  if (!el) return;
+  el.hidden = false;
+  el.className = `map-status live-state live-state-${state}`;
+  el.textContent = text;
+  if (!retry) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "live-retry-btn";
+  btn.textContent = "Try again";
+  btn.addEventListener("click", loadLiveBoard);
+  el.append(btn);
+}
+
+function upTo(iso) {
+  const t = readingTime(iso);
+  return `up to ${t.when} (${t.age})`;
+}
+
+// day: undefined while loading, null if it failed. tomorrow: null leaves the card as it is
+function renderBoard(data, day, tomorrow) {
+  document.getElementById("live-skeleton").hidden = true;
   document.getElementById("live-board").hidden = false;
   liveNames = Object.fromEntries(data.stations.map((s) => [s.station_id, s.station_name]));
   if (data.city) {
-    renderHero(data.city, null, false);
-    renderHealth(data.city, null, false);
-    renderDayDetail(data.city, undefined);
-    renderPollutants(data.city);
-    renderRankings(data, null);
-  }
-  document.getElementById("live-detail").innerHTML = stationPanelHtml(null);
-  setupMoreToggle(data);
-  loadNews();
-
-  // Second step: the 24-hour picture (slower; OpenAQ's rate limit)
-  try {
-    const day = await fetchDayOnce();
-    if (!day || !data.city) throw new Error("no 24-hour data");
-    window._liveDay = day;
-    renderHero(data.city, day, false);
-    renderHealth(data.city, day, false);
+    const failed = day === null;
+    renderHero(data.city, day || null, failed);
+    renderHealth(data.city, day || null, failed);
     renderDayDetail(data.city, day);
-    renderStreaks(day);
-    renderRankings(data, day);
-    if (window.applyLiveDay) window.applyLiveDay(day);
-    loadTomorrow();                       // instant now: the 24-hour data is cached
-  } catch (err) {
-    if (!data.city) return;
-    renderHero(data.city, null, true);
-    renderHealth(data.city, null, true);
-    renderDayDetail(data.city, null);
+    renderPollutants(data.city);
+    renderRankings(data, day || null);
+    if (day) {
+      window._liveDay = day;
+      renderStreaks(day);
+      if (window.applyLiveDay) window.applyLiveDay(day);
+    }
   }
+  renderTomorrow(tomorrow);
+  const detail = document.getElementById("live-detail");
+  if (!detail.innerHTML.trim()) detail.innerHTML = stationPanelHtml(null);
+  setupMoreToggle(data);
 }
 
-// "Bad air tomorrow?": the analysis's alert rule on today's data and the forecast
-async function loadTomorrow() {
-  const el = document.getElementById("live-tomorrow");
-  if (!el) return;
+async function showSaved() {
   try {
-    let resp = await fetch(`${LIVE_API_BASE}/api/tomorrow`);
-    if (!resp.ok) {
-      // The server's forecast request can be refused (shared hosting IPs), so
-      // fetch the forecast here and let the server apply the rule to it
-      const q = new URLSearchParams({ latitude: 28.61, longitude: 77.21, timezone: "Asia/Kolkata", forecast_days: 3,
-        hourly: "boundary_layer_height,precipitation",
-        daily: "precipitation_sum,wind_direction_10m_dominant,wind_speed_10m_max" });
-      const fc = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`);
-      if (!fc.ok) return;
-      resp = await fetch(`${LIVE_API_BASE}/api/tomorrow`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(await fc.json()) });
-      if (!resp.ok) return;
+    const resp = await fetch(SAVED_URL, { cache: "no-cache" });
+    if (!resp.ok) return;
+    const saved = await resp.json();
+    const age = (Date.now() - new Date(saved.day.end)) / 3.6e6;
+    if (liveBoard || liveReady || !saved.latest.city || !(age < SAVED_MAX_AGE_HOURS)) return;
+    liveSaved = saved;
+    smoothly(() => {
+      setStatus("saved", `Saved readings, ${upTo(saved.day.end)}. Fetching the latest…`);
+      renderBoard(adoptBoard(saved.latest), saved.day, saved.tomorrow);
+    });
+  } catch (e) { /* no saved copy: wait for the server */ }
+}
+
+async function loadLiveBoard() {
+  let savedDone = null;
+  if (liveSaved) setStatus("saved", `Saved readings, ${upTo(liveSaved.day.end)}. Fetching the latest…`);
+  else {
+    setStatus("loading", "Loading the latest readings…");
+    if (!liveBoard) {
+      document.getElementById("live-skeleton").hidden = false;
+      savedDone = new Promise((r) => setTimeout(r, SAVED_WAIT_MS)).then(() => liveReady ? null : showSaved());
     }
-    const r = await resp.json();
-    const day = new Date(`${r.date}T12:00:00+05:30`).toLocaleDateString("en-IN",
-      { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-    const checks = r.checks.map((c) => `<li class="${c.met ? "met" : "unmet"}">
-        <span class="tick" aria-hidden="true">${c.met ? "✓" : "✗"}</span>
-        <span>${c.label}: <b>${c.value} ${c.unit}</b> <small>(${c.test})</small></span></li>`).join("");
-    el.classList.toggle("alert-on", r.alert);
-    el.innerHTML = `
-      <div class="tomorrow-head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${r.alert
-          ? '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
-          : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'}</svg>
-        <div><div class="live-eyebrow">Tomorrow · ${day}</div><h3>${r.headline}</h3></div>
-      </div>
-      <p class="tomorrow-reason">${r.reason}</p>
-      <ul class="tomorrow-checks">${checks}</ul>
-      ${r.smoke_context ? `<p class="tomorrow-smoke">Wind from the north-west in burning season: crop smoke from Punjab is likely to add to it.</p>` : ""}
-      <details class="method"><summary>How this works</summary>
-        This is the alert rule chosen in the analysis (rule E): it fires when today is Poor or worse and tomorrow's forecast has a low mixing height and no rain. ${r.track_record}
-        Those tests used the actual next-day weather; this uses a forecast (Open-Meteo), so expect more misses. "Today's city average" is the mean of the stations, as in the tests (the headline above is their median). The smoke note is context only, not part of the rule.
-        <a class="goto-tab" href="/findings#warning">See the analysis &rarr;</a>
-      </details>`;
-    el.hidden = false;
-  } catch (e) { /* optional: stay hidden */ }
+  }
+  loadNews();
+  const failed = () => setStatus("failed", `Saved readings, ${upTo(liveSaved.day.end)}. The live ones aren't available right now. `, true);
+
+  let data;
+  const dayLoading = fetchDayOnce().catch(() => null);      // slower: OpenAQ's rate limit
+  try {
+    data = await fetchLiveOnce();
+  } catch (err) {
+    await savedDone;
+    if (liveSaved) return failed();
+    document.getElementById("live-skeleton").hidden = true;
+    return renderLiveError(document.getElementById("live-status"), err, loadLiveBoard);
+  }
+  // No saved copy to show: give the latest hour now, and the 24 hours when they come
+  const early = Promise.race([dayLoading.then(() => null), Promise.resolve(savedDone).then(() => {
+    if (!liveBoard && !liveReady) smoothly(() => renderBoard(adoptBoard(data), undefined, null));
+  })]);
+  const day = await dayLoading;
+  liveReady = Boolean(day);
+  await early;
+  if (!day && liveSaved) return failed();
+  const tomorrow = day
+    ? await Promise.race([fetchTomorrow(), new Promise((r) => setTimeout(r, liveSaved ? TOMORROW_WAIT_MS : TOMORROW_FIRST_WAIT_MS, "late"))]) : null;
+  liveSaved = null;
+  smoothly(() => {
+    setStatus("live", day ? `Latest readings, ${upTo(day.end)}` : "Latest hour only: the 24-hour average isn't available right now.");
+    renderBoard(adoptBoard(data), data.city ? day : null, tomorrow === "late" ? null : tomorrow);
+  });
+  if (tomorrow === "late") fetchTomorrow().then((r) => r && smoothly(() => renderTomorrow(r)));
+}
+
+// "Bad air tomorrow?": the analysis's alert rule on today's data and the forecast.
+// null if there's no answer (the card is optional).
+let tomorrowPromise = null;
+function fetchTomorrow() {
+  if (!tomorrowPromise) tomorrowPromise = askTomorrow().catch(() => null);
+  return tomorrowPromise;
+}
+
+async function askTomorrow() {
+  let resp = await fetch(`${LIVE_API_BASE}/api/tomorrow`);
+  if (!resp.ok) {
+    // The server's forecast request can be refused (shared hosting IPs), so
+    // fetch the forecast here and let the server apply the rule to it
+    const q = new URLSearchParams({ latitude: 28.61, longitude: 77.21, timezone: "Asia/Kolkata", forecast_days: 3,
+      hourly: "boundary_layer_height,precipitation",
+      daily: "precipitation_sum,wind_direction_10m_dominant,wind_speed_10m_max" });
+    const fc = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`);
+    if (!fc.ok) return null;
+    resp = await fetch(`${LIVE_API_BASE}/api/tomorrow`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(await fc.json()) });
+    if (!resp.ok) return null;
+  }
+  return resp.json();
+}
+
+function renderTomorrow(r) {
+  const el = document.getElementById("live-tomorrow");
+  const next = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  if (!el || !r || r.date !== next) return;          // a saved or offline answer can be for a day now past
+  const day = new Date(`${r.date}T12:00:00+05:30`).toLocaleDateString("en-IN",
+    { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  const checks = r.checks.map((c) => `<li class="${c.met ? "met" : "unmet"}">
+      <span class="tick" aria-hidden="true">${c.met ? "✓" : "✗"}</span>
+      <span>${c.label}: <b>${c.value} ${c.unit}</b> <small>(${c.test})</small></span></li>`).join("");
+  el.classList.toggle("alert-on", r.alert);
+  el.innerHTML = `
+    <div class="tomorrow-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${r.alert
+        ? '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+        : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'}</svg>
+      <div><div class="live-eyebrow">Tomorrow · ${day}</div><h3>${r.headline}</h3></div>
+    </div>
+    <p class="tomorrow-reason">${r.reason}</p>
+    <ul class="tomorrow-checks">${checks}</ul>
+    ${r.smoke_context ? `<p class="tomorrow-smoke">Wind from the north-west in burning season: crop smoke from Punjab is likely to add to it.</p>` : ""}
+    <details class="method"><summary>How this works</summary>
+      This is the alert rule chosen in the analysis (rule E): it fires when today is Poor or worse and tomorrow's forecast has a low mixing height and no rain. ${r.track_record}
+      Those tests used the actual next-day weather; this uses a forecast (Open-Meteo), so expect more misses. "Today's city average" is the mean of the stations, as in the tests (the headline above is their median). The smoke note is context only, not part of the rule.
+      <a class="goto-tab" href="/findings#warning">See the analysis &rarr;</a>
+    </details>`;
+  el.hidden = false;
 }
 
 async function loadNews() {

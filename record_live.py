@@ -47,8 +47,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from api.latest import _get, load_sensor_map, summarise_day
-from api.tomorrow import daily_weather, evaluate, fetch_forecast
+from api.latest import _get, fetch_latest, load_sensor_map, summarise_day
+from api.tomorrow import daily_weather, evaluate, fetch_forecast, tomorrow_alert
 
 ROOT = Path(__file__).parent
 IST = ZoneInfo("Asia/Kolkata")
@@ -236,7 +236,23 @@ def call_rank(row):
     return (row["alert"] != "", lead > 0, -abs(lead))
 
 
+def saved_readings(latest, day, forecast, now):
+    """What the page shows until the server answers: the same three API answers."""
+    today = now.astimezone(IST).date()
+    alert = tomorrow_alert(day["pm25_24h_mean"], today=today, forecast_json=forecast) if forecast else None
+    return {"saved_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "latest": latest, "day": day, "tomorrow": alert}
+
+
 # ---------- files ----------
+
+def load_stations():
+    """station_id -> name and coordinates, as the API reads them from the database."""
+    with open(ROOT / "data" / "seed" / "station_coords.csv", newline="") as f:
+        return {r["station_id"]: {"station_id": r["station_id"], "station_name": r["station_name"],
+                                  "latitude": float(r["latitude"]) if r["latitude"] else None,
+                                  "longitude": float(r["longitude"]) if r["longitude"] else None}
+                for r in csv.DictReader(f)}
+
 
 def read_month(path):
     if not path.exists():
@@ -338,6 +354,7 @@ def fetch_hours(sensor_map, key, now):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "live")
+    parser.add_argument("--readings", type=Path, help="also write the Latest readings page's saved copy here")
     args = parser.parse_args()
     load_env()
     key = os.environ.get("OPENAQ_API_KEY")
@@ -368,6 +385,13 @@ def main():
     row = alert_row(run_date, now, day, forecast)
     save_alert(args.out, row)
     (args.out / "README.md").write_text(README)
+    if args.readings and day:
+        try:
+            latest = with_retries(lambda: fetch_latest(load_stations(), key=key))
+            args.readings.parent.mkdir(parents=True, exist_ok=True)
+            args.readings.write_text(json.dumps(saved_readings(latest, day, forecast, now), separators=(",", ":")))
+        except Exception as err:                   # the page waits for the server instead
+            print(f"::warning::saved readings failed: {type(err).__name__}")
     print(f"  alert for {row['for_date']}: alert={row['alert']}, PM2.5 {row['pm25_24h_mean'] or '-'} "
           f"(readings to {row['readings_end'] or '-'}, {row['readings_lag_hours'] or '-'} h old) {row['note']}")
 

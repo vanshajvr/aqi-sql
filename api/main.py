@@ -132,7 +132,7 @@ def _page(name):
         if not path.exists():
             raise HTTPException(status_code=500,
                                 detail=f"{path} not found: run build_dashboard.py before deploying.")
-        return FileResponse(path, media_type="text/html")
+        return FileResponse(path, media_type="text/html", headers={"X-Page": name})   # read by sw.js
     return serve
 
 

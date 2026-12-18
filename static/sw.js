@@ -3,11 +3,14 @@
 //
 // Strategy, chosen so a new deploy is never hidden behind a stale cache:
 //   the page, our own CSS/JS and /api/* : network first, cache as fallback
-//     (offline, the board shows the last readings it saw, with their times)
+//     (offline, the board shows the last readings it saw, with their times).
+//     Pages and CSS/JS also fall back after PAGE_WAIT_MS, so a returning visitor
+//     sees the site at once while Render's free server wakes up
 //   third-party libraries and fonts     : cache first (versioned URLs)
 //   map tiles                           : not cached (too many, change often)
-const CACHE = "delhi-air-v2";
-const SHELL = ["/", "/static/style.css", "/static/site.css", "/static/site.js", "/static/theme.js", "/static/live.js", "/static/gl_base.js",
+const CACHE = "delhi-air-v3";
+const PAGE_WAIT_MS = 2000;            // an awake server answers in under a second
+const SHELL = ["/", "/now", "/static/map.js", "/static/pwa.js", "/static/style.css", "/static/site.css", "/static/site.js", "/static/theme.js", "/static/live.js", "/static/gl_base.js",
                "/static/icons/icon-192.png", "/manifest.webmanifest"];
 const CDN = ["cdn.plot.ly", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
@@ -23,14 +26,31 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function networkFirst(request) {
+// Our pages carry X-Page (api/main.py). Render's own "waking up" screen doesn't,
+// so it's never cached, and never shown to someone who has the page saved. Nor may
+// it stand in for a script or stylesheet, which are never HTML.
+const ours = (request, response) => response.ok && (request.mode === "navigate"
+  ? response.headers.has("X-Page") : !(response.headers.get("Content-Type") || "").includes("text/html"));
+let slowUntil = 0;      // after one timeout, that page's other files don't each wait too
+
+async function networkFirst(event, waitMs) {
+  const { request } = event;
   const cache = await caches.open(CACHE);
-  try {
-    const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+  const saved = () => cache.match(request, { ignoreSearch: request.mode === "navigate" });
+  const network = fetch(request).then((response) => {
+    if (ours(request, response)) event.waitUntil(cache.put(request, response.clone()));
     return response;
+  });
+  event.waitUntil(network.catch(() => {}));            // let a slow answer still refresh the cache
+  try {
+    const response = await (waitMs
+      ? Promise.race([network, new Promise((r) => setTimeout(r, Date.now() < slowUntil ? 50 : waitMs, null))]) : network);
+    if (!response) slowUntil = Date.now() + 10000;
+    // The API's errors are passed on: an old answer in their place would look current
+    if (response && (!waitMs || ours(request, response))) return response;
+    return (await saved()) || (await network);
   } catch (err) {
-    const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
+    const cached = await saved();
     if (cached) return cached;
     if (request.mode === "navigate") return cache.match("/");
     throw err;
@@ -52,7 +72,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/download/")) return;   // large file: straight to the network, never cached
   if (url.origin === self.location.origin) {
-    event.respondWith(networkFirst(request));
+    event.respondWith(networkFirst(event, url.pathname.startsWith("/api/") ? 0 : PAGE_WAIT_MS));
   } else if (CDN.includes(url.hostname)) {
     event.respondWith(cacheFirst(request));
   }
