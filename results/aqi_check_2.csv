@@ -1,0 +1,28 @@
+station,city,cpcb_aqi,our_aqi,cpcb_category,our_category,cpcb_worst,our_worst,our_aqi_24h_gases,cpcb_pm25,our_pm25,cpcb_pm10,our_pm10,cpcb_no2,our_no2,cpcb_so2,our_so2,cpcb_co,our_co,cpcb_o3,our_o3,cpcb_nh3,our_nh3,gap_pct
+"Khrew, Pampore - JKPCC",Pampore,43,43,Good,Good,pm10,pm10,43,29.0,29,43.0,43,10.0,10,3.0,3.0,,,,,,,0.0
+"GM Office, Brajrajnagar - OSPCB",Brajrajnagar,108,106,Moderate,Moderate,co,co,106,65.0,64,,89,9.0,9,18.0,18.0,108.0,106.0,44.0,44.0,8.0,,-1.9
+"Talcher Coalfields,Talcher - OSPCB",Talcher,243,272,Poor,Poor,pm25,pm25,272,243.0,272,160.0,159,51.0,51,36.0,36.0,34.0,35.0,21.0,21.0,5.0,,11.9
+"Sector-2, Rourkela - OSPCB",Rourkela,80,79,Satisfactory,Satisfactory,pm10,pm10,79,40.0,39,80.0,79,16.0,16,,,10.0,12.0,,,,,-1.2
+"Govt. Higher Secondary School, Milupara - CECB",Milupara,75,65,Satisfactory,Satisfactory,o3,pm10,65,63.0,62,64.0,65,38.0,39,19.0,19.0,14.0,22.0,75.0,62.0,2.0,,-13.3
+"Hakimapada, Angul - OSPCB",Angul,149,228,Moderate,Poor,pm10,pm25,228,,228,149.0,151,71.0,72,66.0,77.0,85.0,79.0,,25.0,11.0,,53.0
+"Lingaraj Nagar, Hubballi - KSPCB",Hubballi,68,68,Satisfactory,Satisfactory,pm10,pm10,68,47.0,47,68.0,68,9.0,9,3.0,3.0,32.0,32.0,23.0,24.0,2.0,,0.0
+"Sadar Bazar, Jaisalmer - RSPCB",Jaisalmer,158,172,Moderate,Moderate,pm10,pm10,172,120.0,128,158.0,172,70.0,72,7.0,7.0,81.0,48.0,29.0,61.0,18.0,,8.9
+"OP Jindal School, Kunjemura - CECB",Kunjemura,86,89,Satisfactory,Satisfactory,pm10,pm10,89,62.0,61,86.0,89,34.0,34,21.0,24.0,17.0,27.0,22.0,19.0,2.0,,3.5
+"Kalabhavan, Dharwad - KSPCB",Dharwad,105,104,Moderate,Moderate,pm10,pm10,104,72.0,70,105.0,104,20.0,20,,,67.0,66.0,33.0,29.0,6.0,,-1.0
+"OP Jindal Industrial Park, Tumidih - CECB",Tumidih,99,105,Satisfactory,Moderate,pm10,pm10,105,76.0,73,99.0,105,61.0,61,6.0,6.0,25.0,28.0,5.0,5.0,2.0,,6.1
+"Patia, Bhubaneswar - OSPCB",Bhubaneswar,74,73,Satisfactory,Satisfactory,o3,pm10,73,48.0,48,73.0,73,34.0,34,13.0,13.0,34.0,28.0,74.0,42.0,4.0,,-1.4
+"KHB Colony, Karwar - KSPCB",Karwar,105,106,Moderate,Moderate,pm10,pm10,106,104.0,95,105.0,106,12.0,11,,,,,,,2.0,,1.0
+"Fertilizer Township, Rourkela - OSPCB",Rourkela,76,76,Satisfactory,Satisfactory,pm10,pm10,76,74.0,74,76.0,76,11.0,11,11.0,12.0,73.0,51.0,,,,,0.0
+"GVM Corporation, Visakhapatnam - APPCB",Visakhapatnam,189,195,Moderate,Moderate,pm25,pm25,195,189.0,195,158.0,157,116.0,121,16.0,17.0,74.0,43.0,40.0,35.0,4.0,,3.2
+"Lingraj Mandir, Bhubaneswar - OSPCB",Bhubaneswar,81,80,Satisfactory,Satisfactory,pm25,pm25,80,81.0,80,73.0,74,29.0,29,8.0,9.0,11.0,10.0,40.0,30.0,5.0,,-1.2
+"Raghunathpali, Rourkela - OSPCB",Rourkela,184,183,Moderate,Moderate,pm25,pm25,183,184.0,183,112.0,113,9.0,9,8.0,7.0,55.0,47.0,8.0,8.0,1.0,,-0.5
+"Cantonment Area, Delhi - DPCC",Delhi,210,203,Poor,Poor,pm25,pm25,203,210.0,203,157.0,156,36.0,35,4.0,4.0,57.0,51.0,4.0,4.0,5.0,,-3.3
+"IGNOU_Maidan Garhi, Delhi - DPCC",Delhi,200,200,Moderate,Moderate,pm25,pm25,200,200.0,200,159.0,159,40.0,40,6.0,6.0,59.0,48.0,33.0,43.0,5.0,,0.0
+"R K Puram, Delhi - DPCC",Delhi,277,313,Poor,Very Poor,pm25,pm25,313,277.0,313,193.0,189,78.0,79,6.0,6.0,97.0,97.0,20.0,18.0,8.0,,13.0
+"Jahangirpuri, Delhi - DPCC",Delhi,289,326,Poor,Very Poor,pm25,pm25,326,289.0,326,207.0,200,72.0,73,12.0,13.0,95.0,115.0,13.0,16.0,9.0,,12.8
+"NSIT Dwarka, Delhi - CPCB",Delhi,187,246,Moderate,Poor,pm25,pm25,246,187.0,246,172.0,167,65.0,64,13.0,13.0,39.0,42.0,15.0,14.0,22.0,,31.6
+"Mandir Marg, Delhi - DPCC",Delhi,259,306,Poor,Very Poor,pm25,pm25,306,259.0,306,159.0,158,48.0,48,,,125.0,119.0,26.0,30.0,11.0,,18.1
+"Sonia Vihar, Delhi - DPCC",Delhi,260,307,Poor,Very Poor,pm25,pm25,307,260.0,307,162.0,160,47.0,47,17.0,17.0,60.0,56.0,30.0,35.0,10.0,,18.1
+"Anand Vihar, Delhi - DPCC",Delhi,182,213,Moderate,Poor,pm25,pm25,213,182.0,213,180.0,172,29.0,30,29.0,31.0,101.0,88.0,16.0,21.0,3.0,,17.0
+"Narela, Delhi - DPCC",Delhi,248,293,Poor,Poor,pm25,pm25,293,248.0,293,159.0,159,43.0,43,14.0,14.0,39.0,39.0,14.0,15.0,7.0,,18.1
+"IIT Delhi, Delhi - IITM",Delhi,229,242,Poor,Poor,pm25,pm25,242,229.0,242,157.0,156,56.0,56,,,52.0,,17.0,15.0,,,5.7

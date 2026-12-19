@@ -38,3 +38,24 @@ stations: PM2.5 stays the main number.
 One day each. The northern plain is represented only by Delhi. The Delhi and
 outside results are also reported separately, because a pooled figure could hide
 a weak half.
+
+## Result, 19 December 2026: FAIL
+
+19 of 27 stations were in CPCB's category (25 needed); the median gap was 3.5%
+(`results/aqi_check_2.csv`). Outside Delhi it was 15 of 17 and 1.4%; in Delhi 4
+of 10 and 15.0%. **PM2.5 stays the main number on Latest readings.** As
+promised, there is no third try.
+
+**Timing.** The rules were written at about 23:12 IST on 18 December. The
+snapshot was saved at about 23:40 and the rules committed at 23:48, so the commit
+doesn't prove the order. No values from the snapshot were compared before
+19 December.
+
+**Why, seen after the result.** The readings agree; the averaging doesn't. CPCB's
+published method averages the day's PM2.5 and converts that to an index, which is
+what we did. The data.gov.in feed appears to convert each hour to an index and
+average those. Doing the same to our hourly PM2.5 gives the feed's number to
+within 1 point at the median station and 10 at the worst, over 45 station-days in
+the two checks (R K Puram: 278 against 277, where the published method gives
+313). The two differ most when the air changes a lot within a day, as Delhi's
+did. This explains the failure. It doesn't reverse it.
