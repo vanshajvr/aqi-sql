@@ -48,7 +48,7 @@ Only days with at least 5 reporting stations (3,649 days, 2015–2026).
 `station_id`, `date`, `pm25`, `pm10`, `no2`, `so2`, `co`, `o3`, `pm25_category`,
 and `source` (Kaggle, CPCB or OpenAQ: where that day's PM2.5 came from).
 Join to `stations.csv` on `station_id`. Known sensor faults are already blanked
-(see the Data section of the main README).
+(see [what was wrong with the data](../docs/METHOD.md#the-data-and-what-was-wrong-with-it)).
 
 **`stations.csv`**: one row per station (37):
 

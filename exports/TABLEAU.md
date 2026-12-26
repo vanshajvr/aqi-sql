@@ -185,7 +185,9 @@ The 19 cities of the India winter comparison, on India's state shapes.
      warned), 35% vs 93% (plain cities against Delhi: monitors against CAMS).
    - **The India map,** large, with "Every month since 2015" and "Monitors vs
      model" stacked to its right.
-   - **"Crop-burning weeks" and "Did it hold up?"** along the bottom.
+   - **"Crop-burning weeks" and "Did it hold up?"** along the bottom. Under
+     the crop-burning chart, a one-line key to its axis: "Each bar is half a
+     month: 01-1 = 1–15 January, 01-2 = 16–31 January, and so on to 12-2."
 4. Lock sizes that matter (the map card's width, the top row's height, the
    sidebar's text boxes). In a container, Tableau otherwise shares space out
    as it likes and cuts text off.
