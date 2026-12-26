@@ -13,6 +13,10 @@ python3 export_bi.py      # writes exports/*.csv
 The CSVs are gitignored (they're regenerated from `data/aqi.db`); this guide
 is tracked.
 
+**Building it in Tableau Public:** a step-by-step guide for first-timers is in
+[TABLEAU.md](TABLEAU.md). It also uses two result tables the export writes,
+`tableau_alert_track_record.csv` and `tableau_monitors_vs_model.csv`.
+
 ## Tables
 
 ### Base tables: for free exploration

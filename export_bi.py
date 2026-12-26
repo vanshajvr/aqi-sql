@@ -192,6 +192,36 @@ def write_excel(tables):
     print(f"{path.relative_to(ROOT)}: {len(EXCEL_SHEETS)} sheets, each an Excel table")
 
 
+RESULTS_DIR = ROOT / "results"
+
+
+def alert_track_record(tables, india):
+    """Every test the alert has faced, one row each, in time order: Delhi's rule E
+    (finding tables) and the India version (results/india_alert_test.csv)."""
+    periods = [  # (table, split, period label, data, what the test was)
+        ("finding_alert_rules", "test", "2018–20", "Delhi", "First test (years it wasn't chosen on)"),
+        ("finding_alert_rules_future", "future 2020-22", "2020–22", "Delhi", "Pre-registered future test"),
+        ("finding_alert_rules_gap", "future 2022-25", "2022–25", "Delhi", "Third unseen period"),
+        ("finding_alert_rules_future", "future 2025-26", "2025–26", "Delhi", "Pre-registered future test"),
+    ]
+    rows = []
+    for table, split, label, where, what in periods:
+        t = tables[table]
+        e = t[(t.rule.str.startswith("E ")) & (t.split == split)].iloc[0]
+        # the verdict each test recorded; the first test had no pass mark (it chose the rule)
+        verdict = ("pass" if e.rule_e_pass == 1 else "fail") if "rule_e_pass" in t else "chosen here"
+        rows.append({"period": label, "where": where, "test": what, "rule": "Delhi's rule E",
+                     "first_bad_days": int(e.n_onsets), "warned": int(e.n_onsets_warned),
+                     "pct_warned": round(100 * e.onset_recall), "false_alerts_per_month": e.false_alerts_per_30d,
+                     "verdict": verdict})
+    tuned = india[(india.region == "Rest") & (india.rule == "tuned") & (india.level == "region")].iloc[0]
+    rows.append({"period": "2025–26", "where": "12 cities outside the plain", "test": "Pre-registered India test",
+                 "rule": "India rule (today > 75)", "first_bad_days": int(tuned.onsets),
+                 "warned": int(tuned.onsets_warned), "pct_warned": round(100 * tuned.onset_recall),
+                 "false_alerts_per_month": tuned.false_per_30, "verdict": "pass"})
+    return pd.DataFrame(rows)
+
+
 def main():
     if not DB_PATH.exists():
         raise FileNotFoundError(f"{DB_PATH} not found. Run fetch_data.py first.")
@@ -205,6 +235,10 @@ def main():
             tables[name] = pd.read_sql_query((QUERIES_DIR / fname).read_text(), conn)
     finally:
         conn.close()
+
+    # result tables, for the Tableau guide (exports/TABLEAU.md)
+    tables["tableau_alert_track_record"] = alert_track_record(tables, pd.read_csv(RESULTS_DIR / "india_alert_test.csv"))
+    tables["tableau_monitors_vs_model"] = pd.read_csv(RESULTS_DIR / "india_posthoc_cams.csv")
 
     for name, df in tables.items():
         path = OUT_DIR / f"{name}.csv"
