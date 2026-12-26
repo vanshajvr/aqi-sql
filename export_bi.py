@@ -223,6 +223,26 @@ def alert_track_record(tables, india):
     return pd.DataFrame(rows)
 
 
+MIN_MONTH_DAYS = 10   # a month's average needs at least this many city-days
+
+
+def monthly_pm25(city_daily):
+    """Every month from the first year to the last, for the Tableau heatmap: the mean of
+    city-wide PM2.5 days (5+ stations) and how many there were. Months with fewer than
+    MIN_MONTH_DAYS city-days keep a row but no pm25, so the chart can show them as
+    "no data" instead of a gap, or a colour resting on a handful of days."""
+    d = city_daily.assign(date=pd.to_datetime(city_daily["date"]))
+    d = d[d["pm25"].notna()]
+    m = (d.groupby([d["date"].dt.year.rename("year"), d["date"].dt.month.rename("month")])["pm25"]
+          .agg(n_days="size", pm25="mean").reset_index())
+    years = range(int(m["year"].min()), int(m["year"].max()) + 1)
+    grid = pd.MultiIndex.from_product([years, range(1, 13)], names=["year", "month"]).to_frame(index=False)
+    out = grid.merge(m, on=["year", "month"], how="left")
+    out["n_days"] = out["n_days"].fillna(0).astype(int)
+    out["pm25"] = out["pm25"].where(out["n_days"] >= MIN_MONTH_DAYS).round(1)
+    return out[["year", "month", "n_days", "pm25"]]
+
+
 # State (or union territory) of each study city, and every other state and UT, so a
 # Tableau map can draw all of India's state shapes. Names as Tableau's geocoder knows them.
 CITY_STATE = {
@@ -278,6 +298,7 @@ def main():
     tables["tableau_alert_track_record"] = alert_track_record(tables, pd.read_csv(RESULTS_DIR / "india_alert_test.csv"))
     tables["tableau_monitors_vs_model"] = pd.read_csv(RESULTS_DIR / "india_posthoc_cams.csv")
     tables["tableau_india_cities"] = india_cities(tables["tableau_monitors_vs_model"])
+    tables["tableau_monthly_pm25"] = monthly_pm25(tables["city_daily"])
     # State shapes for the Tableau map, the same DataMeet boundaries (CC BY 4.0) the live site
     # draws. Tableau Public's own state shapes leave out part of J&K and Ladakh on the web.
     shutil.copyfile(ROOT / "static" / "india_states.json", OUT_DIR / "india_states.geojson")
