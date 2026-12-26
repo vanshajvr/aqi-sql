@@ -364,6 +364,8 @@ details.method summary::before { font-family: var(--sans); color: var(--accent);
   #place-health { grid-column: span 2; grid-row: 2; }
   #place-weather { grid-row: 1; grid-column: 3; }
   #place-monitors { grid-row: 2; grid-column: 3; }
+  #place-tomorrow { grid-row: 3; grid-column: 1 / -1; }
+  #place-tomorrow .tomorrow-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   #place-health .advice-grid { grid-template-columns: 1fr 1fr; flex: 1; grid-auto-rows: 1fr; }
   .live-top:has(#live-tomorrow[hidden]) .live-hero, .live-top:has(#place-weather[hidden]) .live-hero,
   .live-top:has(#place-monitors[hidden]) #place-health { grid-column: 1 / -1; }

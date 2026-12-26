@@ -5,9 +5,15 @@ Builds the one file behind the India Map tab, india_map.json: 48 hours back and
 48 hours ahead in 3-hour steps, with
 
   model    PM2.5 from the CAMS global model, on a 0.5 degree grid over India
-  weather  wind and mixing height (the "lid"), forecast model, 1 degree grid
+  weather  wind, mixing height (the "lid") and rain, forecast model, 1 degree grid
   stations every official monitor live on OpenAQ, with its readings so far
   cities   monitors against model over the last 24 hours, 19 cities
+
+Each monitor carries its state, so the page can tell which region's alert
+applies (analysis_plans/india_alert_preregistration.md). With --log, each run
+also records the India alert's call for tomorrow in the 12 tested cities
+outside the plain, to india_alerts.csv, so its real-forecast record can be
+scored later.
 
 The model isn't made from these monitors' readings here, which is the point of
 showing both: where they disagree, the map shows it.
@@ -65,6 +71,13 @@ GRID_BUDGET_SECONDS = 1800                    # both grids; the job stops at 60 
 PM25_MAX = 999
 COMPARE_FIELDS = ["step_end", "location_id", "monitor_pm25", "model_pm25", "model_run"]
 STATION_FIELDS = ["location_id", "station", "city", "lat", "lon"]
+# The India alert (analysis_plans/india_alert_preregistration.md): only the rest
+# of India passed; the plain couldn't be judged and Delhi keeps its own rule
+PLAIN_STATES = {"Punjab", "Haryana", "Chandigarh", "Uttar Pradesh", "Bihar"}
+ALERT_T, ALERT_H, ALERT_RAIN = 75, 1000, 1
+ALERT_CITIES = ["Jaipur", "Ahmedabad", "Bhopal", "Nagpur", "Mumbai", "Pune", "Hyderabad", "Bengaluru",
+                "Chennai", "Thiruvananthapuram", "Kolkata", "Guwahati"]
+ALERT_FIELDS = ["for_date", "city", "called_at", "today_pm25", "monitors", "lid_m", "rain_mm", "alert"]
 CITIES = {                                    # the India winter comparison's 19
     "Delhi": (28.63, 77.20), "Chandigarh": (30.74, 76.78), "Agra": (27.18, 78.01), "Kanpur": (26.45, 80.33),
     "Lucknow": (26.85, 80.95), "Varanasi": (25.32, 82.99), "Patna": (25.60, 85.13), "Jaipur": (26.91, 75.80),
@@ -150,6 +163,62 @@ def city_of(name):
     if " - " not in name or "," not in name:
         return None
     return name.rsplit(" - ", 1)[0].rsplit(",", 1)[1].strip()
+
+
+def state_of(lat, lon, geojson):
+    """The state a point falls in, or None."""
+    for f in geojson["features"]:
+        g = f["geometry"]
+        for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            if inside(lon, lat, poly[0]):
+                return f["properties"]["name"]
+    return None
+
+
+def tomorrow_steps(at, now):
+    """Indices of the 3-hour steps that make up tomorrow (IST), if all are there."""
+    day = now.astimezone(IST).date() + timedelta(days=1)
+    start = datetime.combine(day, datetime.min.time(), IST)
+    ks = [k for k, t in enumerate(at) if start < t <= start + timedelta(days=1)]
+    return ks if len(ks) == 24 // STEP else None
+
+
+def tomorrow_weather(wx, ks, lat, lon):
+    """Tomorrow's mean lid (m) and total rain (mm) at a place, or None if any step is missing."""
+    if not ks or "rain" not in wx:
+        return None
+    lids = [value_at(wx, wx["lid"][k], lat, lon) for k in ks]
+    rain = [value_at(wx, wx["rain"][k], lat, lon) for k in ks]
+    if any(v is None for v in lids + rain):
+        return None
+    return fmean(lids), sum(rain)
+
+
+def alert_calls(stations, wx, at, now):
+    """Tomorrow's call in each tested city, as the test scored it: today is the mean
+    of the city's monitors' 24-hour means (at least 2 monitors)."""
+    past = [k for k, t in enumerate(at) if now - timedelta(hours=24) < t <= now]
+    ks = tomorrow_steps(at, now)
+    day = (now.astimezone(IST).date() + timedelta(days=1)).isoformat()
+    rows = []
+    for city in ALERT_CITIES:
+        series = [[s["v"][k] for k in past] for s in stations if city_of(s["name"]) == city]
+        means = [fmean([v for v in r if v is not None]) for r in series if sum(v is not None for v in r) * 2 >= len(past)]
+        today = fmean(means) if len(means) >= 2 else None
+        weather = tomorrow_weather(wx, ks, *CITIES[city])
+        call = "" if today is None or weather is None else int(
+            today > ALERT_T and weather[0] < ALERT_H and weather[1] < ALERT_RAIN)
+        rows.append({"for_date": day, "city": city, "called_at": now.isoformat(),
+                     "today_pm25": "" if today is None else round(today, 1), "monitors": len(means),
+                     "lid_m": "" if weather is None else round(weather[0]),
+                     "rain_mm": "" if weather is None else round(weather[1], 1), "alert": call})
+    return rows
+
+
+def save_alert_calls(folder, rows):
+    """Merged by (for_date, city): the last call made before the day replaces earlier ones."""
+    n = _merge_csv(folder / "india_alerts.csv", ALERT_FIELDS, lambda r: (r["for_date"], r["city"]), rows)
+    print(f"  india_alerts.csv: {n:,} calls")
 
 
 def value_at(grid, series, lat, lon):
@@ -264,8 +333,8 @@ def fetch_model(now):
     first = steps(now)[0]
     at = [first + timedelta(hours=h) for h in range(0, BACK + AHEAD + 24, STEP)]
 
-    def whole(rows):                          # one list per step, rounded
-        return [[None if r[k] is None else round(r[k]) for r in rows] for k in range(len(at))]
+    def whole(rows, places=None):             # one list per step, rounded
+        return [[None if r[k] is None else round(r[k], places) for r in rows] for k in range(len(at))]
     nx, ny, cells = grid_cells(shapes, PM_GRID)
     print(f"  model grid: {len(cells)} points", flush=True)
     raw = fetch_grid(CAMS, PM_GRID, cells, nx, ["pm2_5"], deadline)
@@ -274,12 +343,15 @@ def fetch_model(now):
     nx, ny, cells = grid_cells(shapes, WX_GRID)
     time.sleep(LIMIT_WAIT)                    # a fresh minute's allowance for the second grid
     print(f"  weather grid: {len(cells)} points", flush=True)
-    raw = fetch_grid(FORECAST, WX_GRID, cells, nx, ["wind_speed_10m", "wind_direction_10m", "boundary_layer_height"], deadline)
+    raw = fetch_grid(FORECAST, WX_GRID, cells, nx, ["wind_speed_10m", "wind_direction_10m", "boundary_layer_height", "precipitation"], deadline)
     uv = [wind_parts(h["wind_speed_10m"], h["wind_direction_10m"]) for h in raw]
     wx = {"size": WX_GRID, "nx": nx, "ny": ny, "cells": cells,
           "u": whole([step_means(h["time"], u, at) for h, (u, _) in zip(raw, uv)]),
           "v": whole([step_means(h["time"], v, at) for h, (_, v) in zip(raw, uv)]),
-          "lid": whole([step_means(h["time"], h["boundary_layer_height"], at) for h in raw])}
+          "lid": whole([step_means(h["time"], h["boundary_layer_height"], at) for h in raw]),
+          # mm in each 3-hour step: the hourly mean times the step's hours
+          "rain": whole([[None if m is None else m * STEP for m in step_means(h["time"], h["precipitation"], at)]
+                         for h in raw], 1)}
     return {"fetched": now.isoformat(), "times": [t.isoformat() for t in at], "pm": pm, "wx": wx}
 
 
@@ -366,16 +438,23 @@ def main():
     pick = [model["times"].index(t.isoformat()) for t in at]
     pm, wx = model["pm"], model["wx"]
     stations = fetch_stations(os.environ["OPENAQ_API_KEY"], now, at)
+    shapes = json.loads(STATES.read_text())
+    for s in stations:
+        s["state"] = state_of(s["lat"], s["lon"], shapes)
     pm25 = [pm["pm25"][k] for k in pick]
     data = {
         "generated": now.isoformat(), "model_fetched": model["fetched"], "times": [t.isoformat() for t in at],
         "origin": [LON[0], LAT[0]],
         "pm": {**{k: pm[k] for k in ("size", "nx", "ny", "cells")}, "pm25": pm25},
-        "wx": {**{k: wx[k] for k in ("size", "nx", "ny", "cells")}, **{v: [wx[v][k] for k in pick] for v in ("u", "v", "lid")}},
+        "wx": {**{k: wx[k] for k in ("size", "nx", "ny", "cells")},
+               **{v: [wx[v][k] for k in pick] for v in ("u", "v", "lid", "rain") if v in wx}},
         "stations": stations, "cities": city_table(stations, pm, pm25, at, now),
     }
     if args.log:
         save_comparison(args.log, comparison_rows(stations, pm, pm25, at, model["fetched"]), stations)
+        sub = {**{k: wx[k] for k in ("size", "nx", "ny", "cells")},
+               **{v: [wx[v][k] for k in pick] for v in ("lid", "rain") if v in wx}}
+        save_alert_calls(args.log, alert_calls(stations, sub, at, now))
     path = args.out / "india_map.json"
     path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     print(f"Wrote {path} ({path.stat().st_size / 1e6:.2f} MB): {len(at)} steps, {len(stations)} monitors, {len(data['cities'])} cities")

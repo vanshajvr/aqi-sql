@@ -136,3 +136,61 @@ def test_places_carry_their_weather(data):
 def test_low_lid_matches_the_alert_rule():
     from api.tomorrow import MIXING_BELOW_M
     assert f"LOW_LID_M = {MIXING_BELOW_M};" in SCRIPT.read_text()
+
+
+# ---------- the India alert ----------
+
+def alert_data(today=100, lid=600, rain=0.1, state="West Bengal", with_rain=True):
+    """24 past hours and all of tomorrow (IST), in 3-hour steps, on a 2x2 weather grid."""
+    times = [f"2026-12-17T{h:02d}:00:00+05:30" for h in range(3, 24, 3)] + ["2026-12-18T00:00:00+05:30"] + [
+        f"2026-12-18T{h:02d}:00:00+05:30" for h in range(3, 24, 3)] + ["2026-12-19T00:00:00+05:30"]
+    past, ahead = 8, 8
+    wx = {"size": 1.0, "nx": 2, "ny": 2, "cells": [0, 1, 2, 3],
+          "u": [[1] * 4] * 16, "v": [[1] * 4] * 16, "lid": [[300] * 4] * past + [[lid] * 4] * ahead}
+    if with_rain:
+        wx["rain"] = [[5] * 4] * past + [[rain / 8] * 4] * ahead
+    return {"generated": "2026-12-17T18:00:00+00:00",          # 23:30 IST, 17 Dec
+            "times": times, "origin": [88.0, 22.0], "pm": {"size": 1.0, "nx": 2, "ny": 2, "cells": [0, 1, 2, 3],
+            "pm25": [[50] * 4] * 16}, "wx": wx,
+            "stations": [{"id": 1, "name": "Ballygunge, Kolkata - WBPCB", "lat": 22.5, "lon": 88.4, "state": state,
+                          "v": [today] * past + [None] * ahead}]}
+
+
+def test_tomorrow_is_the_next_ist_day_after_the_file():
+    got = js("N.tomorrowSteps(data)", alert_data())
+    assert got == {"ks": list(range(8, 16)), "date": "2026-12-18"}
+
+
+def test_alert_fires_when_all_three_signs_are_there():
+    a = js("N.alertFor(data, N.near(data, 22.51, 88.41))", alert_data())
+    assert a["kind"] == "rest" and a["alert"] is True
+    assert a["town"] == "Kolkata" and a["tested"] == [5, 5]
+    assert round(a["lid"]) == 600 and round(a["rain"], 1) == 0.1
+
+
+@pytest.mark.parametrize("change", [{"today": 75}, {"lid": 1000}, {"rain": 1.0}])
+def test_any_missing_sign_means_no_alert(change):
+    a = js("N.alertFor(data, N.near(data, 22.51, 88.41))", alert_data(**change))
+    assert a["kind"] == "rest" and a["alert"] is False
+
+
+def test_the_plain_and_delhi_get_no_rest_of_india_alert():
+    assert js("N.alertFor(data, N.near(data, 22.51, 88.41)).kind", alert_data(state="Uttar Pradesh")) == "plain"
+    assert js("N.alertFor(data, N.near(data, 22.51, 88.41)).kind", alert_data(state="Delhi")) == "delhi"
+
+
+def test_no_alert_for_an_estimate_or_without_tomorrows_rain():
+    assert js("N.alertFor(data, N.near(data, 22.9, 88.9)).kind", alert_data()) == "estimate"
+    assert js("N.alertFor(data, N.near(data, 22.51, 88.41)).kind", alert_data(with_rain=False)) == "waiting"
+
+
+def test_the_page_uses_the_tested_rule():
+    import india_alert
+    rule = js("N.ALERT", alert_data())
+    assert (rule["T"], rule["H"], rule["RAIN"]) == (75, 1000, 1)
+    assert india_alert.chosen_from_plan(india_alert.PLAN.read_text())["Rest"] == (75, 1000)
+    import pandas as pd
+    r = pd.read_csv(india_alert.RESULTS / "india_alert_test.csv")
+    tuned = r[(r.rule == "tuned") & (r.region == "Rest") & (r.level != "region")]
+    assert js("N.TESTED", alert_data()) == {c: [int(w), int(n)] for c, w, n in
+                                             zip(tuned.level, tuned.onsets_warned, tuned.onsets)}

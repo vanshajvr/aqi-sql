@@ -156,3 +156,51 @@ def test_known_wrong_coordinates_are_corrected():
     loc = {"id": 7292, "coordinates": {"latitude": 22.4312, "longitude": 75.5208}}
     assert m.place_of(loc) == (22.717, 75.869)
     assert m.place_of({"id": 1, "coordinates": {"latitude": 28.61234, "longitude": 77.2049}}) == (28.612, 77.205)
+
+
+def test_state_of_finds_the_polygon():
+    shapes = {"features": [{"properties": {"name": "Square"},
+                            "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]]}}]}
+    assert m.state_of(1, 1, shapes) == "Square"
+    assert m.state_of(3, 1, shapes) is None
+
+
+def test_the_map_alert_matches_the_tested_rule():
+    import india_alert
+    assert m.PLAIN_STATES == india_alert.PLAIN_STATES
+    assert (m.ALERT_T, m.ALERT_H, m.ALERT_RAIN) == (*india_alert.chosen_from_plan(india_alert.PLAN.read_text())["Rest"],
+                                                    india_alert.RAIN_BELOW)
+    rest = [c for c, st in india_alert.TEST_STATES.items() if india_alert.region(st) == "Rest"]
+    assert sorted(m.ALERT_CITIES) == sorted(rest)
+
+
+def _alert_setup(lid, rain, readings):
+    ist = m.IST
+    now = datetime(2026, 12, 20, 18, 0, tzinfo=ist)
+    at = m.steps(now)
+    wx = {"size": 1.0, "nx": 40, "ny": 40, "cells": list(range(1600)),
+          "lid": [[lid] * 1600 for _ in at], "rain": [[rain / 8] * 1600 for _ in at]}
+    stations = [{"name": f"S{i}, Kolkata - WBPCB", "v": [v] * len(at)} for i, v in enumerate(readings)]
+    return [r for r in m.alert_calls(stations, wx, at, now) if r["city"] == "Kolkata"][0]
+
+
+def test_alert_calls_follow_the_rule():
+    row = _alert_setup(lid=600, rain=0.4, readings=[80, 90])
+    assert (row["for_date"], row["today_pm25"], row["monitors"], row["alert"]) == ("2026-12-21", 85, 2, 1)
+    assert _alert_setup(lid=1200, rain=0, readings=[80, 90])["alert"] == 0
+    assert _alert_setup(lid=600, rain=1.6, readings=[80, 90])["alert"] == 0
+    assert _alert_setup(lid=600, rain=0, readings=[60, 70])["alert"] == 0
+
+
+def test_no_call_without_two_monitors_or_rain_in_the_forecast():
+    assert _alert_setup(lid=600, rain=0, readings=[90])["alert"] == ""
+    now = datetime(2026, 12, 20, 18, 0, tzinfo=m.IST)
+    at = m.steps(now)
+    assert m.tomorrow_weather({"lid": []}, m.tomorrow_steps(at, now), 22.5, 88.3) is None
+
+
+def test_tomorrow_is_eight_steps_of_the_next_ist_day():
+    now = datetime(2026, 12, 20, 23, 30, tzinfo=m.IST)
+    at = m.steps(now)
+    ks = m.tomorrow_steps(at, now)
+    assert [at[k].strftime("%d %H") for k in (ks[0], ks[-1])] == ["21 03", "22 00"]

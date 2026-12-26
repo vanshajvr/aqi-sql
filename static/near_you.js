@@ -72,7 +72,7 @@ const NearYou = (function () {
   function monitors(data) {
     const steps = lastDay(data);
     return data.stations.map((s) => ({ name: s.name, label: label(s.name), site: site(s.name), town: townOf(s.name),
-      lat: s.lat, lon: s.lon, pm25: dayMean(s.v, steps, MIN_STEPS) }));
+      lat: s.lat, lon: s.lon, state: s.state || null, pm25: dayMean(s.v, steps, MIN_STEPS) }));
   }
 
   // A grid's value at a place, for each 3-hour step: a blend of the points around
@@ -150,6 +150,56 @@ const NearYou = (function () {
       .map((m) => ({ ...m, km: km(lat, lon, m.lat, m.lon) })).sort((a, b) => a.km - b.km).slice(0, 5) };
   }
 
+  // The India "bad air tomorrow" alert (analysis_plans/india_alert_preregistration.md):
+  // only the rest of India passed its test. The plain couldn't be judged, and
+  // Delhi keeps its own rule (live.js). TESTED: first bad days warned, of those
+  // in the test, per tested city (results/india_alert_test.csv)
+  const ALERT = { T: 75, H: 1000, RAIN: 1, BAD: 120 };
+  const PLAIN = ["Punjab", "Haryana", "Chandigarh", "Uttar Pradesh", "Bihar"];
+  const TESTED = { Kolkata: [5, 5], Guwahati: [5, 5], Jaipur: [3, 3], Mumbai: [2, 3], Pune: [2, 2], Chennai: [1, 5],
+    Thiruvananthapuram: [0, 5], Bhopal: [0, 2], Ahmedabad: [0, 1], Hyderabad: [0, 0], Bengaluru: [0, 0], Nagpur: [0, 0] };
+  const IST_MS = 5.5 * 3.6e6;
+
+  // Tomorrow (IST, after the file was built): its date and its eight 3-hour steps
+  function tomorrowSteps(data) {
+    const ist = new Date(new Date(data.generated).getTime() + IST_MS);
+    const start = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + 1) - IST_MS;
+    const ks = data.times.map((t, k) => k).filter((k) => {
+      const at = new Date(data.times[k]).getTime();
+      return at > start && at <= start + 864e5;
+    });
+    return ks.length === STEPS ? { ks, date: new Date(start + IST_MS).toISOString().slice(0, 10) } : null;
+  }
+
+  // Tomorrow's mean lid and total rain at a place, or null if any step is missing
+  function tomorrowAt(data, lat, lon) {
+    const g = data.wx, t = tomorrowSteps(data);
+    if (!t || !g.rain) return null;
+    const lids = blendAt(data, g, g.lid, lat, lon), rain = blendAt(data, g, g.rain, lat, lon);
+    if (!lids || !rain) return null;
+    const l = t.ks.map((k) => lids[k]), w = t.ks.map((k) => rain[k]);
+    if ([...l, ...w].some((v) => v === null)) return null;
+    return { date: t.date, lid: l.reduce((a, b) => a + b, 0) / STEPS, rain: w.reduce((a, b) => a + b, 0) };
+  }
+
+  // The alert for a place from near() or city(). Needs a measurement: an
+  // estimate gets none, like health advice
+  function alertFor(data, r) {
+    if (r.kind !== "monitor" && r.kind !== "city") return { kind: "estimate" };
+    const where = r.kind === "monitor" ? [r.monitor] : r.others;
+    const state = where[0].state;
+    if (!state) return { kind: "unknown" };
+    if (state === "Delhi") return { kind: "delhi" };
+    if (PLAIN.includes(state)) return { kind: "plain" };
+    const town = r.kind === "city" ? r.name : r.monitor.town;
+    const tested = TESTED[town] || null;
+    const lat = where.reduce((t, m) => t + m.lat, 0) / where.length, lon = where.reduce((t, m) => t + m.lon, 0) / where.length;
+    const w = tomorrowAt(data, lat, lon);
+    if (!w) return { kind: "waiting", town, tested };
+    const checks = { today: r.pm25 > ALERT.T, lid: w.lid < ALERT.H, rain: w.rain < ALERT.RAIN };
+    return { kind: "rest", alert: checks.today && checks.lid && checks.rain, today: r.pm25, ...w, checks, town, tested };
+  }
+
   // Matches at the start of a name come first, then inside it
   function search(list, text) {
     const q = text.trim().toLowerCase();
@@ -161,7 +211,8 @@ const NearYou = (function () {
     return list.map((c) => [rank(c), c]).filter(([r]) => r < 2).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   }
 
-  return { NEAR_KM, label, site, townOf, km, lastDay, monitors, modelAt, weatherAt, near, cities, city, search };
+  return { NEAR_KM, ALERT, TESTED, label, site, townOf, km, lastDay, monitors, modelAt, weatherAt, near, cities, city, search,
+    tomorrowSteps, tomorrowAt, alertFor };
 })();
 if (typeof module !== "undefined") module.exports = NearYou;
 
@@ -229,6 +280,38 @@ if (typeof window !== "undefined") window.initNearYou = function () {
       <details class="method"><summary>What this means</summary>The picture shows the lowest 1,500 m of air: haze up to the lid, streaks at the wind's pace. Averages over the same 24 hours. Weather traps or clears pollution; it isn't where most of it comes from, and this doesn't show why the air is as it is today. These are a weather model's values for an area about 100 km across, not a local weather station's, and rain isn't included. The "low lid" line (550 m) was tested only on Delhi.</details>`;
   }
 
+  const fmtDay = (iso) => new Date(`${iso}T12:00:00+05:30`).toLocaleDateString("en-IN",
+    { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+  const TEST_LINK = "https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/india_alert_preregistration.md";
+  function tomorrowHtml(a) {
+    const head = (warn, eyebrow, title) => `<div class="tomorrow-head"><svg class="ic"><use href="#${warn ? "i-warn" : "i-check"}"/></svg>
+      <div><div class="live-eyebrow">${eyebrow}</div><h3>${title}</h3></div></div>`;
+    if (a.kind === "plain") return head(false, "Tomorrow", "No alert for the northern plain yet") +
+      `<p class="tomorrow-reason">Its monitors logged too few bad-air days to test one: 9 in 19 months, and the test needs 20. The next test is after February 2027.</p>`;
+    if (a.kind === "delhi") return head(false, "Tomorrow", "Delhi has its own alert") +
+      `<p class="tomorrow-reason">Delhi's rule was built and tested on Delhi's own data.</p><p><button type="button" class="btn" id="place-to-delhi">See Delhi's alert</button></p>`;
+    const where = a.tested
+      ? (a.tested[1] ? `Tested in ${esc(a.town)}: warned before ${a.tested[0]} of ${a.tested[1]} bad-air spells.`
+        : `Tested in ${esc(a.town)}, but it had no bad-air spells to test on.`)
+      : "Not tested in your town.";
+    if (a.kind === "waiting") return head(false, "Tomorrow", "Tomorrow's forecast isn't in yet") +
+      `<p class="tomorrow-reason">The alert needs tomorrow's lid and rain. They arrive with the next weather update, within 12 hours. ${where}</p>`;
+    const n = (v, d = 0) => v.toLocaleString("en-IN", { maximumFractionDigits: d });
+    const check = (met, label, value, test) => `<li class="${met ? "met" : "unmet"}"><span class="tick" aria-hidden="true">${met ? "✓" : "✗"}</span>
+      <span>${label}: <b>${value}</b> <small>(${test})</small></span></li>`;
+    return head(a.alert, `Tomorrow · ${fmtDay(a.date)}`, a.alert ? "Bad air likely tomorrow" : "No bad-air alert for tomorrow") +
+      `<p class="tomorrow-reason">${a.alert ? "Polluted today and dry tomorrow, under a lid: PM2.5 above 120 (Very Poor) is likely." : "Not all three signs are there."} ${where}</p>
+      <ul class="tomorrow-checks">
+        ${check(a.checks.today, "Today here", `${n(a.today)} µg/m³`, `above ${ALERT_T}`)}
+        ${check(a.checks.lid, "Tomorrow's lid", `${n(Math.round(a.lid / 10) * 10)} m`, "below 1,000")}
+        ${check(a.checks.rain, "Tomorrow's rain", `${n(a.rain, 1)} mm`, "under 1")}
+      </ul>
+      <details class="method"><summary>How this works</summary>
+        Tested in 12 cities outside the northern plain, on March 2025 to September 2026: it warned before 58% of bad-air spells (18 of 31), with about 2 false alerts a month, and missed most on the southern coast (Chennai, Thiruvananthapuram). It won by one spell against a simpler rule, so treat it as a rough guide. The test used the weather that actually happened; this uses a forecast for an area about 100 km across, so expect more misses. <a href="${TEST_LINK}" target="_blank" rel="noopener">The test and its rules</a>
+      </details>`;
+  }
+  const ALERT_T = NearYou.ALERT.T;
+
   function show(data, r, fixNote) {
     const steps = NearYou.lastDay(data), end = data.times[steps[steps.length - 1]];
     const old = (Date.now() - new Date(end)) / 3.6e6 > OLD_HOURS;
@@ -272,6 +355,12 @@ if (typeof window !== "undefined") window.initNearYou = function () {
         // The model can read far too low, so it mustn't tell anyone masks aren't needed
         ? `<h3>No health advice for this estimate</h3><p class="place-source">Advice needs a measurement, and this model can read far too low. If the air looks hazy or smells of smoke, trust that instead.</p>`
         : healthHtml(band, `${basis} the 24 hours up to ${t.when}.`);
+      const a = NearYou.alertFor(data, r);
+      const card = $("place-tomorrow");
+      card.hidden = a.kind === "estimate" || a.kind === "unknown";
+      card.classList.toggle("alert-on", a.kind === "rest" && a.alert);
+      card.innerHTML = card.hidden ? "" : tomorrowHtml(a);
+      if (a.kind === "delhi") $("place-to-delhi").onclick = toDelhi;
       $("place-weather").hidden = !r.weather;
       $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather, band) : "";
       const rows = r.kind === "city" && r.others.length === 1 ? [] : r.others;
