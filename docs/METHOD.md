@@ -2,7 +2,9 @@
 
 How the data gets from source to site, what was wrong with it, every query, and the known limitations.
 
-[← Back to the README](../README.md)
+[← Back to the README](../README.md) · [The site](SITE.md) · [Running it](RUNNING.md) · [Future scope](ROADMAP.md)
+
+**On this page:** [How it works](#how-it-works) · [The data, and what was wrong with it](#the-data-and-what-was-wrong-with-it) · [The queries](#the-queries) · [Known limitations](#known-limitations)
 
 ## How it works
 
@@ -27,7 +29,7 @@ Two things skip the SQL because they change every hour. **Latest Readings** asks
 OpenAQ and the Open-Meteo forecast directly. The **India Map** combines
 monitors with CAMS, a pollution model that estimates the places between them.
 
-The same path, with the file names:
+### The same path, with the file names
 
 ```
  Kaggle CPCB data ───┐
@@ -42,6 +44,8 @@ The same path, with the file names:
 
  Map:  OpenAQ monitors + CAMS model + wind ──► build_map_data.py (same Action) ──► map-data branch ──► Map page
 ```
+
+### Three design choices
 
 - **The SQL does the thinking.** Every aggregation, ranking, comparison and
   weather adjustment is a `.sql` file in [`queries/`](../queries/). Python only
@@ -58,18 +62,21 @@ The same path, with the file names:
 
 ## The data, and what was wrong with it
 
-**Sources:** CPCB station readings via
-[Kaggle](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india)
-(official government data, 2015–2020), the same stations for 2020–2026 from
-CPCB's own portal (downloaded by hand: daily values per station), and
-[OpenAQ](https://openaq.org/)'s archive for the gaps. All three are combined
-in one view, `readings_all`, with one value per station-day, and every analysis uses PM2.5, because the official AQI stops in
-2020. Daily Delhi weather comes from the
-[Open-Meteo archive](https://open-meteo.com/en/docs/historical-weather-api)
-(ERA5 reanalysis: mixing height, wind, rain, temperature), and daily crop-fire
-counts in Punjab and northern Haryana from
-[NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) (VIIRS satellite,
-stubble seasons 2015–2025).
+### Sources
+
+| What | Where from | Years |
+|---|---|---|
+| Daily station readings (CPCB, the government network) | [Kaggle](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india) | 2015 – June 2020 |
+| The same stations, daily | CPCB's own portal, downloaded by hand | 2020–2026 |
+| Gap filling | [OpenAQ](https://openaq.org/)'s archive | 2020–2026 |
+| Weather: mixing height, wind, rain, temperature | ERA5 reanalysis, via the [Open-Meteo archive](https://open-meteo.com/en/docs/historical-weather-api) | 2015–2026 |
+| Crop-fire counts, Punjab and northern Haryana | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) (VIIRS satellite) | Stubble seasons 2015–2025 |
+
+All three reading sources are combined in one view, `readings_all`, with one
+value per station-day. Every analysis uses PM2.5, because the official AQI
+stops in 2020.
+
+### What was wrong, and the fix
 
 Real sensor data is messy. Here's what the project found and how it handles it:
 
@@ -87,6 +94,11 @@ Real sensor data is messy. Here's what the project found and how it handles it:
 
 ## The queries
 
+32 queries in [`queries/`](../queries/), grouped by the question they serve.
+The number is the file name (`queries/13_*.sql`).
+
+### The basics: levels, rankings and coverage
+
 | # | Question | Technique |
 |---|---|---|
 | 01 | What's each station's 7- and 30-day trend? | `AVG() OVER (ROWS BETWEEN …)` |
@@ -95,28 +107,53 @@ Real sensor data is messy. Here's what the project found and how it handles it:
 | 04 | How often is the city Very Poor or Severe, by season? | Station-days rolled up to city-days |
 | 05 | What share of each station's days fall in each PM2.5 category? | `CASE` buckets + window totals |
 | 06 | How do stations rank over a fair, common window? | Layered CTEs, `ROW_NUMBER()` |
-| 07 | What happens to PM2.5 around each year's actual Diwali? | `VALUES` CTE of dates, `julianday()` offsets |
 | 08 | How complete is the record, per station and year? | Coverage audit |
-| 09 | What did the 2020 lockdown remove, pollutant by pollutant? | Unpivot + difference-in-differences |
 | 10 | Is each pollutant regional or local? | Median via `ROW_NUMBER()` / `COUNT() OVER` |
 | 11 | How often does PM2.5 break India's and WHO's limits? | City-day threshold counts |
-| 12 | Why is winter worst? | Pollution joined to weather by month |
-| 13 | Which weeks are dirtier than their weather explains? | Same-weather baseline from `CASE` buckets |
-| 14 | Was the lockdown's weather unusual? | Windowed weather comparison |
-| 15 | The lockdown effect, adjusted for weather | Weather-matched expected values |
 | 16 | Which stations are *consistently* among the worst? | Monthly `RANK()` with eligibility rules |
-| 17 | Which rule should trigger a "bad air tomorrow" alert? | `LEAD()` next-day pairs, precision / recall / first-bad-day recall, train/test split |
-| 18 | Does crop-fire smoke from Punjab reach Delhi? | Satellite fire counts × wind direction, `NTILE()` thirds, Diwali weeks excluded |
-| 19 | Is Delhi's winter air better than before 2020? | Two sources unioned, fixed 12-station panel, weather-adjusted ratio |
-| 20 | Did burning fall, and did the smoke window clear? | Fire counts next to weather-adjusted smoke-window PM2.5, by year |
-| 21 | How did each station change, 2018–19 to 2025–26? | Equal 12-month windows, coverage rule, CPCB first with OpenAQ filling missing station-days |
 | 22 | What's the long-run monthly trend, 2015–2026? | Station-month roll-up across three sources, coverage flagged |
 | 23 | Each station's 7- and 30-day rolling PM2.5, 2015–2026 | **Calendar** windows (`RANGE` over `julianday`) with minimum readings, weekly sampling |
-| 24 | Does the alert rule still work on years it never saw? | Rules translated to PM2.5, scored on two unseen periods against pre-registered criteria |
-| 25 | Is winter air better than before 2020, over eight winters? | Three sources, one per day; 19's panel picked from 19's own data; weather-adjusted ratio per winter |
-| 26 | Does the alert rule work in the gap years? | 24's rules on CPCB data for Nov 2022 – Jan 2025, days without a weather forecast excluded |
-| 27 | Did crop burning move out of the satellite's view? | Day vs night detections per season, pre-registered verdict computed in SQL |
 | 28 | Each station's PM2.5, year by year (the map's time slider) | Station-year means with a coverage rule; part years and the incomplete current year flagged |
+
+### Why winter is worst: weather, smoke and festivals
+
+| # | Question | Technique |
+|---|---|---|
+| 07 | What happens to PM2.5 around each year's actual Diwali? | `VALUES` CTE of dates, `julianday()` offsets |
+| 12 | Why is winter worst? | Pollution joined to weather by month |
+| 13 | Which weeks are dirtier than their weather explains? | Same-weather baseline from `CASE` buckets |
+| 18 | Does crop-fire smoke from Punjab reach Delhi? | Satellite fire counts × wind direction, `NTILE()` thirds, Diwali weeks excluded |
+| 20 | Did burning fall, and did the smoke window clear? | Fire counts next to weather-adjusted smoke-window PM2.5, by year |
+| 27 | Did crop burning move out of the satellite's view? | Day vs night detections per season, pre-registered verdict computed in SQL |
+
+### Natural experiment: the 2020 lockdown
+
+| # | Question | Technique |
+|---|---|---|
+| 09 | What did the 2020 lockdown remove, pollutant by pollutant? | Unpivot + difference-in-differences |
+| 14 | Was the lockdown's weather unusual? | Windowed weather comparison |
+| 15 | The lockdown effect, adjusted for weather | Weather-matched expected values |
+
+### Is it getting better?
+
+| # | Question | Technique |
+|---|---|---|
+| 19 | Is Delhi's winter air better than before 2020? | Two sources unioned, fixed 12-station panel, weather-adjusted ratio |
+| 21 | How did each station change, 2018–19 to 2025–26? | Equal 12-month windows, coverage rule, CPCB first with OpenAQ filling missing station-days |
+| 25 | Is winter air better than before 2020, over eight winters? | Three sources, one per day; 19's panel picked from 19's own data; weather-adjusted ratio per winter |
+
+### The "bad air tomorrow" alert
+
+| # | Question | Technique |
+|---|---|---|
+| 17 | Which rule should trigger a "bad air tomorrow" alert? | `LEAD()` next-day pairs, precision / recall / first-bad-day recall, train/test split |
+| 24 | Does the alert rule still work on years it never saw? | Rules translated to PM2.5, scored on two unseen periods against pre-registered criteria |
+| 26 | Does the alert rule work in the gap years? | 24's rules on CPCB data for Nov 2022 – Jan 2025, days without a weather forecast excluded |
+
+### Beyond Delhi: the northern plain
+
+| # | Question | Technique |
+|---|---|---|
 | 29 | Is winter smog Delhi's problem, or the whole northern plain's? | 19 cities on common days only, steady-station panels, pre-registered |
 | 30 | How much of the plain's extra pollution is the weather? | Same-weather buckets across cities, geometric means |
 | 31 | Are Delhi's bad days bad elsewhere too? | 15-day calendar-window anomalies, correlation written out in SQL |

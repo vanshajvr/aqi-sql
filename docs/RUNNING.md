@@ -2,40 +2,72 @@
 
 Building the database and the site locally, every script, and where things live.
 
-[← Back to the README](../README.md)
+[← Back to the README](../README.md) · [The site](SITE.md) · [Method](METHOD.md) · [Future scope](ROADMAP.md)
 
-## Run it yourself
+**On this page:** [Quick start](#quick-start) · [Refreshing the data](#refreshing-the-data) · [Live data and the map](#live-data-and-the-map) · [The India analysis](#the-india-analysis) · [Checks and exports](#checks-and-exports) · [Project layout](#project-layout)
+
+Keys go in `.env`: `OPENAQ_API_KEY` (OpenAQ), `FIRMS_MAP_KEY` (NASA FIRMS).
+Only the optional steps need them; the quick start works without any key.
+
+## Quick start
+
+Builds the site from the committed data, the same way the Docker build does.
 
 ```bash
 pip install -r requirements.txt -r api/requirements.txt   # add -r tests/requirements.txt for the tests
 
-# 1. Build the database from the committed Delhi data (same as the Docker build)
+# 1. Build the database from the committed Delhi data
 mkdir -p data/raw && cp data/seed/*.csv data/raw/
 python3 fetch_data.py         # clean + load into data/aqi.db
 python3 build_dashboard.py    # writes the pages to site/
 python3 build_download.py     # the cleaned-data zip served at /download/ (optional locally)
 
-# 2. Serve the pages and the API (the maps and live readings need it): http://localhost:8000
-python3 -m uvicorn api.main:app --reload --port 8000
+# 2. Serve the pages and the API (the maps and live readings need it)
+python3 -m uvicorn api.main:app --reload --port 8000   # then open http://localhost:8000
+```
 
-# Optional
+## Refreshing the data
+
+All optional: the results of these are already committed in `data/seed/`.
+
+```bash
 python3 fetch_weather.py      # weather up to today, incremental (saved days are kept as they are)
-python3 fetch_fires.py        # crop fires, incremental (needs FIRMS_MAP_KEY; already in data/seed/)
+python3 fetch_fires.py        # crop fires, incremental (needs FIRMS_MAP_KEY)
 python3 fetch_openaq.py       # raw 2020-26 station data (needs OPENAQ_API_KEY; ~15 min)
 python3 fetch_openaq.py --since 2026-10-01   # top up recent days only (~4 min), then prepare_openaq.py
-python3 prepare_openaq.py     # units + stitching -> data/seed/openaq_daily.csv (already committed)
-python3 prepare_cpcb.py       # CPCB 2020-21 + 2022-26 daily files -> data/seed/cpcb_daily.csv (already committed)
-python3 validate_backfill.py  # the pre-registered tests -> results/
-python3 record_live.py        # save the last 7 days of hourly readings + today's alert call -> data/live/ (needs OPENAQ_API_KEY; ~4 min)
-python3 build_map_data.py     # the India Map's data -> data/map/ (needs OPENAQ_API_KEY; ~12 min). The page reads the map-data branch, not this copy
-python3 export_bi.py          # tidy CSVs for Tableau / Power BI, see exports/README.md
-python3 india_coverage.py     # which Indian cities have enough data (needs OPENAQ_API_KEY and the full Kaggle files in data/raw/kaggle_india/; ~15 min)
+python3 prepare_openaq.py     # units + stitching -> data/seed/openaq_daily.csv
+python3 prepare_cpcb.py       # CPCB 2020-21 + 2022-26 daily files -> data/seed/cpcb_daily.csv
+```
+
+## Live data and the map
+
+These normally run in the scheduled GitHub Action; run them locally to test.
+
+```bash
+python3 record_live.py        # last 7 days of hourly readings + today's alert call -> data/live/ (needs OPENAQ_API_KEY; ~4 min)
+python3 build_map_data.py     # the India Map's data -> data/map/ (needs OPENAQ_API_KEY; ~12 min)
+                              # the live page reads the map-data branch, not this copy
+```
+
+## The India analysis
+
+```bash
+python3 india_coverage.py     # which cities have enough data (needs OPENAQ_API_KEY and the full Kaggle files in data/raw/kaggle_india/; ~15 min)
 python3 fetch_india.py        # 19 cities' PM2.5 and weather -> data/seed/india_*.csv (already committed)
 python3 india_winter.py       # the pre-registered India test -> results/
 python3 india_posthoc.py      # its post hoc checks -> results/
+```
+
+## Checks and exports
+
+```bash
+python3 validate_backfill.py  # the pre-registered backfill tests -> results/
 python3 uncertainty.py        # 95% intervals -> results/ (~15 min, fixed seed)
+python3 export_bi.py          # tidy CSVs for Tableau / Power BI, see exports/README.md
 pytest tests/                 # the test suite
 ```
+
+## Where the data lives
 
 `data/seed/` holds everything the build needs: the Delhi subset of the Kaggle
 data, the CPCB and OpenAQ daily records from 2020, station coordinates,

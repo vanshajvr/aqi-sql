@@ -2,7 +2,16 @@
 
 What I'd test next, and why.
 
-[← Back to the README](../README.md)
+[← Back to the README](../README.md) · [The site](SITE.md) · [Method](METHOD.md) · [Running it](RUNNING.md)
+
+**At a glance**
+
+| When | What |
+|---|---|
+| After 28 Feb 2027 | Re-run "then vs now" and the India test on winter 2026–27 |
+| March 2027 | Score the alert on the real forecasts logged this winter |
+| Through winter 2026–27 | Track the gap between monitors and the CAMS model, city by city |
+| Not scheduled | Temperature and pollution, NCAP, smoke reach, evening fires, 2024's missing mixing height, archived forecasts |
 
 ## Watching the trend
 
