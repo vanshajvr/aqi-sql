@@ -20,6 +20,7 @@ writes files. Run after fetch_data.py:
 in the browser makes a separate model from each uploaded CSV and can't join
 them; one workbook becomes one model with all the tables in it.
 """
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -222,6 +223,43 @@ def alert_track_record(tables, india):
     return pd.DataFrame(rows)
 
 
+# State (or union territory) of each study city, and every other state and UT, so a
+# Tableau map can draw all of India's state shapes. Names as Tableau's geocoder knows them.
+CITY_STATE = {
+    "Delhi": "Delhi", "Chandigarh": "Chandigarh", "Agra": "Uttar Pradesh", "Kanpur": "Uttar Pradesh",
+    "Lucknow": "Uttar Pradesh", "Varanasi": "Uttar Pradesh", "Patna": "Bihar", "Jaipur": "Rajasthan",
+    "Ahmedabad": "Gujarat", "Bhopal": "Madhya Pradesh", "Nagpur": "Maharashtra", "Mumbai": "Maharashtra",
+    "Pune": "Maharashtra", "Hyderabad": "Telangana", "Bengaluru": "Karnataka", "Chennai": "Tamil Nadu",
+    "Thiruvananthapuram": "Kerala", "Kolkata": "West Bengal", "Guwahati": "Assam",
+}
+OTHER_STATES = [
+    "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu", "Goa", "Haryana", "Himachal Pradesh", "Jammu and Kashmir",
+    "Jharkhand", "Ladakh", "Lakshadweep", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha",
+    "Puducherry", "Punjab", "Sikkim", "Tripura", "Uttarakhand",
+]
+
+
+def india_cities(cams):
+    """One row per study city for a Tableau map: winter 2025-26 (1 Nov - 28 Feb,
+    the 102 common days of the India winter comparison), monitors and CAMS.
+    Then one row per state or UT with no study city (state only, other columns
+    blank), so every state's shape can be drawn."""
+    w = pd.read_csv(RESULTS_DIR / "india_winter_cities.csv")
+    pos = pd.read_csv(ROOT / "data" / "seed" / "india_cities.csv")[["city", "latitude", "longitude"]]
+    out = (w.merge(pos, on="city", how="left")
+             .merge(cams[["city", "cams_pm25", "cams_vs_delhi"]], on="city", how="left"))
+    out = out.rename(columns={"mean_pm25": "winter_pm25", "vs_delhi": "monitors_vs_delhi",
+                              "pct_over_120": "pct_days_over_120"})
+    out["state"] = out["city"].map(CITY_STATE)
+    assert out["state"].notna().all(), "a study city has no state"
+    out = pd.concat([out, pd.DataFrame({"state": OTHER_STATES})], ignore_index=True)
+    out[["n_stations", "n_days"]] = out[["n_stations", "n_days"]].astype("Int64")  # stay whole numbers
+    # state goes last: Tableau keeps a text file's column order, so new columns are appended
+    return out[["city", "city_group", "latitude", "longitude", "n_stations", "n_days", "winter_pm25",
+                "monitors_vs_delhi", "cams_pm25", "cams_vs_delhi", "pct_days_over_120", "state"]]
+
+
 def main():
     if not DB_PATH.exists():
         raise FileNotFoundError(f"{DB_PATH} not found. Run fetch_data.py first.")
@@ -239,6 +277,10 @@ def main():
     # result tables, for the Tableau guide (exports/TABLEAU.md)
     tables["tableau_alert_track_record"] = alert_track_record(tables, pd.read_csv(RESULTS_DIR / "india_alert_test.csv"))
     tables["tableau_monitors_vs_model"] = pd.read_csv(RESULTS_DIR / "india_posthoc_cams.csv")
+    tables["tableau_india_cities"] = india_cities(tables["tableau_monitors_vs_model"])
+    # State shapes for the Tableau map, the same DataMeet boundaries (CC BY 4.0) the live site
+    # draws. Tableau Public's own state shapes leave out part of J&K and Ladakh on the web.
+    shutil.copyfile(ROOT / "static" / "india_states.json", OUT_DIR / "india_states.geojson")
 
     for name, df in tables.items():
         path = OUT_DIR / f"{name}.csv"

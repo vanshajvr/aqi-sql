@@ -354,6 +354,13 @@ aqi-sql/
   lockdown test, applied to a national policy.
 - **How far does the Punjab smoke travel?** The fire-and-wind test, run city
   by city downwind.
+- **How much do temperature and pollution move together?** The Delhi
+  analysis measured the mixing height, not temperature, and the India test
+  couldn't say how much of the gap between cities the weather explains (its
+  plan's conditions weren't met). A pre-registered test could ask whether
+  colder days and colder cities carry more PM2.5 once mixing height, wind and
+  rain are allowed for, or whether temperature only matters through the
+  mixing height.
 
 ### Smaller ideas
 

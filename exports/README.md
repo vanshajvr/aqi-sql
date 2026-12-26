@@ -14,8 +14,16 @@ The CSVs are gitignored (they're regenerated from `data/aqi.db`); this guide
 is tracked.
 
 **Building it in Tableau Public:** a step-by-step guide for first-timers is in
-[TABLEAU.md](TABLEAU.md). It also uses two result tables the export writes,
-`tableau_alert_track_record.csv` and `tableau_monitors_vs_model.csv`.
+[TABLEAU.md](TABLEAU.md). It also uses three result tables the export writes,
+`tableau_alert_track_record.csv`, `tableau_monitors_vs_model.csv` and
+`tableau_india_cities.csv`, plus `india_states.geojson`: DataMeet's state
+boundaries (CC BY 4.0), copied from `static/` for the map.
+
+**`tableau_india_cities.csv`**: the 19 cities of the India winter comparison,
+winter 2025–26 (1 November – 28 February, the 102 common days): position,
+monitors, mean PM2.5, monitors and the CAMS model as a share of Delhi, and
+`state`. Then one row for each of the other 22 states and union territories,
+with only `state` filled, so a map can name every state.
 
 ## Tables
 

@@ -11,5 +11,6 @@ venv/
 .env
 exports/*.csv
 exports/*.xlsx
+exports/*.geojson
 data/live/
 data/map/

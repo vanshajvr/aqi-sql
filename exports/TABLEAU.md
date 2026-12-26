@@ -1,6 +1,6 @@
 # Building the dashboard in Tableau Public
 
-A step-by-step guide to one dashboard, six charts, for someone opening Tableau
+A step-by-step guide to one dashboard (an India map and four charts), for someone opening Tableau
 Public for the first time. About two sittings.
 
 ## Before you start
@@ -25,7 +25,8 @@ build a chart by dragging fields onto *Columns* (across), *Rows* (down) and the
 2. Add the other files as separate sources: **Data → New Data Source → Text
    file**, once for each of:
    `finding_weather_excess.csv`, `stations.csv`, `finding_alert_rules.csv`,
-   `tableau_alert_track_record.csv`, `tableau_monitors_vs_model.csv`.
+   `tableau_alert_track_record.csv`, `tableau_monitors_vs_model.csv`,
+   `tableau_india_cities.csv`.
 3. Don't join them. Each chart uses one source, picked at the top of the
    **Data** pane on the left.
 
@@ -142,25 +143,68 @@ CAMS model. On the northern plain they disagree badly.
 5. Title: "Plain cities: monitors say about 35% of Delhi's PM2.5, the model about
    93%".
 
-## 8. The dashboard, and publishing
+## 8. Sheet "India map" (tableau_india_cities, plus india_states.geojson)
+
+The 19 cities of the India winter comparison, on India's state shapes.
+
+1. **State shapes from the file, not Tableau's.** On the **Data Source** tab for
+   `tableau_india_cities`, click **Add → Spatial file** and open
+   `india_states.geojson`. Drag it next to the CSV, and link `state` to `Name`.
+   These are DataMeet's boundaries (CC BY 4.0), the same ones the live site
+   draws. Tableau Public's own state shapes leave out part of Jammu & Kashmir
+   and Ladakh on the web, even when they look right on your Mac.
+2. Create **City point**: `MAKEPOINT([Latitude], [Longitude])`, and **Winter
+   band**, the band formula from step 2 written on `[Winter Pm25]`, ending
+   `ELSEIF [Winter Pm25] > 250 THEN "6 Severe" END` so the state-only rows stay
+   blank.
+3. Double-click **Geometry**. On its layer: mark **Map**, `Name` on Detail,
+   Color `#ece8df`, Border `#d6d0c4`, tooltips off.
+4. Drag **City point** onto the map, onto **Add a Marks Layer**. On that layer:
+   `City` on Detail and Label, Winter band on Color, `Winter Pm25` on Size, mark
+   **Circle** with a white border. Keep this layer on top.
+5. **Map → Background Layers → Washout 100%**, so only India shows.
+6. Tooltip, using **Insert** for each field: city, winter PM2.5, number of
+   monitors, and `Cams Vs Delhi` (set its default number format to percentage).
+7. Title: **Winter PM2.5 in 19 study cities**. Subtitle: "1 Nov 2025 – 28 Feb
+   2026 · 141 government monitors · cities picked in advance, each with 2+
+   steady monitors".
+
+## 9. The dashboard, and publishing
 
 1. Click **New Dashboard** (the icon at the bottom with four squares).
-2. On the left, **Size → Fixed size**, 1200 × 1600 (it scrolls on the profile
-   page, which is fine).
-3. Drag sheets in. A layout that reads well top to bottom:
-   - title text (drag **Text** from Objects): "Delhi and India's air:
-     2015–2026", with one line under it: "Data: CPCB via Kaggle, CPCB and
-     OpenAQ; weather ERA5; analysis in SQL. Live site: aqi-sql.onrender.com"
-   - "Every month since 2015", full width
-   - "Crop-burning weeks" | "Worst stations"
-   - "Choosing an alert" | "Did it hold up?"
-   - "Monitors vs model", full width
-4. Hide each sheet's own colour legend if it repeats, but keep one band legend.
-5. **File → Save to Tableau Public As…**, sign in, name it "Delhi and India air
-   quality". It opens in your browser when done.
-6. On the web page, click the settings gear: turn on **Show Viz on Profile** and
-   decide whether to allow downloads (allowing is fine, the data is public).
-7. Copy the link for the README, the site's Method page and your resume.
+2. On the left, **Size → Fixed size**, 1400 × 1120.
+3. Use the site's light colours: page `#f7f5f0`, cards `#fffefb` with a
+   `#e4dfd5` border, accent `#0f766e`. The layout:
+   - **A teal sidebar** (`#0f766e`) on the left, 270 px wide. It holds the
+     title, a two-line intro, the band key as coloured squares, and the
+     sources at the bottom: CPCB via Kaggle and data.gov.in, OpenAQ, CAMS;
+     weather ERA5 via Open-Meteo (CC BY 4.0); state boundaries DataMeet (CC BY
+     4.0); live site aqi-sql.onrender.com.
+   - **A row of four headline cards:** 187 µg/m³ (Delhi's 2025–26 winter
+     average), 2.1× (early November against its weather), 69% (first bad days
+     warned), 35% vs 93% (plain cities against Delhi: monitors against CAMS).
+   - **The India map,** large, with "Every month since 2015" and "Monitors vs
+     model" stacked to its right.
+   - **"Crop-burning weeks" and "Did it hold up?"** along the bottom.
+4. Lock sizes that matter (the map card's width, the top row's height, the
+   sidebar's text boxes). In a container, Tableau otherwise shares space out
+   as it likes and cuts text off.
+5. Put each colour key into the chart's subtitle (for example "official
+   monitors" in yellow, "CAMS model" in grey) and remove the legends. Keep only
+   the band key in the sidebar.
+6. Unpin the map's zoom, so it refits to its card.
+7. Hide the sheet tabs (right-click the Dashboard tab → **Hide All Sheets**),
+   and save while the dashboard is showing. Visitors see whatever is showing
+   when you save.
+8. **File → Save to Tableau Public As…**, and sign in.
+9. On the web page, click the settings gear: turn on **Show Viz on Profile**,
+   turn off **Show sheets as tabs**, and decide whether to allow downloads
+   (allowing is fine, the data is public).
+10. Copy the link for the README, the site's Method page and your resume.
+
+**Left out of the dashboard on purpose:** "Worst stations" and "Choosing an
+alert". The 2.1× and 69% headline cards carry their results, and the
+dashboard needs the room for the India map.
 
 ## If something looks wrong
 
