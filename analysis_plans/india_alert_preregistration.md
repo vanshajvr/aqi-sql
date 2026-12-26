@@ -120,3 +120,25 @@ the limit, or a new rule, would be tuned again and need new data to test it.
 
 Both chose the loosest *H* in the grid: outside Delhi, the low lid adds little to
 "polluted today, dry tomorrow". This is reported with the result either way.
+
+## Result, 26 December 2026 (run once, after the thresholds were committed)
+
+Test data: 1 March 2025 – 30 September 2026 (`results/india_alert_test.csv`).
+
+| Region | Verdict | Onsets | Warned | False alerts / 30 city-days |
+|---|---|---|---|---|
+| **Plain** (6 cities) | **Not enough to judge** | 9 (20 needed) | 6 (67%) | 0.7 |
+| **Rest** (12 cities) | **PASS** | 31 | 18 (58%, 95% interval 41–74%) | 1.9 |
+
+**Rest of India passes, narrowly.** It warned before 18 first bad days against 17
+for C ("today > 90", within the limit at 0.9 false alerts), so it won by one day.
+A (calendar) was over the limit at 4.4 and didn't count. Delhi's rule E warned 14.
+The passes came mostly from Guwahati (5 of 5), Kolkata (5 of 5) and Jaipur
+(3 of 3). Thiruvananthapuram (0 of 5) and Chennai (1 of 5) were missed almost
+entirely, so the coastal south is the weak part.
+
+**The plain can't be judged.** Its monitors logged only 9 first bad days in 19
+months. That fits the India winter plan's finding that the plain's monitors now
+read far lower than before and than the CAMS model. So it says as much about the
+monitors as about the air. By decision 2, the plain gets no alert for now; winter
+2026–27 is its next chance (after 28 February 2027).

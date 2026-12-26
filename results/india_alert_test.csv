@@ -1,0 +1,47 @@
+region,rule,level,pairs,onsets,onsets_warned,onset_recall,recall_low,recall_high,alerts,false_per_30
+Plain,tuned,region,3066.0,9.0,6.0,0.667,0.354,0.879,77.0,0.68
+Plain,A calendar Nov-Jan,region,3066.0,9.0,6.0,0.667,0.354,0.879,466.0,4.5
+Plain,C today > 90,region,3066.0,9.0,6.0,0.667,0.354,0.879,80.0,0.71
+Plain,E Delhi's rule,region,3066.0,9.0,6.0,0.667,0.354,0.879,63.0,0.55
+Plain,tuned,Agra,521.0,0.0,0.0,,,,10.0,0.58
+Plain,E Delhi's rule,Agra,521.0,0.0,0.0,,,,8.0,0.46
+Plain,tuned,Chandigarh,476.0,5.0,4.0,0.8,0.376,0.964,19.0,0.95
+Plain,E Delhi's rule,Chandigarh,476.0,5.0,4.0,0.8,0.376,0.964,19.0,0.95
+Plain,tuned,Kanpur,506.0,1.0,1.0,1.0,0.207,1.0,12.0,0.59
+Plain,E Delhi's rule,Kanpur,506.0,1.0,1.0,1.0,0.207,1.0,10.0,0.47
+Plain,tuned,Lucknow,523.0,1.0,1.0,1.0,0.207,1.0,17.0,0.92
+Plain,E Delhi's rule,Lucknow,523.0,1.0,1.0,1.0,0.207,1.0,13.0,0.69
+Plain,tuned,Patna,521.0,2.0,0.0,0.0,0.0,0.658,17.0,0.98
+Plain,E Delhi's rule,Patna,521.0,2.0,0.0,0.0,0.0,0.658,11.0,0.63
+Plain,tuned,Varanasi,519.0,0.0,0.0,,,,2.0,0.12
+Plain,E Delhi's rule,Varanasi,519.0,0.0,0.0,,,,2.0,0.12
+Plain,VERDICT,not enough onsets,,,,,,,,
+Rest,tuned,region,6054.0,31.0,18.0,0.581,0.408,0.736,413.0,1.86
+Rest,A calendar Nov-Jan,region,6054.0,31.0,17.0,0.548,0.378,0.708,911.0,4.36
+Rest,C today > 90,region,6054.0,31.0,17.0,0.548,0.378,0.708,222.0,0.91
+Rest,E Delhi's rule,region,6054.0,31.0,14.0,0.452,0.292,0.622,162.0,0.65
+Rest,tuned,Ahmedabad,523.0,1.0,0.0,0.0,0.0,0.793,32.0,1.78
+Rest,E Delhi's rule,Ahmedabad,523.0,1.0,0.0,0.0,0.0,0.793,1.0,0.06
+Rest,tuned,Bengaluru,521.0,0.0,0.0,,,,2.0,0.12
+Rest,E Delhi's rule,Bengaluru,521.0,0.0,0.0,,,,0.0,0.0
+Rest,tuned,Bhopal,508.0,2.0,0.0,0.0,0.0,0.658,39.0,2.01
+Rest,E Delhi's rule,Bhopal,508.0,2.0,0.0,0.0,0.0,0.658,20.0,0.89
+Rest,tuned,Chennai,514.0,5.0,1.0,0.2,0.036,0.624,12.0,0.64
+Rest,E Delhi's rule,Chennai,514.0,5.0,0.0,0.0,-0.0,0.434,0.0,0.0
+Rest,tuned,Guwahati,506.0,5.0,5.0,1.0,0.566,1.0,48.0,2.49
+Rest,E Delhi's rule,Guwahati,506.0,5.0,5.0,1.0,0.566,1.0,25.0,1.13
+Rest,tuned,Hyderabad,521.0,0.0,0.0,,,,0.0,0.0
+Rest,E Delhi's rule,Hyderabad,521.0,0.0,0.0,,,,0.0,0.0
+Rest,tuned,Jaipur,521.0,3.0,3.0,1.0,0.438,1.0,68.0,3.63
+Rest,E Delhi's rule,Jaipur,521.0,3.0,3.0,1.0,0.438,1.0,24.0,1.15
+Rest,tuned,Kolkata,521.0,5.0,5.0,1.0,0.566,1.0,79.0,4.09
+Rest,E Delhi's rule,Kolkata,521.0,5.0,3.0,0.6,0.231,0.882,49.0,2.48
+Rest,tuned,Mumbai,523.0,3.0,2.0,0.667,0.208,0.939,24.0,1.09
+Rest,E Delhi's rule,Mumbai,523.0,3.0,1.0,0.333,0.061,0.792,14.0,0.57
+Rest,tuned,Nagpur,521.0,0.0,0.0,,,,50.0,2.88
+Rest,E Delhi's rule,Nagpur,521.0,0.0,0.0,,,,6.0,0.35
+Rest,tuned,Pune,521.0,2.0,2.0,1.0,0.342,1.0,54.0,2.88
+Rest,E Delhi's rule,Pune,521.0,2.0,2.0,1.0,0.342,1.0,19.0,0.86
+Rest,tuned,Thiruvananthapuram,354.0,5.0,0.0,0.0,-0.0,0.434,5.0,0.25
+Rest,E Delhi's rule,Thiruvananthapuram,354.0,5.0,0.0,0.0,-0.0,0.434,4.0,0.17
+Rest,VERDICT,PASS,,,,,,,,
