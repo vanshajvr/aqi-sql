@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/vanshajvr/aqi-sql/actions/workflows/ci.yaml/badge.svg)](https://github.com/vanshajvr/aqi-sql/actions/workflows/ci.yaml)
 
-**[Live dashboard](https://aqi-sql.onrender.com/)** · **[Read the findings](FINDINGS.md)** · [The SQL](queries/) · [Download the data](https://aqi-sql.onrender.com/download/delhi-air-quality.zip)
+**[Live dashboard](https://aqi-sql.onrender.com/)** · **[Read the findings](FINDINGS.md)** · [Tableau dashboard](https://public.tableau.com/app/profile/vanshaj.verma/viz/DelhiAirQuality_17982814420790/Dashboard) · [The SQL](queries/) · [Download the data](https://aqi-sql.onrender.com/download/delhi-air-quality.zip)
 
 Every winter, Delhi's air turns grey and the arguments start: is it the stubble
 fires, the traffic, the crackers, the cold? This project takes government
@@ -368,8 +368,6 @@ aqi-sql/
   forecast runs (from about 2022), so the recent winters' alert tests could
   be repeated with the forecast that was actually available, without waiting
   for the live log.
-- **Rebuild the key findings in Power BI or Tableau Public** from the
-  [BI exports](exports/README.md).
 
 ## Credits
 
