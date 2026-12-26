@@ -89,3 +89,34 @@ Scores are pooled over the region's city-days.
 - **Delhi:** unchanged.
 - **Confirmation:** both regions' rules are scored once more on winter 2026–27
   after 28 February 2027, with the same pass mark, and the site reports that too.
+
+## Amendment, 26 December 2026, before tuning was run
+
+The tie rule left one case open: two thresholds *T* that tie on onset recall,
+false alerts and *H*. The higher *T* wins, as the stricter rule.
+
+## Amendment, 26 December 2026, after tuning and before the test data was scored
+
+**Found in tuning:** the plain's chosen rule is "today > 90" with two more
+conditions, so it can never warn before more onsets than rule C ("today > 90")
+alone. The comparison as written made the plain fail before it was tested. In
+tuning, C warned more (72% against 64%) but with 4.3 false alerts per 30
+city-days, over the limit.
+
+**Change, agreed with the project owner:** a region's rule must warn before more
+onsets than each of A and C **that stays within 4 false alerts per 30 city-days
+on the test data**. A simple guess over that limit is one we wouldn't ship either,
+so it isn't a bar to beat. Everything else is unchanged, including the limit of 4.
+
+If the test fails, the failure is reported as written here. Any later change to
+the limit, or a new rule, would be tuned again and need new data to test it.
+
+## Chosen thresholds (from tuning, `results/india_alert_tuning.csv`)
+
+- **Plain:** T = 90 µg/m³, H = 1000 m. In tuning (5 cities, 313 onsets): 64% of
+  onsets warned, 3.2 false alerts per 30 city-days.
+- **Rest:** T = 75 µg/m³, H = 1000 m. In tuning (20 cities, 265 onsets): 69% of
+  onsets warned, 3.7 false alerts per 30 city-days.
+
+Both chose the loosest *H* in the grid: outside Delhi, the low lid adds little to
+"polluted today, dry tomorrow". This is reported with the result either way.
