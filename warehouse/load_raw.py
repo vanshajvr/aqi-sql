@@ -52,6 +52,8 @@ import argparse
 import csv
 import io
 import os
+import shutil
+import subprocess
 import re
 import sys
 import time
@@ -228,12 +230,50 @@ def settings():
             os.environ.get("BQ_LOCATION", "asia-south1"))
 
 
+TOKEN_LIFE = 600                  # seconds before a token is fetched again from gcloud
+
+
+def gcloud_path():
+    found = shutil.which("gcloud")
+    home = Path.home() / "google-cloud-sdk" / "bin" / "gcloud"
+    return found or (str(home) if home.exists() else None)
+
+
+def token_credentials(token, gcloud=None, run=subprocess.run):
+    """Credentials for a token from `gcloud auth print-access-token`. A plain token
+    can't renew itself, and the nightly snapshot can wait 40 minutes for the feed
+    (on 20 December 2026 the token expired before the load). So when gcloud is
+    here, ask it again for a token, from the same configuration, once this one is
+    TOKEN_LIFE old. The configuration comes from CLOUDSDK_ACTIVE_CONFIG_NAME, so
+    the default one is never touched."""
+    from google.auth import credentials
+
+    class GcloudToken(credentials.Credentials):
+        def __init__(self):
+            super().__init__()
+            self.token = token
+            self.expiry = self._later()
+
+        @staticmethod
+        def _later():
+            return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(seconds=TOKEN_LIFE)
+
+        def refresh(self, request):
+            if not gcloud:
+                raise RuntimeError("the access token expired and gcloud isn't available to renew it")
+            out = run([gcloud, "auth", "print-access-token"], capture_output=True, text=True, check=True)
+            self.token = out.stdout.strip()
+            self.expiry = self._later()
+
+    return GcloudToken()
+
+
 def client_for(project, location):
     from google.cloud import bigquery
     token = os.environ.get("GCP_ACCESS_TOKEN")
     if token:
-        from google.oauth2.credentials import Credentials
-        return bigquery.Client(project=project, location=location, credentials=Credentials(token))
+        return bigquery.Client(project=project, location=location,
+                               credentials=token_credentials(token, gcloud_path()))
     return bigquery.Client(project=project, location=location)
 
 

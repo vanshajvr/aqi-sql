@@ -150,3 +150,9 @@ def test_saved_comparison_merges_by_day_newer_rows_win_and_stations_are_listed_o
     assert [(r["location_id"], r["monitor_pm25"]) for r in read("2026-12-31.csv")] == [("1", "70"), ("2", "60")]
     assert [r["monitor_pm25"] for r in read("2027-01-01.csv")] == ["80"]
     assert [(r["location_id"], r["city"]) for r in read("stations.csv")] == [("1", "X"), ("2", "")]
+
+
+def test_known_wrong_coordinates_are_corrected():
+    loc = {"id": 7292, "coordinates": {"latitude": 22.4312, "longitude": 75.5208}}
+    assert m.place_of(loc) == (22.717, 75.869)
+    assert m.place_of({"id": 1, "coordinates": {"latitude": 28.61234, "longitude": 77.2049}}) == (28.612, 77.205)

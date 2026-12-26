@@ -7,12 +7,13 @@
     <div class="card w6">
       <h3>From source to site</h3>
       <div class="flow">
-        <div class="flow-src"><div><svg class="ic"><use href="#i-near"/></svg><b>CPCB</b><span>Air monitors</span></div><div><svg class="ic"><use href="#i-db"/></svg><b>Kaggle + OpenAQ</b><span>Fills the gaps</span></div><div><svg class="ic"><use href="#i-cloud"/></svg><b>ERA5</b><span>Weather</span></div><div><svg class="ic"><use href="#i-flame"/></svg><b>NASA FIRMS</b><span>Crop fires</span></div><div><svg class="ic"><use href="#i-map"/></svg><b>CAMS</b><span>Pollution model</span></div></div>
+        <div class="flow-src"><div><svg class="ic"><use href="#i-near"/></svg><b>CPCB</b><span>Air monitors</span></div><div><svg class="ic"><use href="#i-db"/></svg><b>Kaggle + OpenAQ</b><span>Fills the gaps</span></div><div><svg class="ic"><use href="#i-cloud"/></svg><b>ERA5</b><span>Weather</span></div><div><svg class="ic"><use href="#i-flame"/></svg><b>NASA FIRMS</b><span>Crop fires</span></div></div>
         <svg class="ic flow-arrow"><use href="#i-arrow"/></svg>
         <div class="flow-sql"><svg class="ic"><use href="#i-code"/></svg><b>32 SQL queries</b><span>One question each</span></div>
         <svg class="ic flow-arrow"><use href="#i-arrow"/></svg>
         <div class="flow-sql"><svg class="ic"><use href="#i-gauge"/></svg><b>This site</b><span>Charts and answers</span></div>
       </div>
+      <p class="flow-note"><svg class="ic"><use href="#i-map"/></svg>The CAMS pollution model skips the SQL: it goes straight to the India map and to estimates for places without a monitor.</p>
       <details class="method"><summary>More detail</summary>
           CPCB station readings, 2015&ndash;2026: Kaggle to June 2020, then CPCB's portal, with OpenAQ filling gaps. Daily weather from ERA5 via Open-Meteo, crop-fire counts from NASA FIRMS, and the CAMS model for the India map. 32 queries, each answering one question, each tested on small hand-made databases where the right answer is known in advance. Python only loads data and draws charts. <a href="https://github.com/vanshajvr/aqi-sql/tree/main/queries" target="_blank" rel="noopener">Browse them</a>
         </details>

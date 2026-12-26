@@ -142,3 +142,24 @@ def test_an_incomplete_snapshot_is_saved_and_then_fails(monkeypatch):
     with pytest.raises(SystemExit, match="INCOMPLETE"):
         lr.datagov(None, "aqi_raw", NOW)
     assert saved == [1]
+
+
+def test_an_expired_token_is_renewed_from_gcloud():
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        return type("Out", (), {"stdout": "new-token\n"})()
+
+    creds = lr.token_credentials("old-token", "/bin/gcloud", run=run)
+    assert creds.token == "old-token" and creds.valid
+    creds.refresh(None)
+    assert creds.token == "new-token"
+    assert calls == [["/bin/gcloud", "auth", "print-access-token"]]
+
+
+def test_without_gcloud_an_expired_token_says_why():
+    import pytest
+    creds = lr.token_credentials("old-token", None)
+    with pytest.raises(RuntimeError, match="gcloud"):
+        creds.refresh(None)

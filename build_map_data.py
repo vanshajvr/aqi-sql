@@ -299,6 +299,20 @@ def model_for(now, cache):
         raise
 
 
+# OpenAQ coordinates known to be wrong, by location id: (lat, lon, why).
+FIXED_PLACES = {
+    7292: (22.717, 75.869, "Chhoti Gwaltoli is in central Indore, near the railway station; "
+                           "OpenAQ puts it about 48 km south-west (22.431, 75.521)"),
+}
+
+
+def place_of(loc):
+    """(lat, lon) for an OpenAQ location, corrected where FIXED_PLACES says so."""
+    if loc["id"] in FIXED_PLACES:
+        return FIXED_PLACES[loc["id"]][:2]
+    return round(loc["coordinates"]["latitude"], 3), round(loc["coordinates"]["longitude"], 3)
+
+
 def fetch_stations(key, now, at):
     found = with_retries(lambda: _get("/locations", key, {"iso": "IN", "parameters_id": 2, "limit": 1000}))
     recent = (now - timedelta(hours=BACK)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -324,8 +338,8 @@ def fetch_stations(key, now, at):
         v = station_steps(hours, at, now)
         if all(x is None for x in v):
             return {}
-        return {"id": loc["id"], "name": loc["name"], "lat": round(loc["coordinates"]["latitude"], 3),
-                "lon": round(loc["coordinates"]["longitude"], 3), "v": v}
+        lat, lon = place_of(loc)
+        return {"id": loc["id"], "name": loc["name"], "lat": lat, "lon": lon, "v": v}
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(one, live))
     failed = sum(r is None for r in rows)
