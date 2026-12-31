@@ -66,6 +66,19 @@ def test_24_hours_stop_at_the_last_finished_step(data):
     assert js("N.lastDay(data)", data) == list(range(8))
 
 
+def test_late_monitors_move_the_24_hours_back(data):
+    # OpenAQ late: every monitor stops two steps early, so the day ends where they do
+    for st in data["stations"]:
+        st["v"] = [None, None] + st["v"][:6] + [None, None] if st["v"][0] is not None else st["v"]
+        st["v"][6:8] = [None, None]
+    assert js("N.lastDay(data)", data) == list(range(6))
+
+
+def test_one_late_monitor_doesnt_move_the_day(data):
+    data["stations"][0]["v"][7] = None
+    assert js("N.lastDay(data)", data) == list(range(8))
+
+
 def test_average_needs_18_hours(data):
     assert js("N.monitors(data).map((m) => m.pm25)", data) == [100, 200, None, 300, None]
 

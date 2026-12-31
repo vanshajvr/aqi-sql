@@ -54,10 +54,18 @@ const NearYou = (function () {
     return 12742 * Math.asin(Math.sqrt(h));
   }
 
-  // The last 24 hours of finished steps when the file was built
+  // The 24 hours the monitors cover: finished steps when the file was built,
+  // ending at the last step at least half the reporting monitors reached. When
+  // OpenAQ runs late, that's the latest full day there is, and the page says how
+  // old it is, rather than averaging a day the monitors haven't sent yet
   function lastDay(data) {
     const now = new Date(data.generated);
-    return data.times.map((t, k) => k).filter((k) => new Date(data.times[k]) <= now).slice(-STEPS);
+    const past = data.times.map((t, k) => k).filter((k) => new Date(data.times[k]) <= now);
+    const count = (k) => data.stations.reduce((n, s) => n + (s.v[k] !== null && s.v[k] !== undefined ? 1 : 0), 0);
+    const counts = past.map(count), most = Math.max(0, ...counts);
+    let end = past.length - 1;
+    if (most > 0) while (counts[end] * 2 < most) end -= 1;
+    return past.slice(Math.max(0, end - STEPS + 1), end + 1);
   }
   function dayMean(series, steps, least) {
     const v = steps.map((k) => series[k]).filter((x) => x !== null && x !== undefined);
@@ -283,7 +291,7 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   const fmtDay = (iso) => new Date(`${iso}T12:00:00+05:30`).toLocaleDateString("en-IN",
     { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const TEST_LINK = "https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/india_alert_preregistration.md";
-  function tomorrowHtml(a) {
+  function tomorrowHtml(a, late) {
     const head = (warn, eyebrow, title) => `<div class="tomorrow-head"><svg class="ic"><use href="#${warn ? "i-warn" : "i-check"}"/></svg>
       <div><div class="live-eyebrow">${eyebrow}</div><h3>${title}</h3></div></div>`;
     if (a.kind === "plain") return head(false, "Tomorrow", "No alert for the northern plain yet") +
@@ -300,9 +308,10 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     const check = (met, label, value, test) => `<li class="${met ? "met" : "unmet"}"><span class="tick" aria-hidden="true">${met ? "✓" : "✗"}</span>
       <span>${label}: <b>${value}</b> <small>(${test})</small></span></li>`;
     return head(a.alert, `Tomorrow · ${fmtDay(a.date)}`, a.alert ? "Bad air likely tomorrow" : "No bad-air alert for tomorrow") +
-      `<p class="tomorrow-reason">${a.alert ? "Polluted today and dry tomorrow, under a lid: PM2.5 above 120 (Very Poor) is likely." : "Not all three signs are there."} ${where}</p>
+      `<p class="tomorrow-reason">${a.alert ? `Polluted ${late ? "in the latest readings" : "today"} and dry tomorrow, under a lid: PM2.5 above 120 (Very Poor) is likely.` : "Not all three signs are there."} ${where}</p>
+      ${late ? `<p class="tomorrow-reason">Judged on the latest full day of readings, up to ${esc(late)}: newer ones are late.</p>` : ""}
       <ul class="tomorrow-checks">
-        ${check(a.checks.today, "Today here", `${n(a.today)} µg/m³`, `above ${ALERT_T}`)}
+        ${check(a.checks.today, late ? "Last 24 hours here" : "Today here", `${n(a.today)} µg/m³`, `above ${ALERT_T}`)}
         ${check(a.checks.lid, "Tomorrow's lid", `${n(Math.round(a.lid / 10) * 10)} m`, "below 1,000")}
         ${check(a.checks.rain, "Tomorrow's rain", `${n(a.rain, 1)} mm`, "under 1")}
       </ul>
@@ -359,7 +368,7 @@ if (typeof window !== "undefined") window.initNearYou = function () {
       const card = $("place-tomorrow");
       card.hidden = a.kind === "estimate" || a.kind === "unknown";
       card.classList.toggle("alert-on", a.kind === "rest" && a.alert);
-      card.innerHTML = card.hidden ? "" : tomorrowHtml(a);
+      card.innerHTML = card.hidden ? "" : tomorrowHtml(a, old ? t.when : null);
       if (a.kind === "delhi") $("place-to-delhi").onclick = toDelhi;
       $("place-weather").hidden = !r.weather;
       $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather, band) : "";
