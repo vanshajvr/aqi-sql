@@ -58,13 +58,26 @@ const NearYou = (function () {
   // ending at the last step at least half the reporting monitors reached. When
   // OpenAQ runs late, that's the latest full day there is, and the page says how
   // old it is, rather than averaging a day the monitors haven't sent yet
-  function lastDay(data) {
+  function pastSteps(data) {
     const now = new Date(data.generated);
-    const past = data.times.map((t, k) => k).filter((k) => new Date(data.times[k]) <= now);
+    return data.times.map((t, k) => k).filter((k) => new Date(data.times[k]) <= now);
+  }
+  // The last step at least half the reporting monitors reached, or null if none reported
+  function readingsEnd(data) {
+    const past = pastSteps(data);
     const count = (k) => data.stations.reduce((n, s) => n + (s.v[k] !== null && s.v[k] !== undefined ? 1 : 0), 0);
     const counts = past.map(count), most = Math.max(0, ...counts);
+    if (most === 0) return null;
     let end = past.length - 1;
-    if (most > 0) while (counts[end] * 2 < most) end -= 1;
+    while (counts[end] * 2 < most) end -= 1;
+    return past[end];
+  }
+  function lastDay(data) {
+    const past = pastSteps(data), k = readingsEnd(data);
+    let end = k === null ? past.length - 1 : past.indexOf(k);
+    // So late that not even 18 hours fit in the file: use the latest 24 hours, which
+    // the model covers, rather than a part-day nothing can be averaged over
+    if (end + 1 < MIN_STEPS) end = past.length - 1;
     return past.slice(Math.max(0, end - STEPS + 1), end + 1);
   }
   function dayMean(series, steps, least) {
@@ -208,6 +221,13 @@ const NearYou = (function () {
     return { kind: "rest", alert: checks.today && checks.lid && checks.rain, today: r.pm25, ...w, checks, town, tested };
   }
 
+  // "tomorrow" for a forecast date after today in India, "today" once midnight has passed
+  // and the file hasn't been rebuilt yet, null when the forecast is for a day already over
+  function dayWord(date, now = new Date()) {
+    const today = new Date(now.getTime() + IST_MS).toISOString().slice(0, 10);
+    return date > today ? "tomorrow" : date === today ? "today" : null;
+  }
+
   // Matches at the start of a name come first, then inside it
   function search(list, text) {
     const q = text.trim().toLowerCase();
@@ -219,8 +239,8 @@ const NearYou = (function () {
     return list.map((c) => [rank(c), c]).filter(([r]) => r < 2).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   }
 
-  return { NEAR_KM, ALERT, TESTED, label, site, townOf, km, lastDay, monitors, modelAt, weatherAt, near, cities, city, search,
-    tomorrowSteps, tomorrowAt, alertFor };
+  return { NEAR_KM, ALERT, TESTED, label, site, townOf, km, readingsEnd, lastDay, monitors, modelAt, weatherAt, near, cities, city, search,
+    tomorrowSteps, tomorrowAt, alertFor, dayWord };
 })();
 if (typeof module !== "undefined") module.exports = NearYou;
 
@@ -307,13 +327,16 @@ if (typeof window !== "undefined") window.initNearYou = function () {
     const n = (v, d = 0) => v.toLocaleString("en-IN", { maximumFractionDigits: d });
     const check = (met, label, value, test) => `<li class="${met ? "met" : "unmet"}"><span class="tick" aria-hidden="true">${met ? "✓" : "✗"}</span>
       <span>${label}: <b>${value}</b> <small>(${test})</small></span></li>`;
-    return head(a.alert, `Tomorrow · ${fmtDay(a.date)}`, a.alert ? "Bad air likely tomorrow" : "No bad-air alert for tomorrow") +
-      `<p class="tomorrow-reason">${a.alert ? `Polluted ${late ? "in the latest readings" : "today"} and dry tomorrow, under a lid: PM2.5 above 120 (Very Poor) is likely.` : "Not all three signs are there."} ${where}</p>
+    const day = NearYou.dayWord(a.date), Day = day[0].toUpperCase() + day.slice(1);
+    // After midnight "today" is the forecast day, so the readings are from before it
+    const past = late || day === "today";
+    return head(a.alert, `${Day} · ${fmtDay(a.date)}`, a.alert ? `Bad air likely ${day}` : `No bad-air alert for ${day}`) +
+      `<p class="tomorrow-reason">${a.alert ? `Polluted ${past ? "in the latest readings" : "today"} and dry ${day}, under a lid: PM2.5 above 120 (Very Poor) is likely.` : "Not all three signs are there."} ${where}</p>
       ${late ? `<p class="tomorrow-reason">Judged on the latest full day of readings, up to ${esc(late)}: newer ones are late.</p>` : ""}
       <ul class="tomorrow-checks">
-        ${check(a.checks.today, late ? "Last 24 hours here" : "Today here", `${n(a.today)} µg/m³`, `above ${ALERT_T}`)}
-        ${check(a.checks.lid, "Tomorrow's lid", `${n(Math.round(a.lid / 10) * 10)} m`, "below 1,000")}
-        ${check(a.checks.rain, "Tomorrow's rain", `${n(a.rain, 1)} mm`, "under 1")}
+        ${check(a.checks.today, past ? "Last 24 hours here" : "Today here", `${n(a.today)} µg/m³`, `above ${ALERT_T}`)}
+        ${check(a.checks.lid, `${Day}'s lid`, `${n(Math.round(a.lid / 10) * 10)} m`, "below 1,000")}
+        ${check(a.checks.rain, `${Day}'s rain`, `${n(a.rain, 1)} mm`, "under 1")}
       </ul>
       <details class="method"><summary>How this works</summary>
         Tested in 12 cities outside the northern plain, on March 2025 to September 2026: it warned before 58% of bad-air spells (18 of 31), with about 2 false alerts a month, and missed most on the southern coast (Chennai, Thiruvananthapuram). It won by one spell against a simpler rule, so treat it as a rough guide. The test used the weather that actually happened; this uses a forecast for an area about 100 km across, so expect more misses. <a href="${TEST_LINK}" target="_blank" rel="noopener">The test and its rules</a>
@@ -357,8 +380,12 @@ if (typeof window !== "undefined") window.initNearYou = function () {
       $("place-back-label").textContent = !r.name ? "See Delhi, live" : located ? "Back to your area" : "Back to Delhi";
       $("place-back").onclick = r.name && located ? findMe : toDelhi;
       $("place-view").classList.toggle("estimate", r.kind === "model");
-      $("place-status").className = `map-status live-state live-state-${old ? "failed" : "live"}`;
-      $("place-status").textContent = `Readings up to ${t.when} (${t.age}). ${old ? "Newer ones are late." : "Updated every 4 hours."}`;
+      // Monitors so late the day fell back to the model's: say both times
+      const mon = NearYou.readingsEnd(data), m = mon !== null && mon < steps[steps.length - 1] ? readingTime(data.times[mon]) : null;
+      $("place-status").className = `map-status live-state live-state-${old || m ? "failed" : "live"}`;
+      $("place-status").textContent = m
+        ? `Monitor readings are late: the newest are from ${m.when} (${m.age}). Model estimates up to ${t.when}.`
+        : `Readings up to ${t.when} (${t.age}). ${old ? "Newer ones are late." : "Updated every 4 hours."}`;
       $("place-hero").innerHTML = heroHtml(eyebrow, r.pm25, band, `<p class="place-source">${source}</p>`);
       $("place-health").innerHTML = r.kind === "model"
         // The model can read far too low, so it mustn't tell anyone masks aren't needed
@@ -366,7 +393,8 @@ if (typeof window !== "undefined") window.initNearYou = function () {
         : healthHtml(band, `${basis} the 24 hours up to ${t.when}.`);
       const a = NearYou.alertFor(data, r);
       const card = $("place-tomorrow");
-      card.hidden = a.kind === "estimate" || a.kind === "unknown";
+      // A forecast for a day already over (the file is more than a day old) says nothing useful
+      card.hidden = a.kind === "estimate" || a.kind === "unknown" || (a.kind === "rest" && !NearYou.dayWord(a.date));
       card.classList.toggle("alert-on", a.kind === "rest" && a.alert);
       card.innerHTML = card.hidden ? "" : tomorrowHtml(a, old ? t.when : null);
       if (a.kind === "delhi") $("place-to-delhi").onclick = toDelhi;

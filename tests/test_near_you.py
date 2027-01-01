@@ -74,6 +74,15 @@ def test_late_monitors_move_the_24_hours_back(data):
     assert js("N.lastDay(data)", data) == list(range(6))
 
 
+def test_monitors_too_late_for_the_file_fall_back_to_the_latest_day(data):
+    # Readings stop after the third step, so under 18 hours of them are in the file:
+    # the latest 24 hours are used, and the model covers them
+    for st in data["stations"]:
+        st["v"] = st["v"][:3] + [None] * 7
+    assert js("N.lastDay(data)", data) == list(range(8))
+    assert js("N.near(data, 28.5, 77.5).kind", data) == "model"
+
+
 def test_one_late_monitor_doesnt_move_the_day(data):
     data["stations"][0]["v"][7] = None
     assert js("N.lastDay(data)", data) == list(range(8))
@@ -207,3 +216,18 @@ def test_the_page_uses_the_tested_rule():
     tuned = r[(r.rule == "tuned") & (r.region == "Rest") & (r.level != "region")]
     assert js("N.TESTED", alert_data()) == {c: [int(w), int(n)] for c, w, n in
                                              zip(tuned.level, tuned.onsets_warned, tuned.onsets)}
+
+
+def test_forecast_day_is_today_after_midnight(data):
+    # 1 Jan in India: 31 Dec 18:00 UTC is 23:30 IST, 31 Dec 19:00 UTC is 00:30 IST
+    at = lambda iso: f"N.dayWord('2027-01-01', new Date('{iso}'))"
+    assert js(at("2026-12-31T18:00:00Z"), data) == "tomorrow"
+    assert js(at("2026-12-31T19:00:00Z"), data) == "today"
+    assert js(at("2027-01-01T19:00:00Z"), data) is None
+
+
+def test_readings_end_is_where_most_monitors_stop(data):
+    assert js("N.readingsEnd(data)", data) == 7
+    for st in data["stations"]:
+        st["v"] = st["v"][:3] + [None] * 7
+    assert js("N.readingsEnd(data)", data) == 2
