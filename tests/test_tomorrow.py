@@ -41,3 +41,23 @@ def test_a_forecast_from_the_browser_is_used_and_bad_input_is_harmless():
     r = tomorrow_alert(280.0, today=date(2026, 11, 9), forecast_json=FORECAST)
     assert r["alert"] is True and r["date"] == "2026-11-10"
     assert tomorrow_alert(280.0, today=date(2026, 11, 9), forecast_json={"nonsense": 1}) is None
+
+
+def test_old_readings_pause_the_alert_and_fresh_ones_are_labelled():
+    from datetime import date, datetime
+    from api.tomorrow import IST, tomorrow_alert
+    now = datetime(2026, 11, 9, 14, 0, tzinfo=IST)
+    # 40 hours old: no call, whatever the forecast says
+    r = tomorrow_alert(280.0, today=date(2026, 11, 9), forecast_json=FORECAST,
+                       readings_end=datetime(2026, 11, 7, 22, 0, tzinfo=IST), now=now)
+    assert r["paused"] is True and r["alert"] is False and r["checks"] == [] and r["date"] == "2026-11-10"
+    assert "7 Nov, 22:00, 40 hours ago" in r["reason"]
+    # 16 hours old: still a call, but the readings are from the day before yesterday
+    r = tomorrow_alert(280.0, today=date(2026, 11, 9), forecast_json=FORECAST,
+                       readings_end=datetime(2026, 11, 8, 22, 0, tzinfo=IST), now=now)
+    assert r["alert"] is True and "paused" not in r
+    assert r["checks"][0]["label"] == "City average, 24 hours to 8 Nov, 22:00"
+    assert r["reason"].startswith("Polluted in the latest readings")
+    r = tomorrow_alert(280.0, today=date(2026, 11, 9), forecast_json=FORECAST,
+                       readings_end=datetime(2026, 11, 9, 13, 0, tzinfo=IST), now=now)
+    assert r["reason"].startswith("Polluted today")

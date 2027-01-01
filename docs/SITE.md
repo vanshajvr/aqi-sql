@@ -45,7 +45,8 @@ Built for the public: the answer comes first, the detail after.
   and a category, and how many times India's and WHO's limits that is.
 - How long the worst station has been above the Severe line ("14 hours in a row").
 - A **"bad air tomorrow?" alert**: the analysis's alert rule, run on today's
-  data and Open-Meteo's forecast, with its track record.
+  data and Open-Meteo's forecast, with its track record. If the readings are
+  more than 24 hours old (OpenAQ running late), it pauses instead of guessing.
 - What it means for health, what to do, and recent headlines from Google News.
 
 **"See the data behind it"** opens the rest: the latest and worst hour, an

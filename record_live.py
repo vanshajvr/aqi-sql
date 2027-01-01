@@ -239,7 +239,8 @@ def call_rank(row):
 def saved_readings(latest, day, forecast, now):
     """What the page shows until the server answers: the same three API answers."""
     today = now.astimezone(IST).date()
-    alert = tomorrow_alert(day["pm25_24h_mean"], today=today, forecast_json=forecast) if forecast else None
+    alert = tomorrow_alert(day["pm25_24h_mean"], today=today, forecast_json=forecast,
+                           readings_end=datetime.fromisoformat(day["end"]), now=now) if forecast and day else None
     return {"saved_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "latest": latest, "day": day, "tomorrow": alert}
 
 

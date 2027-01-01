@@ -643,6 +643,7 @@ header > .header-actions {
 .tomorrow-head { display: flex; align-items: center; gap: 14px; }
 .tomorrow-head svg { width: 30px; height: 30px; flex-shrink: 0; color: var(--positive); }
 .live-tomorrow.alert-on .tomorrow-head svg { color: var(--negative); }
+.live-tomorrow.paused .tomorrow-head svg { color: var(--text-muted); }
 .tomorrow-head h3 { margin: 2px 0 0; font-size: 20px; }
 .tomorrow-reason { font-size: 15px; color: var(--text); margin: 10px 0 8px; line-height: 1.5; }
 .tomorrow-checks { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--text-muted); }

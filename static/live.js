@@ -795,6 +795,17 @@ function renderTomorrow(r) {
       <span class="tick" aria-hidden="true">${c.met ? "✓" : "✗"}</span>
       <span>${c.label}: <b>${c.value} ${c.unit}</b> <small>(${c.test})</small></span></li>`).join("");
   el.classList.toggle("alert-on", r.alert);
+  el.classList.toggle("paused", !!r.paused);
+  if (r.paused) {
+    el.innerHTML = `
+    <div class="tomorrow-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+      <div><div class="live-eyebrow">Tomorrow · ${day}</div><h3>${r.headline}</h3></div>
+    </div>
+    <p class="tomorrow-reason">${r.reason}</p>`;
+    el.hidden = false;
+    return;
+  }
   el.innerHTML = `
     <div class="tomorrow-head">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${r.alert
@@ -807,7 +818,7 @@ function renderTomorrow(r) {
     ${r.smoke_context ? `<p class="tomorrow-smoke">Wind from the north-west in burning season: crop smoke from Punjab is likely to add to it.</p>` : ""}
     <details class="method"><summary>How this works</summary>
       This is the alert rule chosen in the analysis (rule E): it fires when today is Poor or worse and tomorrow's forecast has a low mixing height and no rain. ${r.track_record}
-      Those tests used the actual next-day weather; this uses a forecast (Open-Meteo), so expect more misses. "Today's city average" is the mean of the stations, as in the tests (the headline above is their median). The smoke note is context only, not part of the rule.
+      Those tests used the actual next-day weather; this uses a forecast (Open-Meteo), so expect more misses. The city average is the mean of the stations, as in the tests (the headline above is their median). The smoke note is context only, not part of the rule.
       <a class="goto-tab" href="/findings#warning">See the analysis &rarr;</a>
     </details>`;
   el.hidden = false;

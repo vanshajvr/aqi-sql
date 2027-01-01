@@ -1,5 +1,6 @@
 import sqlite3
 from contextlib import asynccontextmanager
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 import os
@@ -336,8 +337,9 @@ def latest_day():
 
 
 def _todays_pm25():
+    """Today's city mean and when its 24 hours end (None, None without readings)."""
     day = fetch_day(_stations())["day"]
-    return day["pm25_24h_mean"] if day else None
+    return (day["pm25_24h_mean"], datetime.fromisoformat(day["end"])) if day else (None, None)
 
 
 @app.get("/api/tomorrow")
@@ -348,7 +350,8 @@ def bad_air_tomorrow():
     24-hour data, so it answers instantly once /api/latest/day has loaded.
     """
     try:
-        result = tomorrow_alert(_todays_pm25())
+        pm25, end = _todays_pm25()
+        result = tomorrow_alert(pm25, readings_end=end)
     except RuntimeError as err:
         raise HTTPException(status_code=503, detail=str(err))
     except requests.HTTPError as err:   # e.g. Open-Meteo refusing Render's shared IP
@@ -366,7 +369,8 @@ def bad_air_tomorrow_with_forecast(forecast: dict):
     """The same rule with a forecast the browser fetched from Open-Meteo, for
     when the server's own request is refused (see api/tomorrow.py)."""
     try:
-        result = tomorrow_alert(_todays_pm25(), forecast_json=forecast)
+        pm25, end = _todays_pm25()
+        result = tomorrow_alert(pm25, forecast_json=forecast, readings_end=end)
     except RuntimeError as err:
         raise HTTPException(status_code=503, detail=str(err))
     except Exception as err:

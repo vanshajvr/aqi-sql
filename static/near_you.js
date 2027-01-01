@@ -250,6 +250,7 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   const DATA_URL = "https://raw.githubusercontent.com/vanshajvr/aqi-sql/map-data/india_map.json";
   const REFRESH_MS = 30 * 60 * 1000;
   const OLD_HOURS = 14;                  // more than three missed updates
+  const PAUSE_HOURS = 24;                // older readings pause the alert (as api/tomorrow.py)
   const ANSWER_MS = 6000;                // no answer to the location request yet: show Delhi meanwhile
   const POOR_FIX_M = 10000;              // a computer without GPS can be placed tens of km off
   const $ = (id) => document.getElementById(id);
@@ -311,13 +312,17 @@ if (typeof window !== "undefined") window.initNearYou = function () {
   const fmtDay = (iso) => new Date(`${iso}T12:00:00+05:30`).toLocaleDateString("en-IN",
     { weekday: "long", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const TEST_LINK = "https://github.com/vanshajvr/aqi-sql/blob/main/analysis_plans/india_alert_preregistration.md";
-  function tomorrowHtml(a, late) {
-    const head = (warn, eyebrow, title) => `<div class="tomorrow-head"><svg class="ic"><use href="#${warn ? "i-warn" : "i-check"}"/></svg>
+  const PAUSE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>`;
+  function tomorrowHtml(a, late, paused) {
+    const head = (warn, eyebrow, title, icon) => `<div class="tomorrow-head">${icon || `<svg class="ic"><use href="#${warn ? "i-warn" : "i-check"}"/></svg>`}
       <div><div class="live-eyebrow">${eyebrow}</div><h3>${title}</h3></div></div>`;
     if (a.kind === "plain") return head(false, "Tomorrow", "No alert for the northern plain yet") +
       `<p class="tomorrow-reason">Its monitors logged too few bad-air days to test one: 9 in 19 months, and the test needs 20. The next test is after February 2027.</p>`;
     if (a.kind === "delhi") return head(false, "Tomorrow", "Delhi has its own alert") +
       `<p class="tomorrow-reason">Delhi's rule was built and tested on Delhi's own data.</p><p><button type="button" class="btn" id="place-to-delhi">See Delhi's alert</button></p>`;
+    // Readings over a day old: the rule was tested on the same day's, so it waits
+    if (paused && (a.kind === "rest" || a.kind === "waiting")) return head(false, "Tomorrow", "Alert paused: waiting for fresh readings", PAUSE_ICON) +
+      `<p class="tomorrow-reason">The newest readings end ${esc(paused.when)}, ${esc(paused.age)}, so OpenAQ is running late. The rule was tested on the same day's readings, so it waits for fresh ones rather than guess.</p>`;
     const where = a.tested
       ? (a.tested[1] ? `Tested in ${esc(a.town)}: warned before ${a.tested[0]} of ${a.tested[1]} bad-air spells.`
         : `Tested in ${esc(a.town)}, but it had no bad-air spells to test on.`)
@@ -393,10 +398,12 @@ if (typeof window !== "undefined") window.initNearYou = function () {
         : healthHtml(band, `${basis} the 24 hours up to ${t.when}.`);
       const a = NearYou.alertFor(data, r);
       const card = $("place-tomorrow");
-      // A forecast for a day already over (the file is more than a day old) says nothing useful
-      card.hidden = a.kind === "estimate" || a.kind === "unknown" || (a.kind === "rest" && !NearYou.dayWord(a.date));
-      card.classList.toggle("alert-on", a.kind === "rest" && a.alert);
-      card.innerHTML = card.hidden ? "" : tomorrowHtml(a, old ? t.when : null);
+      // Readings over a day old pause the alert; otherwise a forecast for a day already over is hidden
+      const pausedFor = (Date.now() - new Date(end)) / 3.6e6 > PAUSE_HOURS ? t : null;
+      card.hidden = a.kind === "estimate" || a.kind === "unknown" || (a.kind === "rest" && !NearYou.dayWord(a.date) && !pausedFor);
+      card.classList.toggle("paused", !!pausedFor && (a.kind === "rest" || a.kind === "waiting"));
+      card.classList.toggle("alert-on", a.kind === "rest" && a.alert && !card.classList.contains("paused"));
+      card.innerHTML = card.hidden ? "" : tomorrowHtml(a, old ? t.when : null, pausedFor);
       if (a.kind === "delhi") $("place-to-delhi").onclick = toDelhi;
       $("place-weather").hidden = !r.weather;
       $("place-weather").innerHTML = r.weather ? weatherHtml(r.weather, band) : "";
